@@ -47,6 +47,8 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 - **250% Audio Amplification:** Boosts your volume limit by using the Web Audio API `GainNode`, allowing you to turn up quiet audio tracks up to 2.5x their volume.
 
+- **Three sound modes:** Right click on the player to access three new sound modes, Night Mode to keep things hushed, Boost Voices to make things easier to understand, and Boost All for videos encoded too quietly. 
+
 - **Smart Window Fitting:** A dedicated **Fit to Page** toggle that automatically calculates your page height and scales the video to utilize the maximum available screen real estate.
 
 - **Drag & Drop loading, and "Open with..." explorer support:** (Windows app only) Integrated with Windows so you can set it as the default program or open files with it specifically. 
@@ -111,6 +113,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - **N:** Next Track (if playlist is active)
 - **P:** Previous Track (if playlist is active)
 - **T:** Toggle Fit to Page
+- **I:** Toggle Always-on-top mode (pop-out player)
 - **Scroll Wheel (over inputs):** Adjust volume, zoom, sync offsets, and cropping pixel by pixel
 - **Click & Drag (Subtitles):** Reposition subtitles anywhere on the screen
 
