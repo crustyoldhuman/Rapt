@@ -121,7 +121,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 - In the standalone HTML version, `.srt` files are required for subtitles. Embedded subtitles will not work natively in browsers, but they are fully supported in the Windows App version.
 
-- The HTML version basically requires `.mp4` file videos. It does accept `.mkv` depending on how it was encoded, but it's a crap shoot and not worth the gamble imo. The windows app version seems to do better with other file types if you need them. Sorry, but the goal here is easy VSR, not broad compatibility.
+- The HTML version basically requires `.mp4` file videos. It does accept `.mkv` depending on how it was encoded, but it's a crap shoot and not worth the gamble imo. The windows app version handles way more filetypes by utilizing the windows codecs. TL;DR: The portable version is not the recommended version, but is great in a pinch. 
 
 - The ambilight glow effect will look wonky if there are any black edges or bars permanently embedded into a playing video file. Use the edge cropping tool to fix this.
 
