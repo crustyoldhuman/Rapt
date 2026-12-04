@@ -160,4 +160,4 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 <p align="center">Microsoft Store: https://apps.microsoft.com/detail/9P074TF9RTJ2</p>
 
 ---
-*Created with love by [crustyoldhuman](https://github.com/crustyoldhuman)*
+*Rapt was created with love by [crustyoldhuman](https://github.com/crustyoldhuman)*
