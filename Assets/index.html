@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapt Player 1.5.0</title>
+    <title>Rapt Player 1.5.1</title>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%23142229' stroke='black' stroke-width='1'/%3E%3Cpolygon points='9,7 18,12 9,17' fill='%2323A620'/%3E%3C/svg%3E"
         type="image/svg+xml">
@@ -288,7 +288,8 @@
             height: 20px;
         }
 
-        #volMuteLine {
+        #volMuteLine,
+        #volPopupMuteLine {
             display: none;
             stroke: var(--danger);
             stroke-width: 2;
@@ -884,6 +885,35 @@
             bottom: 175px;
         }
 
+        .volume-popup {
+            position: fixed;
+            top: 25vh;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.92);
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-dark);
+            color: var(--accent);
+            padding: 8px 16px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: monospace;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .volume-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            transition: opacity 0.1s ease, transform 0.1s ease;
+        }
+
         .draggable-sub {
             position: fixed;
             bottom: 15%;
@@ -1451,6 +1481,15 @@
             font-weight: bold;
         }
 
+        .legal-notice {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--surface);
+            font-size: 11.5px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
         .context-menu {
             position: fixed;
             display: none;
@@ -1693,6 +1732,15 @@
 
     <div id="subToast" class="toast hidden">Subtitles loaded</div>
     <div id="audioToast" class="toast hidden">Additional audio tracks detected</div>
+    <div id="volumePopup" class="volume-popup" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path id="volPopupWaves" d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <line id="volPopupMuteLine" x1="1" y1="3" x2="12" y2="21"></line>
+        </svg>
+        <span id="volumePopupValue">100%</span>
+    </div>
 
     <div class="bottom-controls hidden" id="bottomControlBar">
         <div id="filenameDisplay"></div>
@@ -1839,7 +1887,7 @@
             </div>
 
             <div id="contentInfo" class="tab-content">
-                <h2>Rapt 1.5.0</h2>
+                <h2>Rapt 1.5.1</h2>
                 <p class="github-link">
                     <a href="https://github.com/crustyoldhuman/Rapt"
                         target="_blank">Open source Github repo</a>
@@ -1861,6 +1909,11 @@
                         target="_blank">www.youtube.com/@crustyoldhuman</a><br>
                     <a href="https://www.twitch.tv/crustyoldhuman" target="_blank">www.twitch.tv/crustyoldhuman</a>
                 </p>
+                <div class="legal-notice">
+                    Rapt is licensed under <a href="https://github.com/crustyoldhuman/Rapt/blob/main/LICENSE.txt" target="_blank">GNU GPL v3.0</a> with no warranty.<br>
+                    Windows builds bundle <a href="https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz" target="_blank">FFmpeg 9.1</a> (GPLv3), Microsoft Edge WebView2, and Windows App SDK &mdash;
+                    <a href="https://github.com/crustyoldhuman/Rapt/blob/main/THIRD-PARTY-NOTICES.txt" target="_blank">Third-Party Notices</a>.
+                </div>
             </div>
 
             <div id="contentControls" class="tab-content active">
@@ -1943,7 +1996,7 @@
 
     <script>
         // === 1. CONSTANTS & ENVIRONMENT ===
-        const APP_VERSION = "1.5.0.0"; // Update this with each release
+        const APP_VERSION = "1.5.1.0"; // Update this with each release
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview);
         const IS_NATIVE_APP = IS_WEBVIEW2 || URL_PARAMS.get('isNative') === '1';
@@ -2014,6 +2067,10 @@
             srtFileInput: document.getElementById('srtFileInput'),
             subToast: document.getElementById('subToast'),
             audioToast: document.getElementById('audioToast'),
+            volumePopup: document.getElementById('volumePopup'),
+            volumePopupValue: document.getElementById('volumePopupValue'),
+            volPopupWaves: document.getElementById('volPopupWaves'),
+            volPopupMuteLine: document.getElementById('volPopupMuteLine'),
             subOffset: document.getElementById('subOffset'),
             subOffsetSuffix: document.getElementById('subOffsetSuffix'),
             subSyncLabel: document.getElementById('subSyncLabel'),
@@ -2087,6 +2144,7 @@
             audioTrackContainer, customAudioSelectWrapper, customAudioSelectValue, customAudioSelectOptions,
             subtitleContainer, filenameDisplay, btnSubtitles, customSubSelectWrapper,
             customSubSelectValue, customSubSelectOptions, srtFileInput, subToast, audioToast,
+            volumePopup, volumePopupValue, volPopupWaves, volPopupMuteLine,
             subOffset, subOffsetSuffix, subSyncLabel, subOffsetUp, subOffsetDown,
             offsetGroup, subSizeGroup, subSizeSlider, subScaleValue, customSubContainer,
             updatePopup, updatePopupClose, updateLink, playlistPanel, playlistHandle,
@@ -2203,6 +2261,7 @@
         let isCursorHidden = false;
         let indicatorTimeout;
         let toastTimeout;
+        let volumePopupTimeout;
         let clickTimer = null;
         let suppressNextClick = false;
         let lastMouseX = -1;
@@ -4975,6 +5034,35 @@
 
         btnFit.addEventListener('click', () => setFitToPage(!isFitToPageEnabled));
 
+        function showBottomControlBarBriefly() {
+            bottomControlBar.classList.remove('hidden');
+            clearTimeout(hideTimeout);
+            if (!bottomControlBar.matches(':hover') && !controlBar.matches(':hover') && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open')) {
+                hideTimeout = setTimeout(() => {
+                    if (videoPlayer.readyState === 0 && audioPlayer.readyState === 0) return;
+                    if (bottomControlBar.matches(':hover') || cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open')) return;
+                    controlBar.classList.add('hidden');
+                    bottomControlBar.classList.add('hidden');
+                    btnPip.classList.add('hidden');
+                    if (!isCursorHidden) {
+                        setCursorHidden(true);
+                        postToHost({ type: 'HIDE_CURSOR' });
+                    }
+                }, CURSOR_HIDE_DELAY_MS);
+            }
+        }
+
+        function showVolumePopup(val) {
+            const pct = Math.round(val * 100);
+            const muted = val <= 0;
+            volumePopupValue.innerText = `${pct}%`;
+            if (volPopupWaves) volPopupWaves.style.display = muted ? 'none' : 'block';
+            if (volPopupMuteLine) volPopupMuteLine.style.display = muted ? 'block' : 'none';
+            clearTimeout(volumePopupTimeout);
+            volumePopup.classList.add('show');
+            volumePopupTimeout = setTimeout(() => volumePopup.classList.remove('show'), CURSOR_HIDE_DELAY_MS);
+        }
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && contextMenu.classList.contains('open')) {
                 e.preventDefault();
@@ -5003,12 +5091,18 @@
                 if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') e.preventDefault();
                 if (videoPlayer.readyState > 0 && isFinite(videoPlayer.duration)) {
                     const delta = e.code === 'ArrowLeft' ? -5 : e.code === 'ArrowRight' ? 5 : key === 'j' ? -20 : 20;
-                    seekBoth(Math.max(0, Math.min(videoPlayer.duration, videoPlayer.currentTime + delta)));
+                    const newTime = Math.max(0, Math.min(videoPlayer.duration, videoPlayer.currentTime + delta));
+                    seekBoth(newTime);
+                    seekSlider.value = (newTime / videoPlayer.duration) * 100 || 0;
+                    syncRangeFills();
+                    timeDisplay.innerText = `${formatTime(newTime)} / ${formatTime(videoPlayer.duration)}`;
+                    showBottomControlBarBriefly();
                 }
             } else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
                 e.preventDefault();
                 e.code === 'ArrowUp' ? volumeSlider.stepUp(5) : volumeSlider.stepDown(5);
                 volumeSlider.dispatchEvent(new Event('input'));
+                showVolumePopup(parseFloat(volumeSlider.value));
             } else if (key === 'm') {
                 muteIcon.click();
             } else if (key === 'f') {
@@ -5206,10 +5300,6 @@
                         applyNativePipState(!!msg.active);
                     } else if (msg.type === 'SCREENSHOT_SAVED') {
                         showToast('Screenshot saved');
-                    } else if (msg.type === 'LOAD_SRT') {
-                        const source = msg.isEmbedded ? 'vid_0' : 'file';
-                        const blob = new Blob([msg.srtContent], { type: 'text/plain' });
-                        loadSrt(new File([blob], msg.srtName, { type: 'text/plain' }), source);
                     } else if (msg.type === 'NO_SUBS_FOUND') {
                         hasEmbeddedSubs = false;
                         updateSubtitleUI();
@@ -5275,26 +5365,6 @@
                         selectedPlaylistIndex = -1;
                         renderPlaylist(!!msg.isAutoRestore);
                         if (!msg.isAutoRestore) flashPlaylistOpen();
-                    } else if (msg.type === 'LOAD_MEDIA') {
-                        const vFile = {
-                            name: msg.fileName,
-                            type: "video/mp4",
-                            isVirtual: true,
-                            videoUrl: msg.videoUrl,
-                            audioUrl: msg.audioUrl
-                        };
-                        let idx = playlistFiles.findIndex(f => f.name === msg.fileName);
-                        if (idx === -1) {
-                            playlistFiles.push(vFile);
-                            idx = playlistFiles.length - 1;
-                        }
-                        renderPlaylist();
-
-                        if (!window.lastLoadMediaTime || Date.now() - window.lastLoadMediaTime > 500) {
-                            allowNextVideoAutoplay = true;
-                            playPlaylistItem(idx);
-                        }
-                        window.lastLoadMediaTime = Date.now();
                     } else if (msg.type === 'BATCH_PROCESS_FILES') {
                         const filesToProcess = msg.files.map(f => {
                             if (f.srtContent !== undefined) {

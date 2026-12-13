@@ -910,46 +910,6 @@ namespace Rapt
 			}
 		}
 
-		public async Task ProcessExternalFileAsync(string filePath)
-		{
-			if (!File.Exists(filePath))
-			{
-				return;
-			}
-
-			string ext = Path.GetExtension(filePath);
-			string fileName = Path.GetFileName(filePath);
-
-			if (ext.Equals(".srt", StringComparison.OrdinalIgnoreCase) || ext.Equals(".vtt", StringComparison.OrdinalIgnoreCase))
-			{
-				string srtText = await File.ReadAllTextAsync(filePath);
-				var srtPayload = new JsonObject
-				{
-					["type"] = "LOAD_SRT",
-					["srtName"] = fileName,
-					["srtContent"] = srtText
-				};
-				SendBridgeMessage(srtPayload.ToJsonString());
-				return;
-			}
-
-			_fileMap[fileName] = filePath;
-			string encodedFileName = Uri.EscapeDataString(fileName);
-			string cacheBuster = "?t=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-
-			string virtualVideoUrl = $"https://video.rapt/{encodedFileName}{cacheBuster}";
-			string virtualAudioUrl = $"https://audio.rapt/{encodedFileName}{cacheBuster}";
-
-			var mediaPayload = new JsonObject
-			{
-				["type"] = "LOAD_MEDIA",
-				["fileName"] = fileName,
-				["videoUrl"] = virtualVideoUrl,
-				["audioUrl"] = virtualAudioUrl
-			};
-			SendBridgeMessage(mediaPayload.ToJsonString());
-		}
-
 		private void SendBridgeMessage(string json)
 		{
 			PlayerWebView.CoreWebView2.PostWebMessageAsString(json);

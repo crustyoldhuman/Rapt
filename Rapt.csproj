@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Version>1.5.0.0</Version>
-		<FileVersion>1.5.0.0</FileVersion>
-		<AssemblyVersion>1.5.0.0</AssemblyVersion>
+		<Version>1.5.1.0</Version>
+		<FileVersion>1.5.1.0</FileVersion>
+		<AssemblyVersion>1.5.1.0</AssemblyVersion>
 		<Company>crustyoldhuman</Company>
 		<Authors>crustyoldhuman</Authors>
 		<PublisherName>CN=B6D2EA96-72C0-489A-B1AB-D0B04A7E7493</PublisherName>
@@ -10,7 +10,7 @@
 		<TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
 		<TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
 		<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-		<Configurations>Debug;Release;DebugUnpackaged;DebugUnpackaged</Configurations>
+		<Configurations>Debug;Release;DebugUnpackaged</Configurations>
 		<WindowsPackageType Condition="'$(Configuration)' == 'DebugUnpackaged'">None</WindowsPackageType>
 		<WindowsPackageType Condition="'$(WindowsPackageType)' == ''">MSIX</WindowsPackageType>
 		<StartupObject>Rapt.RaptStartup</StartupObject>
@@ -25,9 +25,13 @@
 		<EnableMsixTooling>true</EnableMsixTooling>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<DefaultLanguage>en-US</DefaultLanguage>
+		<SatelliteResourceLanguages>en;en-US</SatelliteResourceLanguages>
 	</PropertyGroup>
 	<ItemGroup>
 		<None Remove="RaptIcon.ico" />
+		<None Remove="LICENSE.txt" />
+		<None Remove="THIRD-PARTY-NOTICES.txt" />
 	</ItemGroup>
 
   <ItemGroup>
@@ -38,6 +42,12 @@
     <Content Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
 	  <Content Include="RaptIcon.ico">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="LICENSE.txt">
+		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </Content>
+	  <Content Include="THIRD-PARTY-NOTICES.txt">
 		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </Content>
   </ItemGroup>
@@ -83,7 +93,7 @@
     <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
   </PropertyGroup>
 
-  <!-- Publish Properties -->
+	<!-- Publish Properties -->
 	<PropertyGroup>
 		<PublishReadyToRun Condition="'$(Configuration)' == 'Debug' or '$(Configuration)' == 'DebugUnpackaged'">False</PublishReadyToRun>
 		<PublishReadyToRun Condition="'$(Configuration)' != 'Debug' and '$(Configuration)' != 'DebugUnpackaged'">True</PublishReadyToRun>
