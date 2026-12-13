@@ -47,6 +47,8 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 - **250% Audio Amplification:** Boosts your volume limit by using the Web Audio API `GainNode`, allowing you to turn up quiet audio tracks up to 2.5x their volume.
 
+- **Three sound modes:** Right click on the player to access three new sound modes, Night Mode to keep things hushed, Boost Voices to make things easier to understand, and Boost All for videos encoded too quietly. 
+
 - **Smart Window Fitting:** A dedicated **Fit to Page** toggle that automatically calculates your page height and scales the video to utilize the maximum available screen real estate.
 
 - **Drag & Drop loading, and "Open with..." explorer support:** (Windows app only) Integrated with Windows so you can set it as the default program or open files with it specifically. 
@@ -111,6 +113,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - **N:** Next Track (if playlist is active)
 - **P:** Previous Track (if playlist is active)
 - **T:** Toggle Fit to Page
+- **I:** Toggle Always-on-top mode (pop-out player)
 - **Scroll Wheel (over inputs):** Adjust volume, zoom, sync offsets, and cropping pixel by pixel
 - **Click & Drag (Subtitles):** Reposition subtitles anywhere on the screen
 
@@ -118,7 +121,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 - In the standalone HTML version, `.srt` files are required for subtitles. Embedded subtitles will not work natively in browsers, but they are fully supported in the Windows App version.
 
-- The HTML version basically requires `.mp4` file videos. It does accept `.mkv` depending on how it was encoded, but it's a crap shoot and not worth the gamble imo. The windows app version seems to do better with other file types if you need them. Sorry, but the goal here is easy VSR, not broad compatibility.
+- The HTML version basically requires `.mp4` file videos. It does accept `.mkv` depending on how it was encoded, but it's a crap shoot and not worth the gamble imo. The windows app version handles way more filetypes by utilizing the windows codecs. TL;DR: The portable version is not the recommended version, but is great in a pinch. 
 
 - The ambilight glow effect will look wonky if there are any black edges or bars permanently embedded into a playing video file. Use the edge cropping tool to fix this.
 
@@ -131,8 +134,64 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - **Frontend:** Vanilla HTML5, CSS3, and JavaScript utilizing the native `<video>` and `<track>` APIs, Canvas API, and File API.
 - **Windows App Host:** WinUI 3 (C#) desktop application with OS-level file associations.
 - **Engine:** WebView2 Chromium edge utilizing URL separation to isolate media pipelines and preserve DirectComposition Hardware Overlay fast-paths.
-- **Subtitle Demuxing:** FFmpegCore/FFmpeg for in-memory embedded subtitle extraction to `.srt` format. (only used in the Windows implementation)
+- **Media & Subtitle Demuxing:** Bundled FFmpeg 9.1 CLI for in-memory embedded subtitle extraction (WebVTT) and on-demand secondary audio track extraction (Windows app only).
 
+## Privacy Policy
+
+<details>
+<summary>Click to view privacy policy</summary>
+
+Privacy Policy for Rapt Video Player
+
+Effective Date: October 22, 2026
+
+1. Overview
+
+This Privacy Policy applies to the "Rapt Video Player" (Rapt) application ("the App") developed by crustyoldhuman ("we," "us," or "our") for Windows. We are committed to protecting your privacy and ensuring a secure multimedia experience.
+
+2. Data Collection and Usage
+
+Rapt is designed to function strictly as a local media player.
+
+No Personal Data Collected: We do not collect, store, share, or transmit any personal information, user accounts, or usage telemetry to our servers or any third parties.
+
+Local File Processing: The App requires access to your local file system to open and play standard media files (such as .mp4, .mkv) and subtitle files (.srt) that you explicitly choose to load. All media processing, playback, and subtitle rendering occurs locally on your device. Your files are never uploaded to the internet by the App.
+
+Local App Storage: To preserve preferences across sessions, the App stores user settings, playback resume timestamps, saved playlist file paths, and temporary extracted audio track caches locally on your device. This data never leaves your device and can be cleared by deleting the App's local data folder (%LocalAppData%\Rapt) or uninstalling the App.
+
+3. Required OS Capabilities
+
+The App requests specific Windows capabilities (such as internetClient and runFullTrust) solely to facilitate its internal architecture, including initializing the local WebView2 environment and routing audio/video streams through the local user interface. These permissions are not used to track you or harvest personal data.
+
+4. Update Checks (Non-Store Releases Only)
+
+Unpackaged desktop and web versions send a read-only request to [https://api.github.com/repos/crustyoldhuman/Rapt/releases/latest](https://api.github.com/repos/crustyoldhuman/Rapt/releases/latest) on startup to check for newer releases. This check is disabled in the Microsoft Store build.
+
+5. Third-Party Components
+
+Rapt utilizes the Microsoft Edge WebView2 runtime to render its user interface. While the App itself does not collect data, WebView2 is a Windows component governed by Microsoft. Standard diagnostic and telemetry data collected by the Windows operating system and WebView2 are handled according to the Microsoft Privacy Statement.
+
+6. Changes to This Policy
+
+We may update this Privacy Policy periodically to reflect changes in the App's functionality or Microsoft Store requirements. Any updates will be reflected by the "Effective Date" at the top of this page.
+
+7. Contact Us
+
+If you have any questions or concerns regarding this Privacy Policy or how your local data is handled, please contact the developer via the support link provided in the Microsoft Store listing.
+
+</details>
+
+## License & Third-Party Notices
+
+- **Rapt:** Licensed under the [GNU General Public License v3.0](LICENSE.txt) with no warranty.
+- **FFmpeg 9.1 (Windows App Only):** Bundles `ffmpeg.exe` (`9.1-essentials_build-www.gyan.dev`), licensed under the GNU GPL v3.0 or later.
+  - Exact Source Commit: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+  - Official Release Tarball: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  - Gyan.dev Release Build Archive: https://github.com/GyanD/codexffmpeg/releases
+- **Microsoft Components (Windows App Only):** Bundles Microsoft Edge WebView2 (`1.0.4314.35`, BSD 3-Clause) and Microsoft Windows App SDK (`2.5.1`, Microsoft Software License Terms). Proprietary Microsoft runtime binaries are governed solely by Microsoft's license terms and are not licensed under the GNU GPL.
+- Full third-party license texts, notices, and FFmpeg build flags are provided in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+</details>
 
 ## Shameless Plugs
 
@@ -157,4 +216,4 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 <p align="center">Microsoft Store: https://apps.microsoft.com/detail/9P074TF9RTJ2</p>
 
 ---
-*Created with love by [crustyoldhuman](https://github.com/crustyoldhuman)*
+*Rapt was created with love by [crustyoldhuman](https://github.com/crustyoldhuman)*
