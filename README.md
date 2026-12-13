@@ -136,6 +136,50 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - **Engine:** WebView2 Chromium edge utilizing URL separation to isolate media pipelines and preserve DirectComposition Hardware Overlay fast-paths.
 - **Subtitle Demuxing:** FFmpegCore/FFmpeg for in-memory embedded subtitle extraction to `.srt` format. (only used in the Windows implementation)
 
+## Privacy Policy
+
+<details>
+<summary>Click to view privacy policy</summary>
+
+Privacy Policy for Rapt Video Player
+
+Effective Date: October 22, 2026
+
+1. Overview
+
+This Privacy Policy applies to the "Rapt Video Player" (Rapt) application ("the App") developed by crustyoldhuman ("we," "us," or "our") for Windows. We are committed to protecting your privacy and ensuring a secure multimedia experience.
+
+2. Data Collection and Usage
+
+Rapt is designed to function strictly as a local media player.
+
+No Personal Data Collected: We do not collect, store, share, or transmit any personal information, user accounts, or usage telemetry to our servers or any third parties.
+
+Local File Processing: The App requires access to your local file system to open and play standard media files (such as .mp4, .mkv) and subtitle files (.srt) that you explicitly choose to load. All media processing, playback, and subtitle rendering occurs locally on your device. Your files are never uploaded to the internet by the App.
+
+Local App Storage: To preserve preferences across sessions, the App stores user settings, playback resume timestamps, saved playlist file paths, and temporary extracted audio track caches locally on your device. This data never leaves your device and can be cleared by deleting the App's local data folder (%LocalAppData%\Rapt) or uninstalling the App.
+
+3. Required OS Capabilities
+
+The App requests specific Windows capabilities (such as internetClient and runFullTrust) solely to facilitate its internal architecture, including initializing the local WebView2 environment and routing audio/video streams through the local user interface. These permissions are not used to track you or harvest personal data.
+
+4. Update Checks (Non-Store Releases Only)
+
+Unpackaged desktop and web versions send a read-only request to [https://api.github.com/repos/crustyoldhuman/Rapt/releases/latest](https://api.github.com/repos/crustyoldhuman/Rapt/releases/latest) on startup to check for newer releases. This check is disabled in the Microsoft Store build.
+
+4. Third-Party Components
+
+Rapt utilizes the Microsoft Edge WebView2 runtime to render its user interface. While the App itself does not collect data, WebView2 is a Windows component governed by Microsoft. Standard diagnostic and telemetry data collected by the Windows operating system and WebView2 are handled according to the Microsoft Privacy Statement.
+
+5. Changes to This Policy
+
+We may update this Privacy Policy periodically to reflect changes in the App's functionality or Microsoft Store requirements. Any updates will be reflected by the "Effective Date" at the top of this page.
+
+6. Contact Us
+
+If you have any questions or concerns regarding this Privacy Policy or how your local data is handled, please contact the developer via the support link provided in the Microsoft Store listing.
+
+</details>
 
 ## Shameless Plugs
 
