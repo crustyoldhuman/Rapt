@@ -1,7 +1,10 @@
+#define AppVer "1.5.1.0"
+#define AppVerShort "1.5.1"
+
 [Setup]
 AppName=Rapt
 UninstallDisplayName=Rapt
-AppVersion=1.5.1.0
+AppVersion={#AppVer}
 AppPublisher=crustyoldhuman
 AppPublisherURL=https://www.twitch.tv/crustyoldhuman
 DisableWelcomePage=no
@@ -10,8 +13,8 @@ UsePreviousAppDir=yes
 DirExistsWarning=no
 DefaultDirName={autopf}\Rapt
 OutputDir=BuildOutputs
-OutputBaseFilename=Rapt_1.5.1.0_Setup
-LicenseFile=License.txt
+OutputBaseFilename=Rapt_{#AppVer}_Setup
+LicenseFile=LICENSE.txt
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -199,7 +202,7 @@ Root: HKA; Subkey: "Software\Classes\.srt\OpenWithProgids"; ValueType: string; V
 Root: HKA; Subkey: "Software\Classes\.vtt\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 
 [Messages]
-SetupWindowTitle=Rapt v1.5.1 Installation
+SetupWindowTitle=Rapt v{#AppVerShort} Installation
 WelcomeLabel1=Greetings from Rapt
 WelcomeLabel2=Welcome to the Rapt self-installation wizard.%n%nRapt is a video player made specifically for immersive, dark room playback with a modern subtitle engine & default Super Resolution on supported GPU's.%n%nPlease close other programs before using this installer.
 ClickNext=Click "Next" below to proceed with the installation process.

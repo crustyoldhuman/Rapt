@@ -58,6 +58,7 @@ namespace Rapt
 		private bool _isNativeCursorHidden = false;
 		private DateTime _cursorHideTime = DateTime.MinValue;
 		private POINT _hidePosition;
+		private DateTime _lastDragOverMsgTime = DateTime.MinValue;
 
 		public MainWindow()
 		{
@@ -113,6 +114,7 @@ namespace Rapt
 		private void PlayerWebView_DragEnter(object sender, Microsoft.UI.Xaml.DragEventArgs e)
 		{
 			DragOverlay.Visibility = Visibility.Visible;
+			_lastDragOverMsgTime = DateTime.MinValue;
 			if (PlayerWebView.CoreWebView2 != null)
 				SendBridgeMessage("{\"type\":\"DRAG_ENTER\"}");
 		}
@@ -132,11 +134,28 @@ namespace Rapt
 			e.DragUIOverride.IsContentVisible = true;
 			e.DragUIOverride.IsGlyphVisible = true;
 			e.Handled = true;
+
+			if (PlayerWebView.CoreWebView2 != null && e.DataView.Contains(StandardDataFormats.StorageItems))
+			{
+				var now = DateTime.UtcNow;
+				if ((now - _lastDragOverMsgTime).TotalMilliseconds >= 30)
+				{
+					_lastDragOverMsgTime = now;
+					var pos = e.GetPosition(PlayerWebView);
+					SendBridgeMessage(new JsonObject
+					{
+						["type"] = "DRAG_OVER",
+						["x"] = pos.X,
+						["y"] = pos.Y
+					}.ToJsonString());
+				}
+			}
 		}
 
 		private async void PlayerWebView_Drop(object sender, Microsoft.UI.Xaml.DragEventArgs e)
 		{
 			var deferral = e.GetDeferral();
+			var dropPos = e.GetPosition(PlayerWebView);
 			var droppedFiles = new JsonArray();
 
 			try
@@ -204,22 +223,26 @@ namespace Rapt
 				e.Handled = true;
 				deferral.Complete();
 				DragOverlay.Visibility = Visibility.Collapsed;
-				if (PlayerWebView.CoreWebView2 != null)
-					SendBridgeMessage("{\"type\":\"DRAG_LEAVE\"}");
 			}
 
 			GC.Collect();
 			GC.WaitForPendingFinalizers();
 			await Task.Delay(100);
 
-			if (droppedFiles.Count > 0)
+			if (PlayerWebView.CoreWebView2 != null)
 			{
-				var payload = new JsonObject
+				if (droppedFiles.Count > 0)
 				{
-					["type"] = "BATCH_PROCESS_FILES",
-					["files"] = droppedFiles
-				};
-				SendBridgeMessage(payload.ToJsonString());
+					var payload = new JsonObject
+					{
+						["type"] = "BATCH_PROCESS_FILES",
+						["files"] = droppedFiles,
+						["dropX"] = dropPos.X,
+						["dropY"] = dropPos.Y
+					};
+					SendBridgeMessage(payload.ToJsonString());
+				}
+				SendBridgeMessage("{\"type\":\"DRAG_LEAVE\"}");
 			}
 		}
 
