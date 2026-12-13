@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapt Player 1.5.1</title>
+    <title>Rapt Player</title>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%23142229' stroke='black' stroke-width='1'/%3E%3Cpolygon points='9,7 18,12 9,17' fill='%2323A620'/%3E%3C/svg%3E"
         type="image/svg+xml">
@@ -1892,7 +1892,7 @@
             </div>
 
             <div id="contentInfo" class="tab-content">
-                <h2>Rapt 1.5.1</h2>
+                <h2 id="infoVersionHeading">Rapt</h2>
                 <p class="github-link">
                     <a href="https://github.com/crustyoldhuman/Rapt"
                         target="_blank">Open source Github repo</a>
@@ -2002,6 +2002,7 @@
     <script>
         // === 1. CONSTANTS & ENVIRONMENT ===
         const APP_VERSION = "1.5.1.0"; // Update this with each release
+        const DISPLAY_VERSION = APP_VERSION.replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview);
         const IS_NATIVE_APP = IS_WEBVIEW2 || URL_PARAMS.get('isNative') === '1';
@@ -2128,6 +2129,7 @@
             tabInfo: document.getElementById('tabInfo'),
             tabControls: document.getElementById('tabControls'),
             contentInfo: document.getElementById('contentInfo'),
+            infoVersionHeading: document.getElementById('infoVersionHeading'),
             contentControls: document.getElementById('contentControls'),
             contextMenu: document.getElementById('contextMenu'),
             ctxScreenshot: document.getElementById('ctxScreenshot'),
@@ -2159,11 +2161,13 @@
             seekSlider, timeDisplay, btnFullscreen, btnPip, iconPipEnter, iconPipExit, crtToggle, crtOverlay, ambientToggle,
             glowIntensityGroup, glowSlider, ambientCanvas, visualizerCanvas,
             playbackIndicator, indicatorPlay, indicatorPause,
-            infoLink, infoPopupOverlay, closePopupBtn, tabInfo, tabControls, contentInfo, contentControls,
+            infoLink, infoPopupOverlay, closePopupBtn, tabInfo, tabControls, contentInfo, infoVersionHeading, contentControls,
             contextMenu, ctxScreenshot, ctxSpeedGroup, ctxSpeedLabel, ctxSpeedValue, ctxSpeedSlider,
             ctxBoostVoices, ctxBoostAll, ctxNightMode
         } = DOM;
 
+        document.title = `Rapt Player ${DISPLAY_VERSION}`;
+        if (infoVersionHeading) infoVersionHeading.textContent = `Rapt ${DISPLAY_VERSION}`;
         if (isMobile) mobileNotice.classList.add('visible');
 
         const subStyle = document.createElement('style');

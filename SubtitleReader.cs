@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -9,8 +10,31 @@ using System.Threading.Tasks;
 
 namespace Rapt
 {
+	public readonly record struct AudioTrackInfo(int TrackIndex, string Language, string Codec, string DisplayName);
+
 	public static partial class SubtitleExtractor
 	{
+		private static readonly ConcurrentDictionary<string, IReadOnlyList<AudioTrackInfo>> _audioProbeCache = new(StringComparer.OrdinalIgnoreCase);
+
+		private static readonly HashSet<string> NativeChromiumAudioCodecs = new(StringComparer.OrdinalIgnoreCase)
+		{
+			"aac",
+			"mp3",
+			"mp3float",
+			"opus",
+			"vorbis",
+			"flac",
+			"pcm_u8",
+			"pcm_s16le",
+			"pcm_s24le",
+			"pcm_s32le",
+			"pcm_f32le"
+		};
+
+		public static bool IsChromiumNativeAudioCodec(string? codec)
+		{
+			return !string.IsNullOrWhiteSpace(codec) && NativeChromiumAudioCodecs.Contains(codec);
+		}
 		public static async Task<List<KeyValuePair<int, string>>> ExtractAllSrtAsync(string mediaFilePath, CancellationToken cancellationToken = default)
 		{
 			var results = new List<KeyValuePair<int, string>>();
@@ -148,21 +172,39 @@ namespace Rapt
 			return null;
 		}
 
-		public static async Task<List<KeyValuePair<int, string>>> ExtractAudioTracksAsync(string mediaFilePath, CancellationToken cancellationToken = default)
+		public static async Task<IReadOnlyList<AudioTrackInfo>> GetAudioTracksAsync(string mediaFilePath, CancellationToken cancellationToken = default)
 		{
-			var results = new List<KeyValuePair<int, string>>();
+			string? cacheKey = null;
+			try
+			{
+				var fi = new FileInfo(mediaFilePath);
+				if (fi.Exists)
+				{
+					cacheKey = $"{fi.FullName}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}";
+					if (_audioProbeCache.TryGetValue(cacheKey, out var cached))
+					{
+						return cached;
+					}
+				}
+			}
+			catch { }
+
+			var results = new List<AudioTrackInfo>();
 			string? ffmpegExe = ResolveFfmpegPath();
 			if (ffmpegExe == null) return results;
 
 			var psi = new ProcessStartInfo
 			{
 				FileName = ffmpegExe,
-				Arguments = $"-hide_banner -i \"{mediaFilePath}\"",
 				RedirectStandardError = true,
 				UseShellExecute = false,
 				CreateNoWindow = true,
 				StandardErrorEncoding = Encoding.UTF8
 			};
+			psi.ArgumentList.Add("-hide_banner");
+			psi.ArgumentList.Add("-nostdin");
+			psi.ArgumentList.Add("-i");
+			psi.ArgumentList.Add(mediaFilePath);
 
 			try
 			{
@@ -172,7 +214,18 @@ namespace Rapt
 				using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 				timeoutCts.CancelAfter(TimeSpan.FromSeconds(10));
 
-				string errOutput = await proc.StandardError.ReadToEndAsync(timeoutCts.Token);
+				string errOutput;
+				try
+				{
+					var stdErrTask = proc.StandardError.ReadToEndAsync(timeoutCts.Token);
+					await Task.WhenAll(stdErrTask, proc.WaitForExitAsync(timeoutCts.Token));
+					errOutput = await stdErrTask;
+				}
+				catch (OperationCanceledException)
+				{
+					try { proc.Kill(entireProcessTree: true); } catch { }
+					return results;
+				}
 
 				int audioIndex = 0;
 				string[] lines = errOutput.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
@@ -180,18 +233,37 @@ namespace Rapt
 				{
 					if (line.Contains(": Audio:"))
 					{
-						var langMatch = Regex.Match(line, @"Stream #0:\d+(?:\[0x[a-fA-F0-9]+\])?(?:\((?<lang>[a-zA-Z]+)\))?: Audio: (?<codec>[a-zA-Z0-9_]+)");
-						string lang = langMatch.Groups["lang"].Success ? langMatch.Groups["lang"].Value : "und";
-						string codec = langMatch.Groups["codec"].Success ? langMatch.Groups["codec"].Value : "unknown";
+						var match = AudioStreamRegex().Match(line);
+						string lang = match.Groups["lang"].Success ? match.Groups["lang"].Value : "und";
+						string codec = match.Groups["codec"].Success ? match.Groups["codec"].Value : "unknown";
 
-						results.Add(new KeyValuePair<int, string>(audioIndex, $"Track {audioIndex + 1} ({lang}, {codec})"));
+						results.Add(new AudioTrackInfo(audioIndex, lang, codec, $"Track {audioIndex + 1} ({lang}, {codec})"));
 						audioIndex++;
 					}
+				}
+
+				if (cacheKey != null && errOutput.Contains("Input #0", StringComparison.Ordinal))
+				{
+					_audioProbeCache[cacheKey] = results;
 				}
 			}
 			catch { }
 			return results;
 		}
+
+		public static async Task<List<KeyValuePair<int, string>>> ExtractAudioTracksAsync(string mediaFilePath, CancellationToken cancellationToken = default)
+		{
+			var tracks = await GetAudioTracksAsync(mediaFilePath, cancellationToken);
+			var results = new List<KeyValuePair<int, string>>(tracks.Count);
+			foreach (var t in tracks)
+			{
+				results.Add(new KeyValuePair<int, string>(t.TrackIndex, t.DisplayName));
+			}
+			return results;
+		}
+
+		[GeneratedRegex(@"Stream #0:\d+(?:\[[^\]]+\])?(?:\((?<lang>[^)]+)\))?: Audio: (?<codec>[a-zA-Z0-9_]+)")]
+		private static partial Regex AudioStreamRegex();
 
 		[GeneratedRegex(@"\{\\[^}]*\}")]
 		private static partial Regex AssTagsRegex();

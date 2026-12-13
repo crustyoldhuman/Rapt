@@ -61,6 +61,13 @@
 						<uap:FileType>.flac</uap:FileType>
 						<uap:FileType>.aac</uap:FileType>
 						<uap:FileType>.ogg</uap:FileType>
+						<uap:FileType>.opus</uap:FileType>
+						<uap:FileType>.wma</uap:FileType>
+						<uap:FileType>.ac3</uap:FileType>
+						<uap:FileType>.dts</uap:FileType>
+						<uap:FileType>.mka</uap:FileType>
+						<uap:FileType>.aif</uap:FileType>
+						<uap:FileType>.aiff</uap:FileType>
 					</uap:SupportedFileTypes>
 				</uap:FileTypeAssociation>
 			</uap:Extension>

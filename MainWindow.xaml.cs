@@ -1,7 +1,11 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -27,6 +31,10 @@ namespace Rapt
 		private readonly Dictionary<string, string> _fileMap = new(StringComparer.OrdinalIgnoreCase);
 		private readonly string _playlistFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt", "playlist.json");
 		private readonly SemaphoreSlim _playlistSaveLock = new(1, 1);
+		private readonly string _audioCacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt", "AudioCache");
+		private const long AudioCacheMaxBytes = 512L * 1024 * 1024;
+		private readonly ConcurrentDictionary<string, SemaphoreSlim> _audioTranscodeLocks = new(StringComparer.OrdinalIgnoreCase);
+		private readonly CancellationTokenSource _shutdownCts = new();
 
 		[GeneratedRegex(@"track=(\d+)")]
 		private static partial Regex TrackQueryRegex();
@@ -106,7 +114,11 @@ namespace Rapt
 			DragOverlay.PointerPressed += WakeCursor;
 			DragOverlay.PointerWheelChanged += WakeCursor;
 			AppTitleBar.PointerEntered += WakeCursor;
-			this.Closed += (s, e) => SetWakeLock(false);
+			this.Closed += (s, e) =>
+			{
+				SetWakeLock(false);
+				_shutdownCts.Cancel();
+			};
 
 			InitializeWebViewAsync();
 		}
@@ -184,20 +196,7 @@ namespace Rapt
 								}
 								else
 								{
-									string mimeType = "application/octet-stream";
-									if (ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)) mimeType = "video/mp4";
-									else if (ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)) mimeType = "video/mp4";
-									else if (ext.Equals(".mov", StringComparison.OrdinalIgnoreCase)) mimeType = "video/quicktime";
-									else if (ext.Equals(".avi", StringComparison.OrdinalIgnoreCase)) mimeType = "video/x-msvideo";
-									else if (ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)) mimeType = "video/webm";
-									else if (ext.Equals(".mkv", StringComparison.OrdinalIgnoreCase)) mimeType = "video/x-matroska";
-									else if (ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/mpeg";
-									else if (ext.Equals(".m4a", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/mp4";
-									else if (ext.Equals(".aac", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/aac";
-									else if (ext.Equals(".wav", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/wav";
-									else if (ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/ogg";
-									else if (ext.Equals(".flac", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/flac";
-
+									string mimeType = GetMimeType(ext);
 									string encodedFileName = Uri.EscapeDataString(file.Name);
 									string cacheBuster = "?t=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -288,20 +287,7 @@ namespace Rapt
 				}
 				else
 				{
-					string mimeType = "application/octet-stream";
-					if (ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)) mimeType = "video/mp4";
-					else if (ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)) mimeType = "video/mp4";
-					else if (ext.Equals(".mov", StringComparison.OrdinalIgnoreCase)) mimeType = "video/quicktime";
-					else if (ext.Equals(".avi", StringComparison.OrdinalIgnoreCase)) mimeType = "video/x-msvideo";
-					else if (ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)) mimeType = "video/webm";
-					else if (ext.Equals(".mkv", StringComparison.OrdinalIgnoreCase)) mimeType = "video/x-matroska";
-					else if (ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/mpeg";
-					else if (ext.Equals(".m4a", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/mp4";
-					else if (ext.Equals(".aac", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/aac";
-					else if (ext.Equals(".wav", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/wav";
-					else if (ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/ogg";
-					else if (ext.Equals(".flac", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/flac";
-
+					string mimeType = GetMimeType(ext);
 					string encodedFileName = Uri.EscapeDataString(fileName);
 					string cacheBuster = "?t=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -397,6 +383,8 @@ namespace Rapt
 					CoreWebView2HostResourceAccessKind.Allow
 				);
 
+				_ = Task.Run(() => PruneAudioCache(cleanPartFiles: true));
+
 				// --- THE FIX: MANUAL MEDIA INTERCEPTION WITH FULL CORS & RANGE SUPPORT ---
 				coreWv.AddWebResourceRequestedFilter("https://video.rapt/*", CoreWebView2WebResourceContext.All);
 				coreWv.AddWebResourceRequestedFilter("https://audio.rapt/*", CoreWebView2WebResourceContext.All);
@@ -421,50 +409,41 @@ namespace Rapt
 
 						if (_fileMap.TryGetValue(fileName, out string? fullPath) && File.Exists(fullPath))
 						{
-							if (uri.Query.Contains("track=") && uri.Host.Equals("audio.rapt", StringComparison.OrdinalIgnoreCase))
+							if (uri.Host.Equals("audio.rapt", StringComparison.OrdinalIgnoreCase))
 							{
-								string trackStr = TrackQueryRegex().Match(uri.Query).Groups[1].Value;
-								if (int.TryParse(trackStr, out int trackIdx))
+								int trackIdx = 0;
+								bool explicitTrack = false;
+								if (uri.Query.Contains("track=", StringComparison.Ordinal))
 								{
-									string tempDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt", "AudioCache");
-									Directory.CreateDirectory(tempDir);
-									string tempAudioFile = Path.Combine(tempDir, $"{Path.GetFileNameWithoutExtension(fileName)}_track{trackIdx}.mp3");
-
-									if (!File.Exists(tempAudioFile))
+									string trackStr = TrackQueryRegex().Match(uri.Query).Groups[1].Value;
+									if (int.TryParse(trackStr, out int parsedIdx))
 									{
-										string? ffmpeg = SubtitleExtractor.ResolveFfmpegPath();
-										if (ffmpeg != null)
-										{
-											var psi = new ProcessStartInfo
-											{
-												FileName = ffmpeg,
-												Arguments = $"-y -i \"{fullPath}\" -map 0:a:{trackIdx} -c:a libmp3lame -q:a 2 \"{tempAudioFile}\"",
-												CreateNoWindow = true,
-												UseShellExecute = false
-											};
-											using var proc = Process.Start(psi);
-											if (proc != null) await proc.WaitForExitAsync();
-										}
+										trackIdx = parsedIdx;
+										explicitTrack = true;
 									}
-									if (File.Exists(tempAudioFile)) fullPath = tempAudioFile;
+								}
+
+								bool needsTranscode = explicitTrack && trackIdx > 0;
+								if (!needsTranscode)
+								{
+									var tracks = await SubtitleExtractor.GetAudioTracksAsync(fullPath, _shutdownCts.Token);
+									if (tracks.Count > trackIdx && !SubtitleExtractor.IsChromiumNativeAudioCodec(tracks[trackIdx].Codec))
+									{
+										needsTranscode = true;
+									}
+								}
+
+								if (needsTranscode)
+								{
+									string? cachedAudio = await GetOrTranscodeAudioTrackAsync(fullPath, trackIdx, notifyToast: !explicitTrack, _shutdownCts.Token);
+									if (cachedAudio != null && File.Exists(cachedAudio))
+									{
+										fullPath = cachedAudio;
+									}
 								}
 							}
 
-							string ext = Path.GetExtension(fullPath);
-							string mimeType = "application/octet-stream";
-
-							if (ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)) mimeType = "video/mp4";
-							else if (ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)) mimeType = "video/mp4";
-							else if (ext.Equals(".mov", StringComparison.OrdinalIgnoreCase)) mimeType = "video/quicktime";
-							else if (ext.Equals(".avi", StringComparison.OrdinalIgnoreCase)) mimeType = "video/x-msvideo";
-							else if (ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)) mimeType = "video/webm";
-							else if (ext.Equals(".mkv", StringComparison.OrdinalIgnoreCase)) mimeType = "video/x-matroska";
-							else if (ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/mpeg";
-							else if (ext.Equals(".m4a", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/mp4";
-							else if (ext.Equals(".aac", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/aac";
-							else if (ext.Equals(".wav", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/wav";
-							else if (ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/ogg";
-							else if (ext.Equals(".flac", StringComparison.OrdinalIgnoreCase)) mimeType = "audio/flac";
+							string mimeType = GetMimeType(Path.GetExtension(fullPath));
 
 							// Use standard FileStream to allow concurrent FileAccess.Read bypassing WinRT locking overhead
 							using var fs = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 65536, FileOptions.Asynchronous);
@@ -586,7 +565,14 @@ namespace Rapt
 							picker.FileTypeFilter.Add(".aac");
 							picker.FileTypeFilter.Add(".wav");
 							picker.FileTypeFilter.Add(".ogg");
+							picker.FileTypeFilter.Add(".opus");
 							picker.FileTypeFilter.Add(".flac");
+							picker.FileTypeFilter.Add(".wma");
+							picker.FileTypeFilter.Add(".ac3");
+							picker.FileTypeFilter.Add(".dts");
+							picker.FileTypeFilter.Add(".mka");
+							picker.FileTypeFilter.Add(".aif");
+							picker.FileTypeFilter.Add(".aiff");
 							picker.FileTypeFilter.Add(".srt");
 							picker.FileTypeFilter.Add(".vtt");
 
@@ -1063,6 +1049,178 @@ namespace Rapt
 					System.Diagnostics.Debug.WriteLine($"[C#] WakeCursor ignored: Triggered too soon ({elapsedMs:F1}ms < 150ms) after hide event.");
 				}
 			}
+		}
+
+		private static string GetMimeType(string ext)
+		{
+			if (ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)) return "video/mp4";
+			if (ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)) return "video/mp4";
+			if (ext.Equals(".mov", StringComparison.OrdinalIgnoreCase)) return "video/quicktime";
+			if (ext.Equals(".avi", StringComparison.OrdinalIgnoreCase)) return "video/x-msvideo";
+			if (ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)) return "video/webm";
+			if (ext.Equals(".mkv", StringComparison.OrdinalIgnoreCase)) return "video/x-matroska";
+			if (ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase)) return "audio/mpeg";
+			if (ext.Equals(".m4a", StringComparison.OrdinalIgnoreCase)) return "audio/mp4";
+			if (ext.Equals(".aac", StringComparison.OrdinalIgnoreCase)) return "audio/aac";
+			if (ext.Equals(".wav", StringComparison.OrdinalIgnoreCase)) return "audio/wav";
+			if (ext.Equals(".ogg", StringComparison.OrdinalIgnoreCase)) return "audio/ogg";
+			if (ext.Equals(".opus", StringComparison.OrdinalIgnoreCase)) return "audio/opus";
+			if (ext.Equals(".flac", StringComparison.OrdinalIgnoreCase)) return "audio/flac";
+			if (ext.Equals(".wma", StringComparison.OrdinalIgnoreCase)) return "audio/x-ms-wma";
+			if (ext.Equals(".ac3", StringComparison.OrdinalIgnoreCase)) return "audio/ac3";
+			if (ext.Equals(".dts", StringComparison.OrdinalIgnoreCase)) return "audio/vnd.dts";
+			if (ext.Equals(".mka", StringComparison.OrdinalIgnoreCase)) return "audio/x-matroska";
+			if (ext.Equals(".aif", StringComparison.OrdinalIgnoreCase) || ext.Equals(".aiff", StringComparison.OrdinalIgnoreCase)) return "audio/aiff";
+			return "application/octet-stream";
+		}
+
+		private async Task<string?> GetOrTranscodeAudioTrackAsync(string sourcePath, int trackIdx, bool notifyToast, CancellationToken cancellationToken)
+		{
+			string? ffmpeg = SubtitleExtractor.ResolveFfmpegPath();
+			if (ffmpeg == null) return null;
+
+			var fi = new FileInfo(sourcePath);
+			if (!fi.Exists) return null;
+
+			string keyInput = $"{fi.FullName}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}|{trackIdx}";
+			string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(keyInput)))[..16];
+
+			Directory.CreateDirectory(_audioCacheDir);
+			string targetFile = Path.Combine(_audioCacheDir, $"{hash}_t{trackIdx}.mp3");
+
+			if (File.Exists(targetFile))
+			{
+				try { File.SetLastWriteTimeUtc(targetFile, DateTime.UtcNow); } catch { }
+				return targetFile;
+			}
+
+			var fileLock = _audioTranscodeLocks.GetOrAdd(targetFile, _ => new SemaphoreSlim(1, 1));
+			await fileLock.WaitAsync(cancellationToken);
+			try
+			{
+				if (File.Exists(targetFile))
+				{
+					try { File.SetLastWriteTimeUtc(targetFile, DateTime.UtcNow); } catch { }
+					return targetFile;
+				}
+
+				if (notifyToast)
+				{
+					DispatcherQueue.TryEnqueue(() =>
+					{
+						if (PlayerWebView.CoreWebView2 != null)
+							SendBridgeMessage("{\"type\":\"AUDIO_TRANSCODING\",\"active\":true}");
+					});
+				}
+
+				string partFile = targetFile + ".part";
+				var psi = new ProcessStartInfo
+				{
+					FileName = ffmpeg,
+					CreateNoWindow = true,
+					UseShellExecute = false
+				};
+				psi.ArgumentList.Add("-y");
+				psi.ArgumentList.Add("-v");
+				psi.ArgumentList.Add("error");
+				psi.ArgumentList.Add("-nostdin");
+				psi.ArgumentList.Add("-i");
+				psi.ArgumentList.Add(sourcePath);
+				psi.ArgumentList.Add("-vn");
+				psi.ArgumentList.Add("-sn");
+				psi.ArgumentList.Add("-dn");
+				psi.ArgumentList.Add("-map");
+				psi.ArgumentList.Add($"0:a:{trackIdx}");
+				psi.ArgumentList.Add("-ac");
+				psi.ArgumentList.Add("2");
+				psi.ArgumentList.Add("-ar");
+				psi.ArgumentList.Add("48000");
+				psi.ArgumentList.Add("-c:a");
+				psi.ArgumentList.Add("libmp3lame");
+				psi.ArgumentList.Add("-q:a");
+				psi.ArgumentList.Add("2");
+				psi.ArgumentList.Add("-f");
+				psi.ArgumentList.Add("mp3");
+				psi.ArgumentList.Add(partFile);
+
+				try
+				{
+					using var proc = Process.Start(psi);
+					if (proc == null) return null;
+
+					try
+					{
+						await proc.WaitForExitAsync(cancellationToken);
+					}
+					catch (OperationCanceledException)
+					{
+						try { proc.Kill(entireProcessTree: true); } catch { }
+						throw;
+					}
+
+					if (proc.ExitCode == 0 && File.Exists(partFile) && new FileInfo(partFile).Length > 0)
+					{
+						File.Move(partFile, targetFile, overwrite: true);
+						_ = Task.Run(() => PruneAudioCache(excludePath: targetFile, cleanPartFiles: false), cancellationToken);
+						return targetFile;
+					}
+				}
+				finally
+				{
+					try { if (File.Exists(partFile)) File.Delete(partFile); } catch { }
+					if (notifyToast)
+					{
+						DispatcherQueue.TryEnqueue(() =>
+						{
+							if (PlayerWebView.CoreWebView2 != null)
+								SendBridgeMessage("{\"type\":\"AUDIO_TRANSCODING\",\"active\":false}");
+						});
+					}
+				}
+
+				return null;
+			}
+			finally
+			{
+				fileLock.Release();
+			}
+		}
+
+		private void PruneAudioCache(string? excludePath = null, bool cleanPartFiles = false)
+		{
+			try
+			{
+				if (!Directory.Exists(_audioCacheDir)) return;
+
+				var dirInfo = new DirectoryInfo(_audioCacheDir);
+				if (cleanPartFiles)
+				{
+					foreach (var part in dirInfo.EnumerateFiles("*.part"))
+					{
+						try { part.Delete(); } catch { }
+					}
+				}
+
+				var cachedFiles = dirInfo.EnumerateFiles("*.mp3")
+					.OrderBy(f => f.LastWriteTimeUtc)
+					.ToList();
+
+				long totalBytes = cachedFiles.Sum(f => f.Length);
+				foreach (var file in cachedFiles)
+				{
+					if (totalBytes <= AudioCacheMaxBytes) break;
+					if (excludePath != null && file.FullName.Equals(excludePath, StringComparison.OrdinalIgnoreCase)) continue;
+
+					long len = file.Length;
+					try
+					{
+						file.Delete();
+						totalBytes -= len;
+					}
+					catch { }
+				}
+			}
+			catch { }
 		}
 	}
 }

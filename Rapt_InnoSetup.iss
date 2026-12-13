@@ -94,7 +94,14 @@ begin
     WizardIsTaskSelected('fileassoc\m4a') or
     WizardIsTaskSelected('fileassoc\flac') or
     WizardIsTaskSelected('fileassoc\aac') or
-    WizardIsTaskSelected('fileassoc\ogg');
+    WizardIsTaskSelected('fileassoc\ogg') or
+    WizardIsTaskSelected('fileassoc\opus') or
+    WizardIsTaskSelected('fileassoc\wma') or
+    WizardIsTaskSelected('fileassoc\ac3') or
+    WizardIsTaskSelected('fileassoc\dts') or
+    WizardIsTaskSelected('fileassoc\mka') or
+    WizardIsTaskSelected('fileassoc\aif') or
+    WizardIsTaskSelected('fileassoc\aiff');
 end;
 
 function GetDefaultAppsUri(Param: string): string;
@@ -129,6 +136,13 @@ Name: "fileassoc\m4a"; Description: ".m4a audio"; Flags: unchecked
 Name: "fileassoc\flac"; Description: ".flac audio"; Flags: unchecked
 Name: "fileassoc\aac"; Description: ".aac audio"; Flags: unchecked
 Name: "fileassoc\ogg"; Description: ".ogg audio"; Flags: unchecked
+Name: "fileassoc\opus"; Description: ".opus audio"; Flags: unchecked
+Name: "fileassoc\wma"; Description: ".wma audio"; Flags: unchecked
+Name: "fileassoc\ac3"; Description: ".ac3 audio"; Flags: unchecked
+Name: "fileassoc\dts"; Description: ".dts audio"; Flags: unchecked
+Name: "fileassoc\mka"; Description: ".mka audio"; Flags: unchecked
+Name: "fileassoc\aif"; Description: ".aif audio"; Flags: unchecked
+Name: "fileassoc\aiff"; Description: ".aiff audio"; Flags: unchecked
 
 [Files]
 Source: "BuildOutputs\Publish\*"; DestDir: "{app}"; Excludes: "*.pdb, appsettings.Development.json, *.env"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -182,6 +196,13 @@ Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: str
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".flac"; ValueData: "Rapt.Media"
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".aac"; ValueData: "Rapt.Media"
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ogg"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".opus"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".wma"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ac3"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".dts"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mka"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".aif"; ValueData: "Rapt.Media"
+Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".aiff"; ValueData: "Rapt.Media"
 
 Root: HKA; Subkey: "Software\Classes\.mp3\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.wav\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
@@ -189,6 +210,13 @@ Root: HKA; Subkey: "Software\Classes\.m4a\OpenWithProgids"; ValueType: string; V
 Root: HKA; Subkey: "Software\Classes\.flac\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.aac\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.ogg\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.opus\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.wma\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.ac3\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.dts\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.mka\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.aif\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.aiff\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 
 Root: HKA; Subkey: "Software\Classes\.mp3"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\mp3
 Root: HKA; Subkey: "Software\Classes\.wav"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\wav
@@ -196,6 +224,13 @@ Root: HKA; Subkey: "Software\Classes\.m4a"; ValueType: string; ValueName: ""; Va
 Root: HKA; Subkey: "Software\Classes\.flac"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\flac
 Root: HKA; Subkey: "Software\Classes\.aac"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\aac
 Root: HKA; Subkey: "Software\Classes\.ogg"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\ogg
+Root: HKA; Subkey: "Software\Classes\.opus"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\opus
+Root: HKA; Subkey: "Software\Classes\.wma"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\wma
+Root: HKA; Subkey: "Software\Classes\.ac3"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\ac3
+Root: HKA; Subkey: "Software\Classes\.dts"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\dts
+Root: HKA; Subkey: "Software\Classes\.mka"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\mka
+Root: HKA; Subkey: "Software\Classes\.aif"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\aif
+Root: HKA; Subkey: "Software\Classes\.aiff"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\aiff
 
 ; Subtitle Extensions (Open With only; do not overwrite default editor)
 Root: HKA; Subkey: "Software\Classes\.srt\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
