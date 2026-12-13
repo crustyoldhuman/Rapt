@@ -134,7 +134,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - **Frontend:** Vanilla HTML5, CSS3, and JavaScript utilizing the native `<video>` and `<track>` APIs, Canvas API, and File API.
 - **Windows App Host:** WinUI 3 (C#) desktop application with OS-level file associations.
 - **Engine:** WebView2 Chromium edge utilizing URL separation to isolate media pipelines and preserve DirectComposition Hardware Overlay fast-paths.
-- **Subtitle Demuxing:** FFmpegCore/FFmpeg for in-memory embedded subtitle extraction to `.srt` format. (only used in the Windows implementation)
+- **Media & Subtitle Demuxing:** Bundled FFmpeg 9.1 CLI for in-memory embedded subtitle extraction (WebVTT) and on-demand secondary audio track extraction (Windows app only).
 
 ## Privacy Policy
 
@@ -167,17 +167,29 @@ The App requests specific Windows capabilities (such as internetClient and runFu
 
 Unpackaged desktop and web versions send a read-only request to [https://api.github.com/repos/crustyoldhuman/Rapt/releases/latest](https://api.github.com/repos/crustyoldhuman/Rapt/releases/latest) on startup to check for newer releases. This check is disabled in the Microsoft Store build.
 
-4. Third-Party Components
+5. Third-Party Components
 
 Rapt utilizes the Microsoft Edge WebView2 runtime to render its user interface. While the App itself does not collect data, WebView2 is a Windows component governed by Microsoft. Standard diagnostic and telemetry data collected by the Windows operating system and WebView2 are handled according to the Microsoft Privacy Statement.
 
-5. Changes to This Policy
+6. Changes to This Policy
 
 We may update this Privacy Policy periodically to reflect changes in the App's functionality or Microsoft Store requirements. Any updates will be reflected by the "Effective Date" at the top of this page.
 
-6. Contact Us
+7. Contact Us
 
 If you have any questions or concerns regarding this Privacy Policy or how your local data is handled, please contact the developer via the support link provided in the Microsoft Store listing.
+
+</details>
+
+## License & Third-Party Notices
+
+- **Rapt:** Licensed under the [GNU General Public License v3.0](LICENSE.txt) with no warranty.
+- **FFmpeg 9.1 (Windows App Only):** Bundles `ffmpeg.exe` (`9.1-essentials_build-www.gyan.dev`), licensed under the GNU GPL v3.0 or later.
+  - Exact Source Commit: https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+  - Official Release Tarball: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+  - Gyan.dev Release Build Archive: https://github.com/GyanD/codexffmpeg/releases
+- **Microsoft Components (Windows App Only):** Bundles Microsoft Edge WebView2 (`1.0.4314.35`, BSD 3-Clause) and Microsoft Windows App SDK (`2.5.1`, Microsoft Software License Terms). Proprietary Microsoft runtime binaries are governed solely by Microsoft's license terms and are not licensed under the GNU GPL.
+- Full third-party license texts, notices, and FFmpeg build flags are provided in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 </details>
 
