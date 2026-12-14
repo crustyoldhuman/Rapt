@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapt Player</title>
+    <title>Rapt Media Player</title>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%23142229' stroke='black' stroke-width='1'/%3E%3Cpolygon points='9,7 18,12 9,17' fill='%2323A620'/%3E%3C/svg%3E"
         type="image/svg+xml">
@@ -2008,8 +2008,12 @@
         const IS_NATIVE_APP = IS_WEBVIEW2 || URL_PARAMS.get('isNative') === '1';
         const IS_PACKAGED = URL_PARAMS.get('isPackaged') === '1';
 
-        const MEDIA_EXT_RE = /\.(mkv|mp4|m4v|mov|avi|mp3|m4a|aac|wav|ogg|flac)$/i;
-        const AUDIO_EXT_RE = /\.(mp3|wav|ogg|flac|m4a|aac)$/i;
+        const MEDIA_EXT_RE = IS_NATIVE_APP
+            ? /\.(mkv|mp4|m4v|mov|webm|mp3|m4a|aac|wav|ogg|opus|flac|wma|ac3|dts|mka|aif|aiff)$/i
+            : /\.(mkv|mp4|m4v|mov|webm|mp3|m4a|aac|wav|ogg|opus|flac)$/i;
+        const AUDIO_EXT_RE = IS_NATIVE_APP
+            ? /\.(mp3|wav|ogg|opus|flac|m4a|aac|wma|ac3|dts|mka|aif|aiff)$/i
+            : /\.(mp3|wav|ogg|opus|flac|m4a|aac)$/i;
         const SUB_EXT_RE = /\.(srt|vtt)$/i;
 
         function isMobileBrowser() {
@@ -2198,6 +2202,10 @@
         let currentVideoFile = null;
         let currentVideoUrl = null;
         let currentAudioUrl = null;
+        let currentMediaInfo = null;
+        let lastErrorFileName = null;
+        let lastErrorCode = 0;
+        let lastErrorIsAudio = false;
         let isAudioFile = false;
         let nativeWidth = 640;
         let nativeHeight = 360;
@@ -3363,6 +3371,10 @@
                 visualizerCanvas.classList.add('hidden');
 
                 currentVideoFile = videoFile;
+                currentMediaInfo = null;
+                lastErrorFileName = null;
+                lastErrorCode = 0;
+                lastErrorIsAudio = false;
                 filenameDisplay.classList.remove('ready');
                 filenameDisplay.innerText = videoFile.name;
                 removeManualTrack();
@@ -3682,6 +3694,9 @@
             const media = getActiveMedia();
             if (media.readyState === 0 || media._isReadyHandled) return;
             media._isReadyHandled = true;
+            lastErrorFileName = null;
+            lastErrorCode = 0;
+            lastErrorIsAudio = false;
 
             seekSlider.disabled = false;
             timeDisplay.innerText = `${formatTime(media.currentTime)} / ${formatTime(media.duration)}`;
@@ -3774,6 +3789,10 @@
             if (isAudioFile) {
                 handleMediaReady();
                 manageAmbientState();
+            } else if (!videoPlayer.paused && audioPlayer.paused) {
+                audioPlayer.playbackRate = currentPlaybackRate;
+                audioPlayer.currentTime = videoPlayer.currentTime;
+                audioPlayer.play().catch(() => { });
             }
         });
 
@@ -3998,7 +4017,117 @@
             }
         });
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatVideoCodecName(codec) {
+            const map = {
+                mpeg4: 'MPEG-4 Part 2 (DivX / Xvid)',
+                msmpeg4v1: 'MS-MPEG4',
+                msmpeg4v2: 'MS-MPEG4',
+                msmpeg4v3: 'MS-MPEG4 (DivX 3)',
+                mpeg2video: 'MPEG-2',
+                mpeg1video: 'MPEG-1',
+                vc1: 'VC-1',
+                wmv1: 'WMV',
+                wmv2: 'WMV',
+                wmv3: 'WMV',
+                prores: 'Apple ProRes',
+                dnxhd: 'Avid DNxHD / DNxHR',
+                theora: 'Theora',
+                flv1: 'Flash Video (Sorenson)',
+                vp6: 'On2 VP6',
+                vp6f: 'On2 VP6',
+                vp6a: 'On2 VP6',
+                rv30: 'RealVideo',
+                rv40: 'RealVideo',
+                mjpeg: 'Motion JPEG',
+                dvvideo: 'DV Video',
+                h264: 'H.264',
+                hevc: 'HEVC / H.265',
+                h265: 'HEVC / H.265',
+                vp8: 'VP8',
+                vp9: 'VP9',
+                av1: 'AV1'
+            };
+            return map[codec] || codec.toUpperCase();
+        }
+
+        function renderMediaErrorOverlay(fileName, errorCode, mediaInfo, isAudio) {
+            let errorMsg = 'Your browser cannot play this file. Try an MP4 or WebM, or download <a href="ms-windows-store://pdp/?ProductId=9p074tf9rtj2" style="color: #3b82f6; text-decoration: underline;" target="_blank">Rapt on Windows</a> for improved playback.';
+
+            if (IS_WEBVIEW2) {
+                if (isAudio) {
+                    errorMsg = 'Playback failed. This audio file could not be decoded.';
+                } else if (mediaInfo) {
+                    const container = (mediaInfo.container || '').toLowerCase();
+                    const codec = (mediaInfo.videoCodec || '').toLowerCase();
+                    const pixFmt = (mediaInfo.pixelFormat || '').toLowerCase();
+                    const profile = (mediaInfo.videoProfile || '').toLowerCase();
+
+                    const isSupportedContainer = !container ||
+                        container.includes('matroska') ||
+                        container.includes('webm') ||
+                        container.includes('mp4') ||
+                        container.includes('mov') ||
+                        container.includes('ogg');
+                    const isNativeVideoCodec = codec === 'h264' || codec === 'hevc' || codec === 'h265' || codec === 'vp8' || codec === 'vp9' || codec === 'av1';
+                    const isHighBitDepth = pixFmt.includes('10') || pixFmt.includes('12') || profile.includes('10');
+                    const isUnsupportedSubsampling = pixFmt.includes('422') || pixFmt.includes('444') || pixFmt.startsWith('gbr') || profile.includes('4:2:2') || profile.includes('4:4:4');
+
+                    if (!isSupportedContainer) {
+                        const extMatch = (fileName || '').match(/(\.[a-z0-9]+)$/i);
+                        const containerLabel = escapeHtml(extMatch ? extMatch[1].toUpperCase() : container.split(',')[0].toUpperCase());
+                        if (isNativeVideoCodec && !(codec === 'h264' && (isHighBitDepth || isUnsupportedSubsampling))) {
+                            errorMsg = `The ${containerLabel} container is not supported by Rapt. Remux this file to MP4 or MKV to play it.`;
+                        } else {
+                            const codecDetail = codec ? ` (${escapeHtml(formatVideoCodecName(codec))})` : '';
+                            errorMsg = `The ${containerLabel} container${codecDetail} is not supported by Rapt. Convert this file to MP4 or MKV (8-bit H.264).`;
+                        }
+                    } else if (codec === 'hevc' || codec === 'h265') {
+                        if (isUnsupportedSubsampling) {
+                            errorMsg = `Unsupported HEVC pixel format (${escapeHtml(pixFmt || profile)}). Standard 4:2:0 HEVC is required.`;
+                        } else {
+                            errorMsg = 'Missing HEVC Codec. Install the <a href="ms-windows-store://pdp/?ProductId=9n4wgh0z6vhq" style="color: #3b82f6; text-decoration: underline;" target="_blank">HEVC Video Extensions</a> from the Microsoft Store to play H.265/HEVC video.';
+                        }
+                    } else if (codec === 'h264' && isHighBitDepth) {
+                        errorMsg = 'Unsupported H.264 profile (10-bit / Hi10P). Rapt only supports standard 8-bit H.264 video.';
+                    } else if (codec === 'h264' && isUnsupportedSubsampling) {
+                        errorMsg = `Unsupported H.264 color format (${escapeHtml(pixFmt || profile)}). Rapt requires standard 8-bit 4:2:0 (yuv420p) H.264 video.`;
+                    } else if (codec && !isNativeVideoCodec) {
+                        errorMsg = `Unsupported video codec: ${escapeHtml(formatVideoCodecName(codec))}. Rapt supports H.264 (8-bit), HEVC, VP8, VP9, and AV1.`;
+                    } else if (codec && (isUnsupportedSubsampling || pixFmt.includes('12'))) {
+                        errorMsg = `Unsupported pixel format (${escapeHtml(formatVideoCodecName(codec) + ' / ' + pixFmt)}).`;
+                    } else {
+                        errorMsg = 'Playback failed. The file format, video stream, or file data is unsupported or corrupted.';
+                    }
+                } else {
+                    const extMatch = (fileName || '').match(/\.(avi|wmv|asf|ts|m2ts|mts|flv|vob|mpg|mpeg|ogv|rmvb|divx)$/i);
+                    if (extMatch) {
+                        errorMsg = `The .${escapeHtml(extMatch[1].toUpperCase())} container format is not supported by Rapt.`;
+                    } else {
+                        errorMsg = 'Playback failed. The file format or video codec is unsupported.';
+                    }
+                }
+            }
+
+            overlayContent.innerHTML = `
+                <div class="play-text" style="color: #ff5555;">Unsupported Format</div>
+                <div style="font-size: 14px; margin-top: 10px; max-width: 80%; line-height: 1.4;">${errorMsg}</div>
+            `;
+        }
+
         function handleMediaError(mediaEl) {
+            const failedFileName = currentVideoFile ? currentVideoFile.name : filenameDisplay.textContent;
+            const failedIsAudio = isAudioFile;
+            const failedCode = mediaEl.error ? mediaEl.error.code : 0;
+
             if (!isAudioFile) {
                 audioPlayer.pause();
                 audioPlayer.removeAttribute('src');
@@ -4013,6 +4142,7 @@
             ambientCanvas.classList.add('hidden');
             visualizerCanvas.classList.add('hidden');
             crtOverlay.classList.add('hidden');
+            if (audioTrackContainer) audioTrackContainer.style.display = 'none';
             currentVideoFile = null;
             filenameDisplay.classList.remove('ready');
             filenameDisplay.innerText = '';
@@ -4027,19 +4157,12 @@
             updateMediaSessionPosition();
             updateSubtitleUI();
 
-            let errorMsg = 'Your browser cannot play this file. Try an MP4 or WebM, or download <a href="ms-windows-store://pdp/?ProductId=9p074tf9rtj2" style="color: #3b82f6; text-decoration: underline;" target="_blank">Rapt on Windows</a> for improved playback.';
-            if (IS_WEBVIEW2) {
-                if (mediaEl.error && mediaEl.error.code === 4) {
-                    errorMsg = 'Missing OS Codec. Install the required <a href="ms-windows-store://pdp/?ProductId=9n4wgh0z6vhq" style="color: #3b82f6; text-decoration: underline;" target="_blank">HEVC</a>, <a href="ms-windows-store://pdp/?ProductId=9MVZQVXJBQ9V" style="color: #3b82f6; text-decoration: underline;" target="_blank">AV1</a>, <a href="ms-windows-store://pdp/?ProductId=9N4D0MSMP0PT" style="color: #3b82f6; text-decoration: underline;" target="_blank">VP9</a>, or <a href="ms-windows-store://pdp/?ProductId=9N95Q1ZZPMH4" style="color: #3b82f6; text-decoration: underline;" target="_blank">MPEG-2</a> extensions from the Microsoft Store.';
-                } else {
-                    errorMsg = 'Playback failed. The file format is unsupported or contains proprietary audio (such as AC3 or DTS) that cannot be decoded natively.';
-                }
-            }
+            lastErrorFileName = failedFileName;
+            lastErrorCode = failedCode;
+            lastErrorIsAudio = failedIsAudio;
 
-            overlayContent.innerHTML = `
-                <div class="play-text" style="color: #ff5555;">Unsupported Format</div>
-                <div style="font-size: 14px; margin-top: 10px; max-width: 80%; line-height: 1.4;">${errorMsg}</div>
-            `;
+            const matchingInfo = (currentMediaInfo && currentMediaInfo.videoName === failedFileName) ? currentMediaInfo : null;
+            renderMediaErrorOverlay(failedFileName, failedCode, matchingInfo, failedIsAudio);
         }
 
         videoPlayer.addEventListener('error', () => {
@@ -5482,14 +5605,30 @@
                         applyNativePipState(!!msg.active);
                     } else if (msg.type === 'SCREENSHOT_SAVED') {
                         showToast('Screenshot saved');
+                    } else if (msg.type === 'AUDIO_TRANSCODING') {
+                        if (msg.active) {
+                            clearTimeout(toastTimeout);
+                            subToast.innerText = 'Converting audio track...';
+                            subToast.classList.remove('hidden');
+                        } else if (subToast.innerText === 'Converting audio track...') {
+                            subToast.classList.add('hidden');
+                        }
                     } else if (msg.type === 'NO_SUBS_FOUND') {
                         hasEmbeddedSubs = false;
                         updateSubtitleUI();
+                    } else if (msg.type === 'MEDIA_INFO') {
+                        if ((currentVideoFile && currentVideoFile.name === msg.videoName) || lastErrorFileName === msg.videoName) {
+                            currentMediaInfo = msg;
+                            if (lastErrorFileName === msg.videoName) {
+                                renderMediaErrorOverlay(lastErrorFileName, lastErrorCode, currentMediaInfo, lastErrorIsAudio);
+                            }
+                        }
                     } else if (msg.type === 'LOAD_EMBEDDED_SUBS') {
                         embeddedTracks = msg.tracks || [];
                         hasEmbeddedSubs = embeddedTracks.length > 0;
                         updateSubtitleUI();
                     } else if (msg.type === 'LOAD_AUDIO_TRACKS') {
+                        if (!currentVideoFile || currentVideoFile.name !== msg.videoName) return;
                         const audioTracks = msg.tracks || [];
                         customAudioSelectOptions.innerHTML = '';
                         if (audioTracks.length > 1) {

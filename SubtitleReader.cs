@@ -12,9 +12,13 @@ namespace Rapt
 {
 	public readonly record struct AudioTrackInfo(int TrackIndex, string Language, string Codec, string DisplayName);
 
+	public readonly record struct VideoStreamInfo(string Codec, string PixelFormat, string Profile);
+
+	public readonly record struct MediaProbeResult(string ContainerFormat, VideoStreamInfo? Video, IReadOnlyList<AudioTrackInfo> AudioTracks);
+
 	public static partial class SubtitleExtractor
 	{
-		private static readonly ConcurrentDictionary<string, IReadOnlyList<AudioTrackInfo>> _audioProbeCache = new(StringComparer.OrdinalIgnoreCase);
+		private static readonly ConcurrentDictionary<string, MediaProbeResult> _mediaProbeCache = new(StringComparer.OrdinalIgnoreCase);
 
 		private static readonly HashSet<string> NativeChromiumAudioCodecs = new(StringComparer.OrdinalIgnoreCase)
 		{
@@ -172,7 +176,7 @@ namespace Rapt
 			return null;
 		}
 
-		public static async Task<IReadOnlyList<AudioTrackInfo>> GetAudioTracksAsync(string mediaFilePath, CancellationToken cancellationToken = default)
+		public static async Task<MediaProbeResult> ProbeMediaAsync(string mediaFilePath, CancellationToken cancellationToken = default)
 		{
 			string? cacheKey = null;
 			try
@@ -181,7 +185,7 @@ namespace Rapt
 				if (fi.Exists)
 				{
 					cacheKey = $"{fi.FullName}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}";
-					if (_audioProbeCache.TryGetValue(cacheKey, out var cached))
+					if (_mediaProbeCache.TryGetValue(cacheKey, out var cached))
 					{
 						return cached;
 					}
@@ -189,9 +193,12 @@ namespace Rapt
 			}
 			catch { }
 
-			var results = new List<AudioTrackInfo>();
+			var audioTracks = new List<AudioTrackInfo>();
+			string containerFormat = string.Empty;
+			VideoStreamInfo? videoInfo = null;
+
 			string? ffmpegExe = ResolveFfmpegPath();
-			if (ffmpegExe == null) return results;
+			if (ffmpegExe == null) return new MediaProbeResult(containerFormat, videoInfo, audioTracks);
 
 			var psi = new ProcessStartInfo
 			{
@@ -209,7 +216,7 @@ namespace Rapt
 			try
 			{
 				using var proc = Process.Start(psi);
-				if (proc == null) return results;
+				if (proc == null) return new MediaProbeResult(containerFormat, videoInfo, audioTracks);
 
 				using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 				timeoutCts.CancelAfter(TimeSpan.FromSeconds(10));
@@ -224,31 +231,58 @@ namespace Rapt
 				catch (OperationCanceledException)
 				{
 					try { proc.Kill(entireProcessTree: true); } catch { }
-					return results;
+					return new MediaProbeResult(containerFormat, videoInfo, audioTracks);
 				}
 
 				int audioIndex = 0;
 				string[] lines = errOutput.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
 				foreach (var line in lines)
 				{
-					if (line.Contains(": Audio:"))
+					if (containerFormat.Length == 0 && line.StartsWith("Input #0,", StringComparison.Ordinal))
+					{
+						var fmtMatch = InputFormatRegex().Match(line);
+						if (fmtMatch.Success)
+						{
+							containerFormat = fmtMatch.Groups["format"].Value.Trim();
+						}
+					}
+					else if (videoInfo == null && line.Contains(": Video:", StringComparison.Ordinal) && !line.Contains("(attached pic)", StringComparison.OrdinalIgnoreCase))
+					{
+						var vMatch = VideoStreamRegex().Match(line);
+						if (vMatch.Success)
+						{
+							string codec = vMatch.Groups["codec"].Value.Trim();
+							string profile = vMatch.Groups["profile"].Success ? vMatch.Groups["profile"].Value.Trim() : string.Empty;
+							if (profile.Contains('/')) profile = string.Empty;
+							string pixFmt = vMatch.Groups["pixfmt"].Success ? vMatch.Groups["pixfmt"].Value.Trim() : string.Empty;
+							videoInfo = new VideoStreamInfo(codec, pixFmt, profile);
+						}
+					}
+					else if (line.Contains(": Audio:", StringComparison.Ordinal))
 					{
 						var match = AudioStreamRegex().Match(line);
 						string lang = match.Groups["lang"].Success ? match.Groups["lang"].Value : "und";
 						string codec = match.Groups["codec"].Success ? match.Groups["codec"].Value : "unknown";
 
-						results.Add(new AudioTrackInfo(audioIndex, lang, codec, $"Track {audioIndex + 1} ({lang}, {codec})"));
+						audioTracks.Add(new AudioTrackInfo(audioIndex, lang, codec, $"Track {audioIndex + 1} ({lang}, {codec})"));
 						audioIndex++;
 					}
 				}
 
+				var result = new MediaProbeResult(containerFormat, videoInfo, audioTracks);
 				if (cacheKey != null && errOutput.Contains("Input #0", StringComparison.Ordinal))
 				{
-					_audioProbeCache[cacheKey] = results;
+					_mediaProbeCache[cacheKey] = result;
 				}
+				return result;
 			}
 			catch { }
-			return results;
+			return new MediaProbeResult(containerFormat, videoInfo, audioTracks);
+		}
+
+		public static async Task<IReadOnlyList<AudioTrackInfo>> GetAudioTracksAsync(string mediaFilePath, CancellationToken cancellationToken = default)
+		{
+			return (await ProbeMediaAsync(mediaFilePath, cancellationToken)).AudioTracks;
 		}
 
 		public static async Task<List<KeyValuePair<int, string>>> ExtractAudioTracksAsync(string mediaFilePath, CancellationToken cancellationToken = default)
@@ -261,6 +295,12 @@ namespace Rapt
 			}
 			return results;
 		}
+
+		[GeneratedRegex(@"^Input #0,\s+(?<format>.+?),\s+from\s+'")]
+		private static partial Regex InputFormatRegex();
+
+		[GeneratedRegex(@"Stream #0:\d+(?:\[[^\]]+\])?(?:\([^)]+\))?: Video: (?<codec>[a-zA-Z0-9_-]+)(?:\s*\((?<profile>[^)]+)\))?(?:\s*\([^)]*\))*(?:,\s*(?<pixfmt>[a-zA-Z0-9_]+))?")]
+		private static partial Regex VideoStreamRegex();
 
 		[GeneratedRegex(@"Stream #0:\d+(?:\[[^\]]+\])?(?:\((?<lang>[^)]+)\))?: Audio: (?<codec>[a-zA-Z0-9_]+)")]
 		private static partial Regex AudioStreamRegex();

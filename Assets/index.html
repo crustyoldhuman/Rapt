@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rapt Player</title>
+    <title>Rapt Media Player</title>
     <link rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%23142229' stroke='black' stroke-width='1'/%3E%3Cpolygon points='9,7 18,12 9,17' fill='%2323A620'/%3E%3C/svg%3E"
         type="image/svg+xml">
@@ -697,6 +697,658 @@
             width: 48px;
         }
 
+        /* --- TOP TOOLBAR HARDWARE STYLING (EXPERIMENT) --- */
+        #controlBar {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.015em;
+            padding: 9px 18px 10px;
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.80) 0%,
+                rgba(30, 30, 30, 0.82) 48%,
+                rgba(20, 20, 20, 0.86) 100%
+            );
+            border: 1px solid #000000;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            box-shadow:
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.22),
+                0 6px 14px rgba(0, 0, 0, 0.32),
+                0 2px 4px rgba(0, 0, 0, 0.22);
+        }
+
+        #controlBar.hidden {
+            transform: translate(-50%, calc(-100% - 28px));
+        }
+
+        #controlBar .top-row {
+            gap: 14px;
+        }
+
+        #controlBar .ui-group,
+        #controlBar .visual-controls {
+            gap: 10px;
+        }
+
+        #controlBar .ui-group--tight {
+            gap: 6px;
+        }
+
+        #controlBar #audioTrackContainer::before,
+        #controlBar #subtitleContainer::before,
+        #controlBar .visual-controls::before,
+        #controlBar .size-sliders-wrap::after {
+            content: '';
+            width: 1px;
+            height: 24px;
+            flex-shrink: 0;
+            background: linear-gradient(
+                180deg,
+                transparent 0%,
+                rgba(0, 0, 0, 0.85) 20%,
+                rgba(0, 0, 0, 0.85) 80%,
+                transparent 100%
+            );
+            box-shadow: 1px 0 0 rgba(255, 255, 255, 0.07);
+        }
+
+        #controlBar #audioTrackContainer::before,
+        #controlBar #subtitleContainer::before,
+        #controlBar .visual-controls::before {
+            margin-right: 4px;
+        }
+
+        #controlBar .size-sliders-wrap::after {
+            margin-left: 2px;
+        }
+
+        #controlBar label {
+            font-size: 12px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        #controlBar .toggle-label {
+            font-size: 12.5px;
+            font-weight: 600;
+            transition: color 0.15s ease, text-shadow 0.15s ease;
+        }
+
+        #controlBar input[type="checkbox"]:checked + .toggle-label {
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(35, 166, 32, 0.35);
+        }
+
+        #controlBar .size-sliders-col {
+            gap: 5px;
+        }
+
+        #controlBar .size-slider-row {
+            gap: 8px;
+        }
+
+        #controlBar .size-slider-row label {
+            font-size: 11.5px;
+        }
+
+        #controlBar .glow-control-col {
+            height: auto;
+            min-height: 28px;
+            gap: 3px;
+        }
+
+        #controlBar #glowIntensityGroup {
+            margin-top: 0;
+        }
+
+        #controlBar button {
+            height: 28px;
+            padding: 0 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+            transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
+        }
+
+        #controlBar button:hover {
+            filter: none;
+            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 7px rgba(35, 166, 32, 0.18),
+                0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        #controlBar button:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.75),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        #controlBar button:disabled {
+            background: linear-gradient(180deg, #162228 0%, #111a1f 100%);
+            border-color: rgba(0, 0, 0, 0.85) !important;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            text-shadow: none;
+        }
+
+        #controlBar .custom-select {
+            height: 28px;
+            line-height: 26px;
+            padding: 0 24px 0 9px;
+            box-sizing: border-box;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+            background-color: var(--surface);
+            background-image:
+                url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
+                linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            background-repeat: no-repeat, no-repeat;
+            background-position: right 6px center, 0 0;
+            background-size: 13px, 100% 100%;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+            transition: box-shadow 0.15s ease;
+        }
+
+        #controlBar .custom-select:hover {
+            filter: none;
+            background-image:
+                url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
+                linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 7px rgba(35, 166, 32, 0.18),
+                0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        #controlBar .custom-options {
+            margin-top: 3px;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #172730 0%, #0f1a20 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 8px 18px rgba(0, 0, 0, 0.75);
+        }
+
+        #controlBar .custom-option {
+            font-size: 12.5px;
+            background: transparent;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+            transition: background 0.12s ease;
+        }
+
+        #controlBar .custom-option:last-child {
+            border-bottom: none;
+        }
+
+        #controlBar .custom-option:hover {
+            filter: none;
+            background: linear-gradient(180deg, rgba(35, 166, 32, 0.18) 0%, rgba(35, 166, 32, 0.08) 100%);
+        }
+
+        #controlBar .stepper {
+            height: 26px;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #controlBar .stepper-input--sub,
+        #controlBar .stepper-suffix {
+            font-size: 12.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
+        }
+
+        #controlBar .stepper-arrows {
+            width: 18px;
+            border-left: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 50%, #0d171c 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        #controlBar .stepper-btn:first-child {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+        }
+
+        #controlBar .stepper-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        #controlBar .stepper-btn:active {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        #controlBar input[type="range"] {
+            height: 6px;
+            border-radius: 3px;
+            border: 1px solid #000000;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
+                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), #0b1318 0);
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #controlBar input[type="range"]::-webkit-slider-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 1px 3px rgba(0, 0, 0, 0.85);
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        #controlBar input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.08);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                0 0 6px rgba(35, 166, 32, 0.45),
+                0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        #controlBar input[type="range"]::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        #controlBar input[type="checkbox"] {
+            box-sizing: border-box;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #0a1216 0%, #142229 100%);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        #controlBar input[type="checkbox"]:hover:not(:disabled) {
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 0 5px rgba(35, 166, 32, 0.25),
+                0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        #controlBar input[type="checkbox"]:checked {
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.85),
+                0 0 6px rgba(35, 166, 32, 0.28),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #controlBar input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            margin: auto;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            background: radial-gradient(circle at 50% 45%, #46f02e 0%, #23A620 65%, #166E14 100%);
+            box-shadow:
+                0 0 5px rgba(35, 166, 32, 0.85),
+                inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+
+        #controlBar input[type="checkbox"]:disabled:checked::after {
+            background: linear-gradient(180deg, #888888 0%, #555555 100%);
+            box-shadow: none;
+        }
+
+        /* --- BOTTOM TOOLBAR & PIP HARDWARE STYLING --- */
+        #bottomControlBar {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.015em;
+            padding: 10px 20px 9px;
+            gap: 10px;
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.80) 0%,
+                rgba(30, 30, 30, 0.82) 52%,
+                rgba(20, 20, 20, 0.86) 100%
+            );
+            border: 1px solid #000000;
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.11),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                0 -6px 14px rgba(0, 0, 0, 0.32),
+                0 -2px 4px rgba(0, 0, 0, 0.22);
+        }
+
+        body.mini-player #bottomControlBar {
+            padding: 8px 12px;
+            gap: 8px;
+        }
+
+        #filenameDisplay {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.015em;
+            padding: 6px 14px;
+            border-radius: 7px;
+            background: linear-gradient(
+                180deg,
+                rgba(44, 44, 44, 0.80) 0%,
+                rgba(28, 28, 28, 0.82) 55%,
+                rgba(19, 19, 19, 0.86) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 1px 0 0 rgba(255, 255, 255, 0.05),
+                inset -1px 0 0 rgba(255, 255, 255, 0.05),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+                0 4px 12px rgba(0, 0, 0, 0.34);
+        }
+
+        #bottomControlBar button {
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+            transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
+        }
+
+        #bottomControlBar button svg {
+            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.75));
+        }
+
+        #bottomControlBar button:hover {
+            filter: none;
+            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 7px rgba(35, 166, 32, 0.18),
+                0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        #bottomControlBar button:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.75),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        #bottomControlBar button.active {
+            color: var(--surface);
+            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 8px rgba(35, 166, 32, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+        }
+
+        #bottomControlBar button.active svg {
+            filter: none;
+        }
+
+        #bottomControlBar button.active:hover {
+            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.42),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 10px rgba(35, 166, 32, 0.55),
+                0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        #bottomControlBar #timeDisplay {
+            height: 28px;
+            padding: 0 9px;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        body.mini-player #bottomControlBar #timeDisplay {
+            height: 26px;
+            padding: 0 6px;
+            min-width: 74px;
+            font-size: 11.5px;
+        }
+
+        #bottomControlBar .volume-control {
+            margin-left: 4px;
+            gap: 8px;
+        }
+
+        #bottomControlBar .volume-control::before {
+            content: '';
+            width: 1px;
+            height: 24px;
+            margin-right: 4px;
+            flex-shrink: 0;
+            background: linear-gradient(
+                180deg,
+                transparent 0%,
+                rgba(0, 0, 0, 0.85) 20%,
+                rgba(0, 0, 0, 0.85) 80%,
+                transparent 100%
+            );
+            box-shadow: 1px 0 0 rgba(255, 255, 255, 0.07);
+        }
+
+        body.mini-player #bottomControlBar .volume-control {
+            margin-left: 2px;
+            gap: 6px;
+        }
+
+        body.mini-player #bottomControlBar .volume-control::before {
+            display: none;
+        }
+
+        #bottomControlBar .volume-label {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+        }
+
+        #bottomControlBar #muteIcon svg {
+            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8));
+        }
+
+        #bottomControlBar input[type="range"] {
+            height: 6px;
+            border-radius: 3px;
+            border: 1px solid #000000;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
+                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), #0b1318 0);
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #bottomControlBar #volumeSlider {
+            width: 70px;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
+                linear-gradient(
+                    to right,
+                    transparent calc(6.5px + var(--val, 0) * (100% - 13px)),
+                    #0b1318 calc(6.5px + var(--val, 0) * (100% - 13px))
+                ),
+                linear-gradient(
+                    to right,
+                    var(--accent) 0%,
+                    var(--accent) calc(6.5px + 0.28 * (100% - 13px)),
+                    #eab308 calc(6.5px + 0.52 * (100% - 13px)),
+                    #eab308 calc(6.5px + 0.76 * (100% - 13px)),
+                    var(--danger) calc(6.5px + 0.84 * (100% - 13px)),
+                    var(--danger) 100%
+                );
+        }
+
+        body.mini-player #bottomControlBar #volumeSlider {
+            width: 48px;
+        }
+
+        #bottomControlBar input[type="range"]::-webkit-slider-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 1px 3px rgba(0, 0, 0, 0.85);
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        #bottomControlBar input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.08);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                0 0 6px rgba(35, 166, 32, 0.45),
+                0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        #bottomControlBar input[type="range"]::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        #btnPip {
+            border-radius: 7px;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.80) 0%,
+                rgba(30, 30, 30, 0.82) 52%,
+                rgba(18, 18, 18, 0.86) 100%
+            );
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 4px 12px rgba(0, 0, 0, 0.36);
+            transition: opacity 0.4s ease, visibility 0.4s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
+        }
+
+        #btnPip svg {
+            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8));
+        }
+
+        #btnPip:hover {
+            filter: none;
+            background: linear-gradient(
+                180deg,
+                rgba(58, 58, 58, 0.86) 0%,
+                rgba(36, 36, 36, 0.88) 52%,
+                rgba(22, 22, 22, 0.90) 100%
+            );
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.3),
+                inset 1px 0 0 rgba(255, 255, 255, 0.08),
+                inset -1px 0 0 rgba(255, 255, 255, 0.08),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 8px rgba(35, 166, 32, 0.22),
+                0 4px 12px rgba(0, 0, 0, 0.42);
+        }
+
+        #btnPip:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, rgba(16, 16, 16, 0.90) 0%, rgba(28, 28, 28, 0.88) 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.75),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        #btnPip.active {
+            color: var(--surface);
+            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 10px rgba(35, 166, 32, 0.48),
+                0 4px 12px rgba(0, 0, 0, 0.38);
+        }
+
+        #btnPip.active svg {
+            filter: none;
+        }
+
+        #btnPip.active:hover {
+            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.42),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 12px rgba(35, 166, 32, 0.58),
+                0 4px 12px rgba(0, 0, 0, 0.44);
+        }
+
         /* --- MEDIA, CRT, GLOW & VISUALIZER --- */
         video {
             position: relative;
@@ -1263,6 +1915,223 @@
             animation: handlePeek 1.2s ease-in-out;
         }
 
+        /* --- PLAYLIST HARDWARE STYLING --- */
+        #playlistPanel {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.015em;
+            background: linear-gradient(
+                180deg,
+                rgba(42, 42, 42, 0.80) 0%,
+                rgba(28, 28, 28, 0.82) 50%,
+                rgba(19, 19, 19, 0.86) 100%
+            );
+            border: 1px solid #000000;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                6px 0 14px rgba(0, 0, 0, 0.34),
+                2px 0 4px rgba(0, 0, 0, 0.22);
+        }
+
+        #playlistPanel.drag-target {
+            border-color: var(--accent);
+            box-shadow:
+                inset 0 0 10px rgba(35, 166, 32, 0.2),
+                0 0 14px rgba(35, 166, 32, 0.55);
+        }
+
+        #playlistPanel .playlist-header {
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.28) 100%);
+            border-bottom: 1px solid #000000;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 1px 0 rgba(255, 255, 255, 0.05),
+                0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        #playlistPanel .playlist-link:hover {
+            text-shadow: 0 0 6px rgba(35, 166, 32, 0.45);
+        }
+
+        #playlistPanel .playlist-list {
+            padding: 9px;
+            gap: 5px;
+            background: linear-gradient(
+                180deg,
+                rgba(8, 13, 16, 0.32) 0%,
+                rgba(12, 18, 22, 0.20) 100%
+            );
+            box-shadow:
+                inset 0 2px 5px rgba(0, 0, 0, 0.55),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.45);
+        }
+
+        #playlistPanel .playlist-list::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #23A620 0%, #166E14 100%);
+            border: 1px solid #000000;
+            border-radius: 4px;
+        }
+
+        #playlistPanel .playlist-item {
+            padding: 5px 28px 5px 8px;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            font-size: 11.5px;
+            background: linear-gradient(180deg, #1b2e38 0%, #142229 55%, #0e191f 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.45);
+            transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        #playlistPanel .playlist-item:hover {
+            border-color: rgba(35, 166, 32, 0.7);
+            background: linear-gradient(180deg, #223945 0%, #182932 55%, #111e25 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.25),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 6px rgba(35, 166, 32, 0.16);
+        }
+
+        #playlistPanel .playlist-list.is-dragging .playlist-item:hover {
+            border-color: #000000;
+            background: linear-gradient(180deg, #1b2e38 0%, #142229 55%, #0e191f 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.45);
+        }
+
+        #playlistPanel .playlist-item.selected,
+        #playlistPanel .playlist-list.is-dragging .playlist-item.selected:hover {
+            border-color: var(--accent);
+            background: linear-gradient(180deg, rgba(35, 166, 32, 0.22) 0%, #142229 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 6px rgba(35, 166, 32, 0.2);
+        }
+
+        #playlistPanel .playlist-item.playing {
+            color: #ffffff;
+            font-weight: 600;
+            border-left: 4px solid var(--accent);
+            box-shadow:
+                inset 3px 0 8px rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        #playlistPanel .playlist-item.dragging {
+            opacity: 0.5;
+            border: 1px dashed var(--accent);
+        }
+
+        #playlistPanel .playlist-controls {
+            padding: 9px 10px;
+            gap: 8px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.16) 55%, rgba(0, 0, 0, 0.32) 100%);
+            border-top: 1px solid #000000;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #playlistPanel .playlist-controls button {
+            height: 28px;
+            padding: 0 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+            transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
+        }
+
+        #playlistPanel .playlist-controls button:hover {
+            filter: none;
+            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 7px rgba(35, 166, 32, 0.18),
+                0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        #playlistPanel .playlist-controls button:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.75),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        #playlistPanel .playlist-controls button:disabled {
+            background: linear-gradient(180deg, #162228 0%, #111a1f 100%);
+            border-color: rgba(0, 0, 0, 0.85) !important;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            text-shadow: none;
+        }
+
+        #playlistHandle {
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.80) 0%,
+                rgba(28, 28, 28, 0.82) 50%,
+                rgba(18, 18, 18, 0.86) 100%
+            );
+            border: 1px solid #000000;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                4px 0 10px rgba(0, 0, 0, 0.34);
+            transition: transform 0.3s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        #playlistHandle:hover {
+            background: linear-gradient(
+                180deg,
+                rgba(56, 56, 56, 0.86) 0%,
+                rgba(35, 35, 35, 0.88) 50%,
+                rgba(22, 22, 22, 0.90) 100%
+            );
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.25),
+                inset -1px 0 0 rgba(35, 166, 32, 0.2),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+                4px 0 12px rgba(0, 0, 0, 0.4);
+        }
+
+        #playlistHandle svg {
+            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8));
+            transition: filter 0.15s ease;
+        }
+
+        #playlistHandle:hover svg {
+            filter: drop-shadow(0 0 4px rgba(35, 166, 32, 0.55));
+        }
+
         /* --- POPUPS & MOBILE --- */
         #infoLink {
             position: fixed;
@@ -1578,6 +2447,743 @@
             padding: 24px 28px;
             font-size: 16px;
             line-height: 1.5;
+        }
+
+        /* --- OVERLAYS, POPUPS & MENUS HARDWARE STYLING --- */
+        #playOverlay {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.015em;
+            max-width: min(520px, 88vw);
+            padding: 24px 34px;
+            border-radius: 12px;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(38, 38, 38, 0.62) 0%,
+                rgba(20, 20, 20, 0.66) 52%,
+                rgba(10, 10, 10, 0.72) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 10px 26px rgba(0, 0, 0, 0.45),
+                0 2px 6px rgba(0, 0, 0, 0.28);
+            transition: opacity 0.3s ease, transform 0.18s ease, visibility 0.3s ease, box-shadow 0.18s ease;
+        }
+
+        #playOverlay:has(#introText) {
+            max-width: 90vw;
+            padding: 0;
+            background: none;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        #playOverlay.ready:not(:has(button)):hover {
+            transform: translate(-50%, -50%) scale(1.03);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.3),
+                inset 1px 0 0 rgba(255, 255, 255, 0.08),
+                inset -1px 0 0 rgba(255, 255, 255, 0.08),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+                0 0 14px rgba(35, 166, 32, 0.16),
+                0 12px 28px rgba(0, 0, 0, 0.5);
+        }
+
+        #playOverlay.ready:has(button) {
+            cursor: default;
+        }
+
+        #playOverlay.ready:has(button):hover {
+            transform: translate(-50%, -50%);
+        }
+
+        #playOverlay:has(.overlay-error-title) {
+            box-shadow:
+                inset 0 1px 0 rgba(255, 85, 85, 0.32),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 0 18px rgba(255, 85, 85, 0.14),
+                0 10px 26px rgba(0, 0, 0, 0.48);
+        }
+
+        #playOverlay .play-text {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        #playOverlay .overlay-filename {
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            padding: 5px 12px;
+            max-width: 100%;
+            box-sizing: border-box;
+            word-break: break-all;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #playOverlay .overlay-prompt-text {
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        #playOverlay .overlay-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        #playOverlay button {
+            height: 36px;
+            min-width: 120px;
+            padding: 0 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 2px 4px rgba(0, 0, 0, 0.6);
+            transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
+        }
+
+        #playOverlay #btnResumePlay {
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 8px rgba(35, 166, 32, 0.14),
+                0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        #playOverlay button:hover {
+            filter: none;
+            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.34),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 10px rgba(35, 166, 32, 0.24),
+                0 2px 5px rgba(0, 0, 0, 0.68);
+        }
+
+        #playOverlay button:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.78),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        #playOverlay .overlay-error-title {
+            color: var(--danger);
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 0 10px rgba(255, 85, 85, 0.25);
+        }
+
+        #playOverlay .overlay-error-detail {
+            font-size: 13.5px;
+            margin-top: 12px;
+            padding: 10px 14px;
+            line-height: 1.5;
+            border-radius: 6px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        #playOverlay .spinner {
+            border: 5px solid rgba(20, 34, 41, 0.85);
+            border-top: 5px solid var(--accent);
+            box-shadow:
+                0 0 10px rgba(35, 166, 32, 0.22),
+                inset 0 0 6px rgba(0, 0, 0, 0.65);
+        }
+
+        .toast {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.015em;
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(44, 44, 44, 0.80) 0%,
+                rgba(28, 28, 28, 0.82) 55%,
+                rgba(18, 18, 18, 0.86) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.25),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 6px 16px rgba(0, 0, 0, 0.38);
+        }
+
+        #volumePopup {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid #000000;
+            font-size: 15px;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(
+                180deg,
+                rgba(44, 44, 44, 0.80) 0%,
+                rgba(28, 28, 28, 0.82) 55%,
+                rgba(18, 18, 18, 0.86) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 6px 16px rgba(0, 0, 0, 0.38);
+        }
+
+        #volumePopup svg {
+            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8));
+        }
+
+        #playbackIndicator {
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(38, 38, 38, 0.58) 0%,
+                rgba(18, 18, 18, 0.64) 55%,
+                rgba(8, 8, 8, 0.70) 100%
+            );
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.16),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+                0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        #infoLink {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 13px;
+            letter-spacing: 0.02em;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        #infoPopupOverlay {
+            background: rgba(0, 0, 0, 0.58);
+        }
+
+        #infoPopupOverlay .info-popup,
+        #cropPopupOverlay .info-popup {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.015em;
+            border-radius: 10px;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.80) 0%,
+                rgba(30, 30, 30, 0.82) 50%,
+                rgba(19, 19, 19, 0.86) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 12px 28px rgba(0, 0, 0, 0.48),
+                0 3px 8px rgba(0, 0, 0, 0.28);
+        }
+
+        #infoPopupOverlay .info-popup {
+            padding: 18px 28px 22px;
+        }
+
+        #cropPopupOverlay .info-popup {
+            max-width: fit-content;
+            padding: 18px 46px 18px 22px;
+            pointer-events: auto;
+        }
+
+        #infoPopupOverlay .close-popup-btn,
+        #cropPopupOverlay .close-popup-btn,
+        #updatePopupClose {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            line-height: 1;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #2b2b2b 0%, #1d1d1d 55%, #131313 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+                0 1px 2px rgba(0, 0, 0, 0.55);
+            transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+        }
+
+        #infoPopupOverlay .close-popup-btn,
+        #cropPopupOverlay .close-popup-btn {
+            top: 10px;
+            right: 10px;
+        }
+
+        #infoPopupOverlay .close-popup-btn:hover,
+        #cropPopupOverlay .close-popup-btn:hover,
+        #updatePopupClose:hover {
+            transform: none;
+            background: linear-gradient(180deg, #3a2323 0%, #261616 55%, #1a0f0f 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 85, 85, 0.32),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+                0 0 8px rgba(255, 85, 85, 0.25),
+                0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        #infoPopupOverlay .close-popup-btn:active,
+        #cropPopupOverlay .close-popup-btn:active,
+        #updatePopupClose:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #140d0d 0%, #201414 100%);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.75);
+        }
+
+        #infoPopupOverlay .popup-tabs {
+            display: inline-flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 3px;
+            margin-top: 0;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #infoPopupOverlay .popup-tab {
+            padding: 5px 22px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border-radius: 5px;
+            border: 1px solid transparent;
+            color: var(--muted);
+            text-decoration: none;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        #infoPopupOverlay .popup-tab:hover {
+            filter: none;
+            color: var(--accent);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        #infoPopupOverlay .popup-tab.active {
+            color: var(--accent);
+            text-decoration: none;
+            border-color: #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(35, 166, 32, 0.28);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 3px rgba(0, 0, 0, 0.65);
+        }
+
+        #infoPopupOverlay .info-popup h2 {
+            margin-top: 2px;
+            margin-bottom: 6px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 10px rgba(35, 166, 32, 0.25);
+        }
+
+        #infoPopupOverlay .info-popup h3 {
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        #infoPopupOverlay .info-popup a,
+        #updatePopup a {
+            text-underline-offset: 3px;
+            transition: color 0.15s ease, text-shadow 0.15s ease;
+        }
+
+        #infoPopupOverlay .info-popup a:hover,
+        #updatePopup a:hover {
+            filter: none;
+            color: #60a5fa;
+            text-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
+        }
+
+        #infoPopupOverlay .controls-list {
+            column-gap: 14px;
+            row-gap: 8px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        #infoPopupOverlay .controls-list span {
+            color: #e6f4e6;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            justify-self: end;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 55%, #0d171c 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+                0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        #infoPopupOverlay .controls-note,
+        #infoPopupOverlay .legal-notice {
+            border-top: 1px solid rgba(0, 0, 0, 0.85);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        #infoPopupOverlay .controls-note {
+            font-size: 13px;
+        }
+
+        #infoPopupOverlay .controls-note span {
+            color: #e6f4e6;
+            font-size: 12px;
+            padding: 1px 7px;
+            margin-right: 4px;
+            border-radius: 4px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 55%, #0d171c 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 1px 2px rgba(0, 0, 0, 0.55);
+        }
+
+        #cropPopupOverlay label {
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        #cropPopupOverlay .stepper {
+            height: 26px;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #cropPopupOverlay .stepper-input {
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
+        }
+
+        #cropPopupOverlay .stepper-arrows {
+            width: 18px;
+            border-left: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 50%, #0d171c 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        #cropPopupOverlay .stepper-btn:first-child {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+        }
+
+        #cropPopupOverlay .stepper-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        #cropPopupOverlay .stepper-btn:active {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        #cropPopupOverlay .btn-sync {
+            height: 26px;
+            width: 28px;
+            padding: 0;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+            transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
+        }
+
+        #cropPopupOverlay .btn-sync:hover {
+            filter: none;
+            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 7px rgba(35, 166, 32, 0.18),
+                0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        #cropPopupOverlay .btn-sync:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+        }
+
+        #cropPopupOverlay .btn-sync.active {
+            color: var(--surface);
+            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 8px rgba(35, 166, 32, 0.42),
+                0 1px 2px rgba(0, 0, 0, 0.65);
+        }
+
+        #cropPopupOverlay .btn-sync.active:hover {
+            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+        }
+
+        #updatePopup {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-size: 13.5px;
+            font-weight: 500;
+            letter-spacing: 0.015em;
+            padding: 13px 44px 13px 18px;
+            border-radius: 9px;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.82) 0%,
+                rgba(30, 30, 30, 0.84) 52%,
+                rgba(19, 19, 19, 0.88) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.3),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 8px 20px rgba(0, 0, 0, 0.42);
+        }
+
+        #updatePopupClose {
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+        }
+
+        #updatePopupClose:hover {
+            transform: translateY(-50%);
+        }
+
+        #updatePopupClose:active {
+            transform: translateY(calc(-50% + 1px));
+        }
+
+        #contextMenu {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            letter-spacing: 0.015em;
+            min-width: 186px;
+            padding: 6px;
+            gap: 5px;
+            border-radius: 9px;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(46, 46, 46, 0.82) 0%,
+                rgba(30, 30, 30, 0.84) 50%,
+                rgba(19, 19, 19, 0.88) 100%
+            );
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 10px 24px rgba(0, 0, 0, 0.46),
+                0 2px 6px rgba(0, 0, 0, 0.28);
+        }
+
+        #contextMenu .context-menu-item {
+            height: 30px;
+            padding: 0 10px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.6);
+            transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
+        }
+
+        #contextMenu .context-menu-item svg {
+            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.75));
+        }
+
+        #contextMenu .context-menu-item:hover {
+            filter: none;
+            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+                0 0 7px rgba(35, 166, 32, 0.18),
+                0 1px 3px rgba(0, 0, 0, 0.65);
+        }
+
+        #contextMenu .context-menu-item:active {
+            transform: translateY(1px);
+            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.75),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        #contextMenu .context-menu-item.active {
+            color: var(--surface);
+            text-shadow: none;
+            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 8px rgba(35, 166, 32, 0.45),
+                0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        #contextMenu .context-menu-item.active:hover {
+            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.42),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                0 0 10px rgba(35, 166, 32, 0.55),
+                0 1px 3px rgba(0, 0, 0, 0.65);
+        }
+
+        #contextMenu .context-menu-item:disabled {
+            background: linear-gradient(180deg, #162228 0%, #111a1f 100%);
+            border-color: rgba(0, 0, 0, 0.85) !important;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            text-shadow: none;
+        }
+
+        #contextMenu .context-menu-speed {
+            gap: 7px;
+            padding: 7px 10px 9px;
+            border-radius: 5px;
+            border: 1px solid #000000;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+            box-shadow:
+                inset 0 1px 3px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #contextMenu #ctxSpeedValue {
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 6px rgba(35, 166, 32, 0.25);
+        }
+
+        #contextMenu input[type="range"] {
+            height: 6px;
+            border-radius: 3px;
+            border: 1px solid #000000;
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
+                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), #0b1318 0);
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.85),
+                0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        #contextMenu input[type="range"]::-webkit-slider-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 1px 3px rgba(0, 0, 0, 0.85);
+            transition: transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        #contextMenu input[type="range"]:hover::-webkit-slider-thumb {
+            transform: scale(1.08);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                0 0 6px rgba(35, 166, 32, 0.45),
+                0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
+        #contextMenu input[type="range"]::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--accent);
+            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.25),
+                0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        #mobileNotice .mobile-notice-box {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            border: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(44, 44, 44, 0.80) 0%,
+                rgba(28, 28, 28, 0.82) 55%,
+                rgba(18, 18, 18, 0.86) 100%
+            );
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                inset 1px 0 0 rgba(255, 255, 255, 0.06),
+                inset -1px 0 0 rgba(255, 255, 255, 0.06),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                0 10px 26px rgba(0, 0, 0, 0.48);
         }
     </style>
 </head>
@@ -2001,7 +3607,7 @@
 
     <script>
         // === 1. CONSTANTS & ENVIRONMENT ===
-        const APP_VERSION = "1.5.1.0"; // Update this with each release
+        const APP_VERSION = "1.6.0.0"; // Update this with each release
         const DISPLAY_VERSION = APP_VERSION.replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview);
@@ -2009,8 +3615,8 @@
         const IS_PACKAGED = URL_PARAMS.get('isPackaged') === '1';
 
         const MEDIA_EXT_RE = IS_NATIVE_APP
-            ? /\.(mkv|mp4|m4v|mov|avi|webm|mp3|m4a|aac|wav|ogg|opus|flac|wma|ac3|dts|mka|aif|aiff)$/i
-            : /\.(mkv|mp4|m4v|mov|avi|webm|mp3|m4a|aac|wav|ogg|opus|flac)$/i;
+            ? /\.(mkv|mp4|m4v|mov|webm|mp3|m4a|aac|wav|ogg|opus|flac|wma|ac3|dts|mka|aif|aiff)$/i
+            : /\.(mkv|mp4|m4v|mov|webm|mp3|m4a|aac|wav|ogg|opus|flac)$/i;
         const AUDIO_EXT_RE = IS_NATIVE_APP
             ? /\.(mp3|wav|ogg|opus|flac|m4a|aac|wma|ac3|dts|mka|aif|aiff)$/i
             : /\.(mp3|wav|ogg|opus|flac|m4a|aac)$/i;
@@ -2202,6 +3808,10 @@
         let currentVideoFile = null;
         let currentVideoUrl = null;
         let currentAudioUrl = null;
+        let currentMediaInfo = null;
+        let lastErrorFileName = null;
+        let lastErrorCode = 0;
+        let lastErrorIsAudio = false;
         let isAudioFile = false;
         let nativeWidth = 640;
         let nativeHeight = 360;
@@ -2658,8 +4268,8 @@
                 e.preventDefault();
                 if (stopProp) e.stopPropagation();
                 e.deltaY < 0 ? inputEl.stepUp(step) : inputEl.stepDown(step);
-                inputEl.dispatchEvent(new Event('input'));
-            }, stopProp ? { passive: false } : undefined);
+                inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+            }, { passive: false });
         }
 
         function flashPlaylistOpen(ms = 2500) {
@@ -2707,7 +4317,7 @@
         function showReadyOverlay(fileName) {
             playOverlay.classList.add('ready');
             overlayContent.innerHTML = `
-                <div id="overlayFilename" style="font-size: 14px; margin-bottom: 10px; font-weight: normal; opacity: 0.99; word-break: break-all; max-width: 95%;"></div>
+                <div id="overlayFilename" class="overlay-filename"></div>
                 <div class="play-icon"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ico-play-rapt" /></svg></div>
                 <div class="play-text">Click or press space to play</div>
             `;
@@ -3367,6 +4977,10 @@
                 visualizerCanvas.classList.add('hidden');
 
                 currentVideoFile = videoFile;
+                currentMediaInfo = null;
+                lastErrorFileName = null;
+                lastErrorCode = 0;
+                lastErrorIsAudio = false;
                 filenameDisplay.classList.remove('ready');
                 filenameDisplay.innerText = videoFile.name;
                 removeManualTrack();
@@ -3686,6 +5300,9 @@
             const media = getActiveMedia();
             if (media.readyState === 0 || media._isReadyHandled) return;
             media._isReadyHandled = true;
+            lastErrorFileName = null;
+            lastErrorCode = 0;
+            lastErrorIsAudio = false;
 
             seekSlider.disabled = false;
             timeDisplay.innerText = `${formatTime(media.currentTime)} / ${formatTime(media.duration)}`;
@@ -3724,11 +5341,11 @@
             if (canResume && !allowNextVideoAutoplay) {
                 playOverlay.classList.add('ready');
                 overlayContent.innerHTML = `
-                    <div id="overlayFilename" style="font-size: 14px; margin-bottom: 10px; font-weight: normal; opacity: 0.99; word-break: break-all; max-width: 95%;"></div>
-                    <div class="play-text" style="margin-bottom: 15px;">Prior playback detected. Would you like to resume or start over?</div>
-                    <div style="display: flex; gap: 15px;">
-                        <button id="btnResumePlay" style="font-size: 16px; padding: 10px 20px;">Resume</button>
-                        <button id="btnStartOverPlay" style="font-size: 16px; padding: 10px 20px;">Start over</button>
+                    <div id="overlayFilename" class="overlay-filename"></div>
+                    <div class="play-text overlay-prompt-text">Prior playback detected. Would you like to resume or start over?</div>
+                    <div class="overlay-actions">
+                        <button id="btnResumePlay">Resume</button>
+                        <button id="btnStartOverPlay">Start over</button>
                     </div>
                 `;
                 document.getElementById('overlayFilename').textContent = fileName;
@@ -4006,7 +5623,117 @@
             }
         });
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatVideoCodecName(codec) {
+            const map = {
+                mpeg4: 'MPEG-4 Part 2 (DivX / Xvid)',
+                msmpeg4v1: 'MS-MPEG4',
+                msmpeg4v2: 'MS-MPEG4',
+                msmpeg4v3: 'MS-MPEG4 (DivX 3)',
+                mpeg2video: 'MPEG-2',
+                mpeg1video: 'MPEG-1',
+                vc1: 'VC-1',
+                wmv1: 'WMV',
+                wmv2: 'WMV',
+                wmv3: 'WMV',
+                prores: 'Apple ProRes',
+                dnxhd: 'Avid DNxHD / DNxHR',
+                theora: 'Theora',
+                flv1: 'Flash Video (Sorenson)',
+                vp6: 'On2 VP6',
+                vp6f: 'On2 VP6',
+                vp6a: 'On2 VP6',
+                rv30: 'RealVideo',
+                rv40: 'RealVideo',
+                mjpeg: 'Motion JPEG',
+                dvvideo: 'DV Video',
+                h264: 'H.264',
+                hevc: 'HEVC / H.265',
+                h265: 'HEVC / H.265',
+                vp8: 'VP8',
+                vp9: 'VP9',
+                av1: 'AV1'
+            };
+            return map[codec] || codec.toUpperCase();
+        }
+
+        function renderMediaErrorOverlay(fileName, errorCode, mediaInfo, isAudio) {
+            let errorMsg = 'Your browser cannot play this file. Try an MP4 or WebM, or download <a href="ms-windows-store://pdp/?ProductId=9p074tf9rtj2" style="color: #3b82f6; text-decoration: underline;" target="_blank">Rapt on Windows</a> for improved playback.';
+
+            if (IS_WEBVIEW2) {
+                if (isAudio) {
+                    errorMsg = 'Playback failed. This audio file could not be decoded.';
+                } else if (mediaInfo) {
+                    const container = (mediaInfo.container || '').toLowerCase();
+                    const codec = (mediaInfo.videoCodec || '').toLowerCase();
+                    const pixFmt = (mediaInfo.pixelFormat || '').toLowerCase();
+                    const profile = (mediaInfo.videoProfile || '').toLowerCase();
+
+                    const isSupportedContainer = !container ||
+                        container.includes('matroska') ||
+                        container.includes('webm') ||
+                        container.includes('mp4') ||
+                        container.includes('mov') ||
+                        container.includes('ogg');
+                    const isNativeVideoCodec = codec === 'h264' || codec === 'hevc' || codec === 'h265' || codec === 'vp8' || codec === 'vp9' || codec === 'av1';
+                    const isHighBitDepth = pixFmt.includes('10') || pixFmt.includes('12') || profile.includes('10');
+                    const isUnsupportedSubsampling = pixFmt.includes('422') || pixFmt.includes('444') || pixFmt.startsWith('gbr') || profile.includes('4:2:2') || profile.includes('4:4:4');
+
+                    if (!isSupportedContainer) {
+                        const extMatch = (fileName || '').match(/(\.[a-z0-9]+)$/i);
+                        const containerLabel = escapeHtml(extMatch ? extMatch[1].toUpperCase() : container.split(',')[0].toUpperCase());
+                        if (isNativeVideoCodec && !(codec === 'h264' && (isHighBitDepth || isUnsupportedSubsampling))) {
+                            errorMsg = `The ${containerLabel} container is not supported by Rapt. Remux this file to MP4 or MKV to play it.`;
+                        } else {
+                            const codecDetail = codec ? ` (${escapeHtml(formatVideoCodecName(codec))})` : '';
+                            errorMsg = `The ${containerLabel} container${codecDetail} is not supported by Rapt. Convert this file to MP4 or MKV (8-bit H.264).`;
+                        }
+                    } else if (codec === 'hevc' || codec === 'h265') {
+                        if (isUnsupportedSubsampling) {
+                            errorMsg = `Unsupported HEVC pixel format (${escapeHtml(pixFmt || profile)}). Standard 4:2:0 HEVC is required.`;
+                        } else {
+                            errorMsg = 'Missing HEVC Codec. Install the <a href="ms-windows-store://pdp/?ProductId=9n4wgh0z6vhq" style="color: #3b82f6; text-decoration: underline;" target="_blank">HEVC Video Extensions</a> from the Microsoft Store to play H.265/HEVC video.';
+                        }
+                    } else if (codec === 'h264' && isHighBitDepth) {
+                        errorMsg = 'Unsupported H.264 profile (10-bit / Hi10P). Rapt only supports standard 8-bit H.264 video.';
+                    } else if (codec === 'h264' && isUnsupportedSubsampling) {
+                        errorMsg = `Unsupported H.264 color format (${escapeHtml(pixFmt || profile)}). Rapt requires standard 8-bit 4:2:0 (yuv420p) H.264 video.`;
+                    } else if (codec && !isNativeVideoCodec) {
+                        errorMsg = `Unsupported video codec: ${escapeHtml(formatVideoCodecName(codec))}. Rapt supports H.264 (8-bit), HEVC, VP8, VP9, and AV1.`;
+                    } else if (codec && (isUnsupportedSubsampling || pixFmt.includes('12'))) {
+                        errorMsg = `Unsupported pixel format (${escapeHtml(formatVideoCodecName(codec) + ' / ' + pixFmt)}).`;
+                    } else {
+                        errorMsg = 'Playback failed. The file format, video stream, or file data is unsupported or corrupted.';
+                    }
+                } else {
+                    const extMatch = (fileName || '').match(/\.(avi|wmv|asf|ts|m2ts|mts|flv|vob|mpg|mpeg|ogv|rmvb|divx)$/i);
+                    if (extMatch) {
+                        errorMsg = `The .${escapeHtml(extMatch[1].toUpperCase())} container format is not supported by Rapt.`;
+                    } else {
+                        errorMsg = 'Playback failed. The file format or video codec is unsupported.';
+                    }
+                }
+            }
+
+            overlayContent.innerHTML = `
+                <div class="play-text overlay-error-title">Unsupported Format</div>
+                <div class="overlay-error-detail">${errorMsg}</div>
+            `;
+        }
+
         function handleMediaError(mediaEl) {
+            const failedFileName = currentVideoFile ? currentVideoFile.name : filenameDisplay.textContent;
+            const failedIsAudio = isAudioFile;
+            const failedCode = mediaEl.error ? mediaEl.error.code : 0;
+
             if (!isAudioFile) {
                 audioPlayer.pause();
                 audioPlayer.removeAttribute('src');
@@ -4021,6 +5748,7 @@
             ambientCanvas.classList.add('hidden');
             visualizerCanvas.classList.add('hidden');
             crtOverlay.classList.add('hidden');
+            if (audioTrackContainer) audioTrackContainer.style.display = 'none';
             currentVideoFile = null;
             filenameDisplay.classList.remove('ready');
             filenameDisplay.innerText = '';
@@ -4035,19 +5763,12 @@
             updateMediaSessionPosition();
             updateSubtitleUI();
 
-            let errorMsg = 'Your browser cannot play this file. Try an MP4 or WebM, or download <a href="ms-windows-store://pdp/?ProductId=9p074tf9rtj2" style="color: #3b82f6; text-decoration: underline;" target="_blank">Rapt on Windows</a> for improved playback.';
-            if (IS_WEBVIEW2) {
-                if (mediaEl.error && mediaEl.error.code === 4) {
-                    errorMsg = 'Missing OS Codec. Install the required <a href="ms-windows-store://pdp/?ProductId=9n4wgh0z6vhq" style="color: #3b82f6; text-decoration: underline;" target="_blank">HEVC</a>, <a href="ms-windows-store://pdp/?ProductId=9MVZQVXJBQ9V" style="color: #3b82f6; text-decoration: underline;" target="_blank">AV1</a>, <a href="ms-windows-store://pdp/?ProductId=9N4D0MSMP0PT" style="color: #3b82f6; text-decoration: underline;" target="_blank">VP9</a>, or <a href="ms-windows-store://pdp/?ProductId=9N95Q1ZZPMH4" style="color: #3b82f6; text-decoration: underline;" target="_blank">MPEG-2</a> extensions from the Microsoft Store.';
-                } else {
-                    errorMsg = 'Playback failed. The file format or video codec is unsupported.';
-                }
-            }
+            lastErrorFileName = failedFileName;
+            lastErrorCode = failedCode;
+            lastErrorIsAudio = failedIsAudio;
 
-            overlayContent.innerHTML = `
-                <div class="play-text" style="color: #ff5555;">Unsupported Format</div>
-                <div style="font-size: 14px; margin-top: 10px; max-width: 80%; line-height: 1.4;">${errorMsg}</div>
-            `;
+            const matchingInfo = (currentMediaInfo && currentMediaInfo.videoName === failedFileName) ? currentMediaInfo : null;
+            renderMediaErrorOverlay(failedFileName, failedCode, matchingInfo, failedIsAudio);
         }
 
         videoPlayer.addEventListener('error', () => {
@@ -4945,8 +6666,7 @@
 
             videoPlayer.loop = loopMode === 1;
             audioPlayer.loop = loopMode === 1;
-            btnLoop.style.backgroundColor = isActive ? '#23A620' : '#142229';
-            btnLoop.style.color = isActive ? '#142229' : '#23A620';
+            btnLoop.classList.toggle('active', isActive);
             btnLoop.title = loopMode === 0 ? "Toggle Repeat" : (loopMode === 1 ? "Repeat: Video" : "Repeat: Playlist");
             btnLoop.innerHTML = baseSvg + (loopMode === 2 ? '<path d="M9 9h6 M9 12h6 M9 15h6" stroke-width="1.5" stroke-linecap="round" />' : '') + '</svg>';
         });
@@ -5501,11 +7221,19 @@
                     } else if (msg.type === 'NO_SUBS_FOUND') {
                         hasEmbeddedSubs = false;
                         updateSubtitleUI();
+                    } else if (msg.type === 'MEDIA_INFO') {
+                        if ((currentVideoFile && currentVideoFile.name === msg.videoName) || lastErrorFileName === msg.videoName) {
+                            currentMediaInfo = msg;
+                            if (lastErrorFileName === msg.videoName) {
+                                renderMediaErrorOverlay(lastErrorFileName, lastErrorCode, currentMediaInfo, lastErrorIsAudio);
+                            }
+                        }
                     } else if (msg.type === 'LOAD_EMBEDDED_SUBS') {
                         embeddedTracks = msg.tracks || [];
                         hasEmbeddedSubs = embeddedTracks.length > 0;
                         updateSubtitleUI();
                     } else if (msg.type === 'LOAD_AUDIO_TRACKS') {
+                        if (!currentVideoFile || currentVideoFile.name !== msg.videoName) return;
                         const audioTracks = msg.tracks || [];
                         customAudioSelectOptions.innerHTML = '';
                         if (audioTracks.length > 1) {

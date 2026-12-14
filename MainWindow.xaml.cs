@@ -557,7 +557,6 @@ namespace Rapt
 							picker.FileTypeFilter.Add(".mp4");
 							picker.FileTypeFilter.Add(".m4v");
 							picker.FileTypeFilter.Add(".mov");
-							picker.FileTypeFilter.Add(".avi");
 							picker.FileTypeFilter.Add(".mkv");
 							picker.FileTypeFilter.Add(".webm");
 							picker.FileTypeFilter.Add(".mp3");
@@ -848,9 +847,35 @@ namespace Rapt
 
 								_ = Task.Run(async () =>
 								{
-									System.Diagnostics.Debug.WriteLine($"[C#] Starting extraction task for: {videoPath}");
+									System.Diagnostics.Debug.WriteLine($"[C#] Starting probe and extraction task for: {videoPath}");
+									var probe = await SubtitleExtractor.ProbeMediaAsync(videoPath, token);
+
+									DispatcherQueue.TryEnqueue(() =>
+									{
+										if (token.IsCancellationRequested) return;
+
+										SendBridgeMessage(new JsonObject
+										{
+											["type"] = "MEDIA_INFO",
+											["videoName"] = fileName,
+											["container"] = probe.ContainerFormat,
+											["videoCodec"] = probe.Video?.Codec ?? "",
+											["pixelFormat"] = probe.Video?.PixelFormat ?? "",
+											["videoProfile"] = probe.Video?.Profile ?? ""
+										}.ToJsonString());
+
+										if (probe.AudioTracks.Count > 0)
+										{
+											var audioArray = new JsonArray();
+											foreach (var at in probe.AudioTracks)
+											{
+												audioArray.Add(new JsonObject { ["trackIndex"] = at.TrackIndex, ["name"] = at.DisplayName });
+											}
+											SendBridgeMessage(new JsonObject { ["type"] = "LOAD_AUDIO_TRACKS", ["videoName"] = fileName, ["tracks"] = audioArray }.ToJsonString());
+										}
+									});
+
 									var extractedSubs = await SubtitleExtractor.ExtractAllSrtAsync(videoPath, token);
-									var audioTracks = await SubtitleExtractor.ExtractAudioTracksAsync(videoPath, token);
 
 									DispatcherQueue.TryEnqueue(() =>
 									{
@@ -868,16 +893,6 @@ namespace Rapt
 										{
 											System.Diagnostics.Debug.WriteLine($"[C#] Extraction yielded no data or failed. Sending NO_SUBS_FOUND payload.");
 											SendBridgeMessage(new JsonObject { ["type"] = "NO_SUBS_FOUND" }.ToJsonString());
-										}
-
-										if (!token.IsCancellationRequested && audioTracks.Count > 0)
-										{
-											var audioArray = new JsonArray();
-											foreach (var at in audioTracks)
-											{
-												audioArray.Add(new JsonObject { ["trackIndex"] = at.Key, ["name"] = at.Value });
-											}
-											SendBridgeMessage(new JsonObject { ["type"] = "LOAD_AUDIO_TRACKS", ["videoName"] = fileName, ["tracks"] = audioArray }.ToJsonString());
 										}
 									});
 								});
@@ -1056,7 +1071,6 @@ namespace Rapt
 			if (ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)) return "video/mp4";
 			if (ext.Equals(".m4v", StringComparison.OrdinalIgnoreCase)) return "video/mp4";
 			if (ext.Equals(".mov", StringComparison.OrdinalIgnoreCase)) return "video/quicktime";
-			if (ext.Equals(".avi", StringComparison.OrdinalIgnoreCase)) return "video/x-msvideo";
 			if (ext.Equals(".webm", StringComparison.OrdinalIgnoreCase)) return "video/webm";
 			if (ext.Equals(".mkv", StringComparison.OrdinalIgnoreCase)) return "video/x-matroska";
 			if (ext.Equals(".mp3", StringComparison.OrdinalIgnoreCase)) return "audio/mpeg";

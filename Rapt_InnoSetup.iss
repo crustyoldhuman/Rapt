@@ -88,7 +88,6 @@ begin
     WizardIsTaskSelected('fileassoc\webm') or
     WizardIsTaskSelected('fileassoc\mov') or
     WizardIsTaskSelected('fileassoc\m4v') or
-    WizardIsTaskSelected('fileassoc\avi') or
     WizardIsTaskSelected('fileassoc\mp3') or
     WizardIsTaskSelected('fileassoc\wav') or
     WizardIsTaskSelected('fileassoc\m4a') or
@@ -129,7 +128,6 @@ Name: "fileassoc\mkv"; Description: ".mkv video"; Flags: unchecked
 Name: "fileassoc\webm"; Description: ".webm video"; Flags: unchecked
 Name: "fileassoc\mov"; Description: ".mov video"; Flags: unchecked
 Name: "fileassoc\m4v"; Description: ".m4v video"; Flags: unchecked
-Name: "fileassoc\avi"; Description: ".avi video"; Flags: unchecked
 Name: "fileassoc\mp3"; Description: ".mp3 audio"; Flags: unchecked
 Name: "fileassoc\wav"; Description: ".wav audio"; Flags: unchecked
 Name: "fileassoc\m4a"; Description: ".m4a audio"; Flags: unchecked
@@ -173,21 +171,18 @@ Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: str
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".webm"; ValueData: "Rapt.Media"
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mov"; ValueData: "Rapt.Media"
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m4v"; ValueData: "Rapt.Media"
-Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".avi"; ValueData: "Rapt.Media"
 
 Root: HKA; Subkey: "Software\Classes\.mp4\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.mkv\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.webm\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.mov\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.m4v\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
-Root: HKA; Subkey: "Software\Classes\.avi\OpenWithProgids"; ValueType: string; ValueName: "Rapt.Media"; ValueData: ""; Flags: uninsdeletevalue
 
 Root: HKA; Subkey: "Software\Classes\.mp4"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\mp4
 Root: HKA; Subkey: "Software\Classes\.mkv"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\mkv
 Root: HKA; Subkey: "Software\Classes\.webm"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\webm
 Root: HKA; Subkey: "Software\Classes\.mov"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\mov
 Root: HKA; Subkey: "Software\Classes\.m4v"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\m4v
-Root: HKA; Subkey: "Software\Classes\.avi"; ValueType: string; ValueName: ""; ValueData: "Rapt.Media"; Flags: uninsdeletevalue; Tasks: fileassoc\avi
 
 ; Audio Extensions
 Root: HKA; Subkey: "Software\Rapt\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mp3"; ValueData: "Rapt.Media"
