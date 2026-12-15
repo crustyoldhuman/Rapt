@@ -2349,6 +2349,9 @@
         }
 
         .controls-note {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
             margin-top: 14px;
             padding-top: 12px;
             border-top: 1px solid var(--surface);
@@ -3569,7 +3572,10 @@
                     <span>I</span>
                     <div>Always on Top / PiP</div>
                 </div>
-                <div class="controls-note"><span>Right-Click on Playback Controls:</span> Screenshot, Playback Speed, &amp; Sound Modes</div>
+                <div class="controls-note">
+                    <div><span>Right-Click on Playback Controls:</span> Screenshot, Playback Speed, &amp; Sound Modes</div>
+                    <div><span>Click then Hold on "Crop Edges" Button:</span> Manual Cropping Controls</div>
+                </div>
             </div>
         </div>
     </div>
