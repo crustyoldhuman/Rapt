@@ -1,5 +1,5 @@
-#define AppVer "1.5.1.0"
-#define AppVerShort "1.5.1"
+#define AppVer "1.6.0.0"
+#define AppVerShort "1.6.0"
 
 [Setup]
 AppName=Rapt
@@ -233,8 +233,8 @@ Root: HKA; Subkey: "Software\Classes\.vtt\OpenWithProgids"; ValueType: string; V
 
 [Messages]
 SetupWindowTitle=Rapt v{#AppVerShort} Installation
-WelcomeLabel1=Greetings from Rapt
-WelcomeLabel2=Welcome to the Rapt self-installation wizard.%n%nRapt is a video player made specifically for immersive, dark room playback with a modern subtitle engine & default Super Resolution on supported GPU's.%n%nPlease close other programs before using this installer.
+WelcomeLabel1=Hello from Rapt v{#AppVerShort}!
+WelcomeLabel2=Welcome to the Rapt self-installation wizard.%n%nRapt is a media player made specifically for immersive, dark room playback with a modern subtitle engine & default Super Resolution on supported GPU's.%n%nPlease close other programs before using this installer.
 ClickNext=Click "Next" below to proceed with the installation process.
 WizardLicense=Rapt License Agreement
 LicenseLabel=You must accept the terms before continuing with the installation.
@@ -258,13 +258,13 @@ ReadyLabel1=
 ReadyLabel2a=If everything is correct, click "Install" below to start the file transfer.
 WizardInstalling=Installing Rapt program files...
 InstallingLabel=Carefully moving files around... I love this bit... oh, here we go...
-WizardPreparing= Installation interrupted
-PreparingDesc=Rapt is already running on your machine. It must be closed to continue with installation.
+WizardPreparing= Preparing setup...
+PreparingDesc=The installer is getting everything ready to install Rapt...one moment...
 ApplicationsFound=Shut down the running copy of Rapt yourself, or select "Close Rapt" from the options below
 CloseApplications=Close Rapt
 DontCloseApplications=Keep it open
 WizardReady=Rapt is ready to install.
-FinishedHeadingLabel=Rapt, obtained!
+FinishedHeadingLabel=Rapt v{#AppVerShort}, obtained!
 FinishedLabel=Installation complete! Rapt has successfully been installed on your machine.%n%nThank you for trying out my program. If you like it, please share it with a friend.
 ClickFinish=Click "Finish" below to start using Rapt immediately. 
 ExitSetupTitle=Installation interrupted

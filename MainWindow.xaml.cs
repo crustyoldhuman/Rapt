@@ -94,11 +94,11 @@ namespace Rapt
 
 			var titleBar = this.AppWindow.TitleBar;
 			titleBar.ExtendsContentIntoTitleBar = true;
-			titleBar.ButtonBackgroundColor = Colors.Black;
+			titleBar.ButtonBackgroundColor = Colors.Transparent;
 			titleBar.ButtonForegroundColor = Color.FromArgb(255, 85, 255, 0);
 			titleBar.ButtonHoverBackgroundColor = Color.FromArgb(255, 50, 50, 50);
 			titleBar.ButtonHoverForegroundColor = Color.FromArgb(255, 85, 255, 0);
-			titleBar.ButtonInactiveBackgroundColor = Colors.Black;
+			titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
 			titleBar.ButtonInactiveForegroundColor = Color.FromArgb(128, 85, 255, 0);
 
 			PlayerWebView.AllowDrop = true;

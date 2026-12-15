@@ -17,7 +17,7 @@
 			<RowDefinition Height="*"/>
 		</Grid.RowDefinitions>
 
-		<Grid x:Name="AppTitleBar" Grid.Row="0" Height="32" Background="Black">
+		<Grid x:Name="AppTitleBar" Grid.Row="0" Height="32" Background="#020202">
 			<Grid.ColumnDefinitions>
 				<ColumnDefinition Width="Auto"/>
 				<ColumnDefinition Width="Auto"/>

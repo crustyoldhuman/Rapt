@@ -797,11 +797,16 @@
         #controlBar .glow-control-col {
             height: auto;
             min-height: 28px;
-            gap: 3px;
+            gap: 0;
         }
 
         #controlBar #glowIntensityGroup {
-            margin-top: 0;
+            margin-top: 4px; /* Fine-tune vertical spacing between Glow checkbox and slider (supports negative px) */
+            line-height: 0;
+        }
+
+        #controlBar #glowSlider {
+            display: block;
         }
 
         #controlBar button {
