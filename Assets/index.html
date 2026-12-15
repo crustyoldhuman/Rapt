@@ -2782,12 +2782,12 @@
         }
 
         #infoPopupOverlay .popup-tabs {
-            display: inline-flex;
+            display: flex;
+            width: fit-content;
             justify-content: center;
             gap: 4px;
             padding: 3px;
-            margin-top: 0;
-            margin-bottom: 18px;
+            margin: 0 auto 12px;
             border-radius: 7px;
             border: 1px solid #000000;
             background: linear-gradient(180deg, #091115 0%, #111d24 100%);
@@ -2826,8 +2826,8 @@
         }
 
         #infoPopupOverlay .info-popup h2 {
-            margin-top: 2px;
-            margin-bottom: 6px;
+            margin: 0 0 2px;
+            line-height: 1.15;
             font-size: 22px;
             font-weight: 700;
             letter-spacing: 0.02em;
@@ -2835,11 +2835,33 @@
         }
 
         #infoPopupOverlay .info-popup h3 {
-            margin-top: 14px;
-            margin-bottom: 6px;
+            margin-top: 10px;
+            margin-bottom: 4px;
             font-size: 14px;
             font-weight: 600;
             letter-spacing: 0.02em;
+        }
+
+        #contentInfo {
+            line-height: 1.35;
+        }
+
+        #contentInfo p {
+            margin: 10px 0;
+        }
+
+        #contentInfo .github-link {
+            margin: 0 0 10px;
+        }
+
+        #contentInfo .info-program + .info-program {
+            margin-top: 8px;
+        }
+
+        #contentInfo .legal-notice {
+            margin-top: 10px;
+            padding-top: 8px;
+            line-height: 1.35;
         }
 
         #infoPopupOverlay .info-popup a,
@@ -3512,16 +3534,20 @@
                         target="_blank">Open source Github repo</a>
                 </p>
                 <h3>Other free programs from Crustyoldhuman:</h3>
-                SkyPeek (Weather):<br>
-                <a href="https://github.com/crustyoldhuman/SkyPeek"
-                    target="_blank">Github Repo</a><br>
-                <a href="https://github.com/crustyoldhuman/SkyPeek"
-                    target="_blank">Microsoft App Store</a><br><br>
-                ProperDim (Brightness control):<br>
-                <a href="https://github.com/crustyoldhuman/ProperDim"
-                    target="_blank">Github Repo</a><br>
-                <a href="https://apps.microsoft.com/detail/9p4lhj799hxm"
-                    target="_blank">Microsoft App Store</a>
+                <div class="info-program">
+                    SkyPeek (Weather):<br>
+                    <a href="https://github.com/crustyoldhuman/SkyPeek"
+                        target="_blank">Github Repo</a><br>
+                    <a href="https://github.com/crustyoldhuman/SkyPeek"
+                        target="_blank">Microsoft App Store</a>
+                </div>
+                <div class="info-program">
+                    ProperDim (Brightness control):<br>
+                    <a href="https://github.com/crustyoldhuman/ProperDim"
+                        target="_blank">Github Repo</a><br>
+                    <a href="https://apps.microsoft.com/detail/9p4lhj799hxm"
+                        target="_blank">Microsoft App Store</a>
+                </div>
                 <p>
                     Like weird games? Check out Crustyoldhuman:<br>
                     <a href="https://www.youtube.com/@crustyoldhuman"
