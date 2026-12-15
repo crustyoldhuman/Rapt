@@ -21,6 +21,42 @@
             --link: #3b82f6;
             --muted: #888888;
             --shadow: 0px 4px 12px rgba(0, 0, 0, 0.5);
+
+            /* --- TOOLBAR & PANEL HOUSING (raise RGB values to brighten on non-HDR) --- */
+            --panel-alpha: 0.82;
+            --panel-top: rgba(55, 55, 55, var(--panel-alpha));
+            --panel-mid: rgba(39, 39, 39, var(--panel-alpha));
+            --panel-bot: rgba(29, 29, 29, var(--panel-alpha));
+            --panel-hover-top: rgba(58, 58, 58, 0.88);
+            --panel-hover-mid: rgba(36, 36, 36, 0.88);
+            --panel-hover-bot: rgba(22, 22, 22, 0.90);
+            --overlay-alpha: 0.66;
+            --overlay-top: rgba(38, 38, 38, var(--overlay-alpha));
+            --overlay-mid: rgba(20, 20, 20, var(--overlay-alpha));
+            --overlay-bot: rgba(10, 10, 10, var(--overlay-alpha));
+
+            /* --- CONTROLS (BUTTONS, DROPDOWNS, PLAYLIST ITEMS, RECESSED WELLS) --- */
+            --ctrl-top: #1f343f;
+            --ctrl-mid: #142229;
+            --ctrl-bot: #0d171c;
+            --ctrl-hover-top: #27414e;
+            --ctrl-hover-mid: #192b34;
+            --ctrl-hover-bot: #111e24;
+            --ctrl-active-top: #0b1317;
+            --ctrl-disabled-top: #162228;
+            --ctrl-disabled-bot: #111a1f;
+            --well-top: #091115;
+            --well-bot: #111d24;
+
+            /* --- SHADING, BEVEL & SHADOW OPACITIES (0 = off, 1 = max) --- */
+            --bevel-light-alpha: 0.12;
+            --bevel-edge-alpha: 0.06;
+            --bevel-dark-alpha: 0.45;
+            --inset-shadow-alpha: 0.85;
+            --drop-shadow-alpha: 0.34;
+            --ctrl-shadow-alpha: 0.65;
+            --glow-hover-alpha: 0.18;
+
             view-transition-name: none;
         }
 
@@ -704,20 +740,20 @@
             padding: 9px 18px 10px;
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.80) 0%,
-                rgba(30, 30, 30, 0.82) 48%,
-                rgba(20, 20, 20, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 48%,
+                var(--panel-bot) 100%
             );
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             border-top: none;
             border-radius: 0 0 10px 10px;
             box-shadow:
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.22),
-                0 6px 14px rgba(0, 0, 0, 0.32),
-                0 2px 4px rgba(0, 0, 0, 0.22);
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -2px 4px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.65)),
+                0 6px 14px rgba(0, 0, 0, var(--drop-shadow-alpha)),
+                0 2px 4px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.65));
         }
 
         #controlBar.hidden {
@@ -748,11 +784,11 @@
             background: linear-gradient(
                 180deg,
                 transparent 0%,
-                rgba(0, 0, 0, 0.85) 20%,
-                rgba(0, 0, 0, 0.85) 80%,
+                rgba(0, 0, 0, var(--inset-shadow-alpha)) 20%,
+                rgba(0, 0, 0, var(--inset-shadow-alpha)) 80%,
                 transparent 100%
             );
-            box-shadow: 1px 0 0 rgba(255, 255, 255, 0.07);
+            box-shadow: 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar #audioTrackContainer::before,
@@ -819,38 +855,38 @@
             font-size: 12.5px;
             font-weight: 600;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
         }
 
         #controlBar button:hover {
             filter: none;
-            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 7px rgba(35, 166, 32, 0.18),
-                0 1px 3px rgba(0, 0, 0, 0.7);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #controlBar button:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            background: linear-gradient(180deg, var(--ctrl-active-top) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, 0.75),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar button:disabled {
-            background: linear-gradient(180deg, #162228 0%, #111a1f 100%);
+            background: linear-gradient(180deg, var(--ctrl-disabled-top) 0%, var(--ctrl-disabled-bot) 100%);
             border-color: rgba(0, 0, 0, 0.85) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(var(--inset-shadow-alpha) * 0.65));
             text-shadow: none;
         }
 
@@ -862,19 +898,19 @@
             font-size: 12.5px;
             font-weight: 600;
             border-radius: 5px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
             background-color: var(--surface);
             background-image:
                 url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
-                linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+                linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             background-repeat: no-repeat, no-repeat;
             background-position: right 6px center, 0 0;
             background-size: 13px, 100% 100%;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: box-shadow 0.15s ease;
         }
 
@@ -882,22 +918,22 @@
             filter: none;
             background-image:
                 url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
-                linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+                linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 7px rgba(35, 166, 32, 0.18),
-                0 1px 3px rgba(0, 0, 0, 0.7);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #controlBar .custom-options {
             margin-top: 3px;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #172730 0%, #0f1a20 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-mid) 0%, var(--ctrl-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                0 8px 18px rgba(0, 0, 0, 0.75);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                0 8px 18px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 2));
         }
 
         #controlBar .custom-option {
@@ -919,11 +955,11 @@
         #controlBar .stepper {
             height: 26px;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar .stepper-input--sub,
@@ -936,9 +972,9 @@
 
         #controlBar .stepper-arrows {
             width: 18px;
-            border-left: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 50%, #0d171c 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border-left: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 50%, var(--ctrl-bot) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha));
         }
 
         #controlBar .stepper-btn:first-child {
@@ -956,13 +992,13 @@
         #controlBar input[type="range"] {
             height: 6px;
             border-radius: 3px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background:
-                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
-                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), #0b1318 0);
+                linear-gradient(180deg, rgba(0, 0, 0, var(--bevel-dark-alpha)) 0%, rgba(255, 255, 255, var(--bevel-edge-alpha)) 100%),
+                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), var(--well-top) 0);
             box-shadow:
-                inset 0 1px 2px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar input[type="range"]::-webkit-slider-thumb {
@@ -970,19 +1006,19 @@
             height: 13px;
             border-radius: 50%;
             border: 1px solid var(--accent);
-            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            background: radial-gradient(circle at 35% 30%, var(--ctrl-hover-top) 0%, var(--ctrl-mid) 58%, var(--well-top) 100%);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.25),
-                0 1px 3px rgba(0, 0, 0, 0.85);
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: transform 0.1s ease, box-shadow 0.15s ease;
         }
 
         #controlBar input[type="range"]:hover::-webkit-slider-thumb {
             transform: scale(1.08);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2.4)),
                 0 0 6px rgba(35, 166, 32, 0.45),
-                0 1px 3px rgba(0, 0, 0, 0.9);
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #controlBar input[type="range"]::-moz-range-thumb {
@@ -990,10 +1026,10 @@
             height: 13px;
             border-radius: 50%;
             border: 1px solid var(--accent);
-            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            background: radial-gradient(circle at 35% 30%, var(--ctrl-hover-top) 0%, var(--ctrl-mid) 58%, var(--well-top) 100%);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.25),
-                0 1px 3px rgba(0, 0, 0, 0.85);
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #controlBar input[type="checkbox"] {
@@ -1001,26 +1037,26 @@
             width: 16px;
             height: 16px;
             border-radius: 4px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #0a1216 0%, #142229 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
             transition: box-shadow 0.15s ease, border-color 0.15s ease;
         }
 
         #controlBar input[type="checkbox"]:hover:not(:disabled) {
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 0 5px rgba(35, 166, 32, 0.25),
-                0 1px 0 rgba(255, 255, 255, 0.1);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 0 5px rgba(35, 166, 32, calc(var(--glow-hover-alpha) * 1.4)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar input[type="checkbox"]:checked {
             box-shadow:
-                inset 0 1px 2px rgba(0, 0, 0, 0.85),
+                inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
                 0 0 6px rgba(35, 166, 32, 0.28),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar input[type="checkbox"]:checked::after {
@@ -1053,19 +1089,19 @@
             gap: 10px;
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.80) 0%,
-                rgba(30, 30, 30, 0.82) 52%,
-                rgba(20, 20, 20, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 52%,
+                var(--panel-bot) 100%
             );
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             border-bottom: none;
             border-radius: 10px 10px 0 0;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.11),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                0 -6px 14px rgba(0, 0, 0, 0.32),
-                0 -2px 4px rgba(0, 0, 0, 0.22);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 -6px 14px rgba(0, 0, 0, var(--drop-shadow-alpha)),
+                0 -2px 4px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.65));
         }
 
         body.mini-player #bottomControlBar {
@@ -1082,27 +1118,27 @@
             border-radius: 7px;
             background: linear-gradient(
                 180deg,
-                rgba(44, 44, 44, 0.80) 0%,
-                rgba(28, 28, 28, 0.82) 55%,
-                rgba(19, 19, 19, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 55%,
+                var(--panel-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                inset 1px 0 0 rgba(255, 255, 255, 0.05),
-                inset -1px 0 0 rgba(255, 255, 255, 0.05),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-                0 4px 12px rgba(0, 0, 0, 0.34);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 4px 12px rgba(0, 0, 0, var(--drop-shadow-alpha));
         }
 
         #bottomControlBar button {
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
         }
 
@@ -1112,20 +1148,20 @@
 
         #bottomControlBar button:hover {
             filter: none;
-            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 7px rgba(35, 166, 32, 0.18),
-                0 1px 3px rgba(0, 0, 0, 0.7);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #bottomControlBar button:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            background: linear-gradient(180deg, var(--ctrl-active-top) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, 0.75),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #bottomControlBar button.active {
@@ -1133,9 +1169,9 @@
             background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 8px rgba(35, 166, 32, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #bottomControlBar button.active svg {
@@ -1146,9 +1182,9 @@
             background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.42),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 10px rgba(35, 166, 32, 0.55),
-                0 1px 3px rgba(0, 0, 0, 0.7);
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #bottomControlBar #timeDisplay {
@@ -1162,12 +1198,12 @@
             font-weight: 600;
             font-variant-numeric: tabular-nums;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         body.mini-player #bottomControlBar #timeDisplay {
@@ -1191,11 +1227,11 @@
             background: linear-gradient(
                 180deg,
                 transparent 0%,
-                rgba(0, 0, 0, 0.85) 20%,
-                rgba(0, 0, 0, 0.85) 80%,
+                rgba(0, 0, 0, var(--inset-shadow-alpha)) 20%,
+                rgba(0, 0, 0, var(--inset-shadow-alpha)) 80%,
                 transparent 100%
             );
-            box-shadow: 1px 0 0 rgba(255, 255, 255, 0.07);
+            box-shadow: 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         body.mini-player #bottomControlBar .volume-control {
@@ -1220,23 +1256,23 @@
         #bottomControlBar input[type="range"] {
             height: 6px;
             border-radius: 3px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background:
-                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
-                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), #0b1318 0);
+                linear-gradient(180deg, rgba(0, 0, 0, var(--bevel-dark-alpha)) 0%, rgba(255, 255, 255, var(--bevel-edge-alpha)) 100%),
+                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), var(--well-top) 0);
             box-shadow:
-                inset 0 1px 2px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #bottomControlBar #volumeSlider {
             width: 70px;
             background:
-                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
+                linear-gradient(180deg, rgba(0, 0, 0, var(--bevel-dark-alpha)) 0%, rgba(255, 255, 255, var(--bevel-edge-alpha)) 100%),
                 linear-gradient(
                     to right,
                     transparent calc(6.5px + var(--val, 0) * (100% - 13px)),
-                    #0b1318 calc(6.5px + var(--val, 0) * (100% - 13px))
+                    var(--well-top) calc(6.5px + var(--val, 0) * (100% - 13px))
                 ),
                 linear-gradient(
                     to right,
@@ -1258,19 +1294,19 @@
             height: 13px;
             border-radius: 50%;
             border: 1px solid var(--accent);
-            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            background: radial-gradient(circle at 35% 30%, var(--ctrl-hover-top) 0%, var(--ctrl-mid) 58%, var(--well-top) 100%);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.25),
-                0 1px 3px rgba(0, 0, 0, 0.85);
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: transform 0.1s ease, box-shadow 0.15s ease;
         }
 
         #bottomControlBar input[type="range"]:hover::-webkit-slider-thumb {
             transform: scale(1.08);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2.4)),
                 0 0 6px rgba(35, 166, 32, 0.45),
-                0 1px 3px rgba(0, 0, 0, 0.9);
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #bottomControlBar input[type="range"]::-moz-range-thumb {
@@ -1278,27 +1314,27 @@
             height: 13px;
             border-radius: 50%;
             border: 1px solid var(--accent);
-            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            background: radial-gradient(circle at 35% 30%, var(--ctrl-hover-top) 0%, var(--ctrl-mid) 58%, var(--well-top) 100%);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.25),
-                0 1px 3px rgba(0, 0, 0, 0.85);
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #btnPip {
             border-radius: 7px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.80) 0%,
-                rgba(30, 30, 30, 0.82) 52%,
-                rgba(18, 18, 18, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 52%,
+                var(--panel-bot) 100%
             );
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 4px 12px rgba(0, 0, 0, 0.36);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 4px 12px rgba(0, 0, 0, var(--drop-shadow-alpha));
             transition: opacity 0.4s ease, visibility 0.4s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
         }
 
@@ -1310,25 +1346,25 @@
             filter: none;
             background: linear-gradient(
                 180deg,
-                rgba(58, 58, 58, 0.86) 0%,
-                rgba(36, 36, 36, 0.88) 52%,
-                rgba(22, 22, 22, 0.90) 100%
+                var(--panel-hover-top) 0%,
+                var(--panel-hover-mid) 52%,
+                var(--panel-hover-bot) 100%
             );
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.3),
-                inset 1px 0 0 rgba(255, 255, 255, 0.08),
-                inset -1px 0 0 rgba(255, 255, 255, 0.08),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 8px rgba(35, 166, 32, 0.22),
-                0 4px 12px rgba(0, 0, 0, 0.42);
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 8px rgba(35, 166, 32, calc(var(--glow-hover-alpha) * 1.2)),
+                0 4px 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.2));
         }
 
         #btnPip:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, rgba(16, 16, 16, 0.90) 0%, rgba(28, 28, 28, 0.88) 100%);
+            background: linear-gradient(180deg, var(--panel-bot) 0%, var(--panel-mid) 100%);
             box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, 0.75),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #btnPip.active {
@@ -1336,9 +1372,9 @@
             background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 10px rgba(35, 166, 32, 0.48),
-                0 4px 12px rgba(0, 0, 0, 0.38);
+                0 4px 12px rgba(0, 0, 0, var(--drop-shadow-alpha));
         }
 
         #btnPip.active svg {
@@ -1349,9 +1385,9 @@
             background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.42),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 12px rgba(35, 166, 32, 0.58),
-                0 4px 12px rgba(0, 0, 0, 0.44);
+                0 4px 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.2));
         }
 
         /* --- MEDIA, CRT, GLOW & VISUALIZER --- */
@@ -1926,19 +1962,19 @@
             letter-spacing: 0.015em;
             background: linear-gradient(
                 180deg,
-                rgba(42, 42, 42, 0.80) 0%,
-                rgba(28, 28, 28, 0.82) 50%,
-                rgba(19, 19, 19, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 50%,
+                var(--panel-bot) 100%
             );
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             border-left: none;
             border-radius: 0 10px 10px 0;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                6px 0 14px rgba(0, 0, 0, 0.34),
-                2px 0 4px rgba(0, 0, 0, 0.22);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                6px 0 14px rgba(0, 0, 0, var(--drop-shadow-alpha)),
+                2px 0 4px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.65));
         }
 
         #playlistPanel.drag-target {
@@ -1953,13 +1989,18 @@
             font-size: 14px;
             font-weight: 600;
             letter-spacing: 0.03em;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 55%, rgba(0, 0, 0, 0.28) 100%);
-            border-bottom: 1px solid #000000;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, var(--bevel-edge-alpha)) 0%,
+                rgba(0, 0, 0, calc(var(--bevel-dark-alpha) * 0.25)) 55%,
+                rgba(0, 0, 0, calc(var(--bevel-dark-alpha) * 0.62)) 100%
+            );
+            border-bottom: 1px solid var(--border-dark);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                0 1px 0 rgba(255, 255, 255, 0.05),
-                0 2px 6px rgba(0, 0, 0, 0.3);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 2px 6px rgba(0, 0, 0, var(--drop-shadow-alpha));
         }
 
         #playlistPanel .playlist-link:hover {
@@ -1971,60 +2012,60 @@
             gap: 5px;
             background: linear-gradient(
                 180deg,
-                rgba(8, 13, 16, 0.32) 0%,
-                rgba(12, 18, 22, 0.20) 100%
+                rgba(8, 13, 16, calc(var(--inset-shadow-alpha) * 0.38)) 0%,
+                rgba(12, 18, 22, calc(var(--inset-shadow-alpha) * 0.24)) 100%
             );
             box-shadow:
-                inset 0 2px 5px rgba(0, 0, 0, 0.55),
-                inset 0 -2px 5px rgba(0, 0, 0, 0.45);
+                inset 0 2px 5px rgba(0, 0, 0, calc(var(--inset-shadow-alpha) * 0.65)),
+                inset 0 -2px 5px rgba(0, 0, 0, calc(var(--inset-shadow-alpha) * 0.53));
         }
 
         #playlistPanel .playlist-list::-webkit-scrollbar-thumb {
             background: linear-gradient(90deg, #23A620 0%, #166E14 100%);
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             border-radius: 4px;
         }
 
         #playlistPanel .playlist-item {
             padding: 5px 28px 5px 8px;
             border-radius: 5px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             font-size: 11.5px;
-            background: linear-gradient(180deg, #1b2e38 0%, #142229 55%, #0e191f 100%);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 55%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.45);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, calc(var(--ctrl-shadow-alpha) * 0.7));
             transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         #playlistPanel .playlist-item:hover {
             border-color: rgba(35, 166, 32, 0.7);
-            background: linear-gradient(180deg, #223945 0%, #182932 55%, #111e25 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 55%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.25),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 6px rgba(35, 166, 32, 0.16);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 6px rgba(35, 166, 32, var(--glow-hover-alpha));
         }
 
         #playlistPanel .playlist-list.is-dragging .playlist-item:hover {
-            border-color: #000000;
-            background: linear-gradient(180deg, #1b2e38 0%, #142229 55%, #0e191f 100%);
+            border-color: var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 55%, var(--ctrl-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.45);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, calc(var(--ctrl-shadow-alpha) * 0.7));
         }
 
         #playlistPanel .playlist-item.selected,
         #playlistPanel .playlist-list.is-dragging .playlist-item.selected:hover {
             border-color: var(--accent);
-            background: linear-gradient(180deg, rgba(35, 166, 32, 0.22) 0%, #142229 100%);
+            background: linear-gradient(180deg, rgba(35, 166, 32, 0.22) 0%, var(--ctrl-mid) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.35),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 6px rgba(35, 166, 32, 0.2);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 6px rgba(35, 166, 32, var(--glow-hover-alpha));
         }
 
         #playlistPanel .playlist-item.playing {
@@ -2033,9 +2074,9 @@
             border-left: 4px solid var(--accent);
             box-shadow:
                 inset 3px 0 8px rgba(35, 166, 32, 0.28),
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.5);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, calc(var(--ctrl-shadow-alpha) * 0.75));
         }
 
         #playlistPanel .playlist-item.dragging {
@@ -2046,9 +2087,14 @@
         #playlistPanel .playlist-controls {
             padding: 9px 10px;
             gap: 8px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.16) 55%, rgba(0, 0, 0, 0.32) 100%);
-            border-top: 1px solid #000000;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, calc(var(--bevel-edge-alpha) * 0.65)) 0%,
+                rgba(0, 0, 0, calc(var(--bevel-dark-alpha) * 0.35)) 55%,
+                rgba(0, 0, 0, calc(var(--bevel-dark-alpha) * 0.7)) 100%
+            );
+            border-top: 1px solid var(--border-dark);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #playlistPanel .playlist-controls button {
@@ -2061,38 +2107,38 @@
             font-size: 12px;
             font-weight: 600;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
         }
 
         #playlistPanel .playlist-controls button:hover {
             filter: none;
-            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 7px rgba(35, 166, 32, 0.18),
-                0 1px 3px rgba(0, 0, 0, 0.7);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #playlistPanel .playlist-controls button:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            background: linear-gradient(180deg, var(--ctrl-active-top) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, 0.75),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #playlistPanel .playlist-controls button:disabled {
-            background: linear-gradient(180deg, #162228 0%, #111a1f 100%);
+            background: linear-gradient(180deg, var(--ctrl-disabled-top) 0%, var(--ctrl-disabled-bot) 100%);
             border-color: rgba(0, 0, 0, 0.85) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(var(--inset-shadow-alpha) * 0.65));
             text-shadow: none;
         }
 
@@ -2101,17 +2147,17 @@
             pointer-events: none;
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.80) 0%,
-                rgba(28, 28, 28, 0.82) 50%,
-                rgba(18, 18, 18, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 50%,
+                var(--panel-bot) 100%
             );
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             border-left: none;
             border-radius: 0 8px 8px 0;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 0 0 0 rgba(0, 0, 0, 0);
             transition: transform 0.3s ease, background 0.15s ease, box-shadow 0.3s ease, visibility 0s linear 0.3s;
         }
@@ -2123,10 +2169,10 @@
             visibility: visible;
             pointer-events: auto;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                4px 0 10px rgba(0, 0, 0, 0.34);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                4px 0 10px rgba(0, 0, 0, var(--drop-shadow-alpha));
             transition: transform 0.3s ease, background 0.15s ease, box-shadow 0.3s ease, visibility 0s linear 0s;
         }
 
@@ -2134,15 +2180,15 @@
         #playlistHandle:hover {
             background: linear-gradient(
                 180deg,
-                rgba(56, 56, 56, 0.86) 0%,
-                rgba(35, 35, 35, 0.88) 50%,
-                rgba(22, 22, 22, 0.90) 100%
+                var(--panel-hover-top) 0%,
+                var(--panel-hover-mid) 50%,
+                var(--panel-hover-bot) 100%
             );
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.25),
                 inset -1px 0 0 rgba(35, 166, 32, 0.2),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-                4px 0 12px rgba(0, 0, 0, 0.4);
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                4px 0 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.15));
         }
 
         #playlistHandle svg {
@@ -2481,21 +2527,21 @@
             max-width: min(520px, 88vw);
             padding: 24px 34px;
             border-radius: 12px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(38, 38, 38, 0.62) 0%,
-                rgba(20, 20, 20, 0.66) 52%,
-                rgba(10, 10, 10, 0.72) 100%
+                var(--overlay-top) 0%,
+                var(--overlay-mid) 52%,
+                var(--overlay-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 10px 26px rgba(0, 0, 0, 0.45),
-                0 2px 6px rgba(0, 0, 0, 0.28);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 10px 26px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.3)),
+                0 2px 6px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.8));
             transition: opacity 0.3s ease, transform 0.18s ease, visibility 0.3s ease, box-shadow 0.18s ease;
         }
 
@@ -2526,11 +2572,11 @@
         #playOverlay:has(.overlay-error-title) {
             box-shadow:
                 inset 0 1px 0 rgba(255, 85, 85, 0.32),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 0 0 18px rgba(255, 85, 85, 0.14),
-                0 10px 26px rgba(0, 0, 0, 0.48);
+                0 10px 26px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.4));
         }
 
         #playOverlay .play-text {
@@ -2548,11 +2594,11 @@
             box-sizing: border-box;
             word-break: break-all;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #playOverlay:has(.play-icon) .overlay-filename {
@@ -2588,40 +2634,40 @@
             font-size: 14px;
             font-weight: 600;
             border-radius: 6px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 2px 4px rgba(0, 0, 0, 0.6);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 2px 4px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
         }
 
         #playOverlay #btnResumePlay {
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 8px rgba(35, 166, 32, 0.14),
-                0 2px 4px rgba(0, 0, 0, 0.6);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 8px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 2px 4px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #playOverlay button:hover {
             filter: none;
-            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.34),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 10px rgba(35, 166, 32, 0.24),
-                0 2px 5px rgba(0, 0, 0, 0.68);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 10px rgba(35, 166, 32, calc(var(--glow-hover-alpha) * 1.3)),
+                0 2px 5px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #playOverlay button:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            background: linear-gradient(180deg, var(--ctrl-active-top) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, 0.78),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #playOverlay .overlay-error-title {
@@ -2638,11 +2684,11 @@
             padding: 10px 14px;
             line-height: 1.5;
             border-radius: 6px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.07);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #playOverlay .spinner {
@@ -2650,7 +2696,7 @@
             border-top: 5px solid var(--accent);
             box-shadow:
                 0 0 10px rgba(35, 166, 32, 0.22),
-                inset 0 0 6px rgba(0, 0, 0, 0.65);
+                inset 0 0 6px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         .toast {
@@ -2660,41 +2706,41 @@
             letter-spacing: 0.015em;
             padding: 9px 18px;
             border-radius: 8px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(44, 44, 44, 0.80) 0%,
-                rgba(28, 28, 28, 0.82) 55%,
-                rgba(18, 18, 18, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 55%,
+                var(--panel-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.25),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 6px 16px rgba(0, 0, 0, 0.38);
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 6px 16px rgba(0, 0, 0, var(--drop-shadow-alpha));
         }
 
         #volumePopup {
             padding: 8px 16px;
             border-radius: 8px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             font-size: 15px;
             font-variant-numeric: tabular-nums;
             background: linear-gradient(
                 180deg,
-                rgba(44, 44, 44, 0.80) 0%,
-                rgba(28, 28, 28, 0.82) 55%,
-                rgba(18, 18, 18, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 55%,
+                var(--panel-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 6px 16px rgba(0, 0, 0, 0.38);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 6px 16px rgba(0, 0, 0, var(--drop-shadow-alpha));
         }
 
         #volumePopup svg {
@@ -2702,17 +2748,17 @@
         }
 
         #playbackIndicator {
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(38, 38, 38, 0.58) 0%,
-                rgba(18, 18, 18, 0.64) 55%,
-                rgba(8, 8, 8, 0.70) 100%
+                var(--overlay-top) 0%,
+                var(--overlay-mid) 55%,
+                var(--overlay-bot) 100%
             );
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.16),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.55),
-                0 8px 20px rgba(0, 0, 0, 0.45);
+                inset 0 1px 0 rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 1.3)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 8px 20px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.3));
         }
 
         #infoLink {
@@ -2731,21 +2777,21 @@
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             letter-spacing: 0.015em;
             border-radius: 10px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.80) 0%,
-                rgba(30, 30, 30, 0.82) 50%,
-                rgba(19, 19, 19, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 50%,
+                var(--panel-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 12px 28px rgba(0, 0, 0, 0.48),
-                0 3px 8px rgba(0, 0, 0, 0.28);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 12px 28px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.4)),
+                0 3px 8px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.8));
         }
 
         #infoPopupOverlay .info-popup {
@@ -2769,12 +2815,12 @@
             font-size: 12px;
             line-height: 1;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #2b2b2b 0%, #1d1d1d 55%, #131313 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-mid) 55%, var(--panel-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-                0 1px 2px rgba(0, 0, 0, 0.55);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
         }
 
@@ -2791,9 +2837,9 @@
             background: linear-gradient(180deg, #3a2323 0%, #261616 55%, #1a0f0f 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 85, 85, 0.32),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 8px rgba(255, 85, 85, 0.25),
-                0 1px 2px rgba(0, 0, 0, 0.6);
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #infoPopupOverlay .close-popup-btn:active,
@@ -2801,7 +2847,7 @@
         #updatePopupClose:active {
             transform: translateY(1px);
             background: linear-gradient(180deg, #140d0d 0%, #201414 100%);
-            box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.75);
+            box-shadow: inset 0 2px 3px rgba(0, 0, 0, var(--inset-shadow-alpha));
         }
 
         #infoPopupOverlay .popup-tabs {
@@ -2812,11 +2858,11 @@
             padding: 3px;
             margin: 0 auto 12px;
             border-radius: 7px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #infoPopupOverlay .popup-tab {
@@ -2839,13 +2885,13 @@
         #infoPopupOverlay .popup-tab.active {
             color: var(--accent);
             text-decoration: none;
-            border-color: #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border-color: var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(35, 166, 32, 0.28);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 3px rgba(0, 0, 0, 0.65);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #infoPopupOverlay .info-popup h2 {
@@ -2915,19 +2961,19 @@
             justify-self: end;
             padding: 2px 8px;
             border-radius: 4px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 55%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 55%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-                0 1px 2px rgba(0, 0, 0, 0.6);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #infoPopupOverlay .controls-note,
         #infoPopupOverlay .legal-notice {
-            border-top: 1px solid rgba(0, 0, 0, 0.85);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+            border-top: 1px solid rgba(0, 0, 0, var(--inset-shadow-alpha));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #infoPopupOverlay .controls-note {
@@ -2940,11 +2986,11 @@
             padding: 1px 7px;
             margin-right: 4px;
             border-radius: 4px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 55%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 55%, var(--ctrl-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                0 1px 2px rgba(0, 0, 0, 0.55);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #cropPopupOverlay label {
@@ -2955,11 +3001,11 @@
         #cropPopupOverlay .stepper {
             height: 26px;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #cropPopupOverlay .stepper-input {
@@ -2972,9 +3018,9 @@
 
         #cropPopupOverlay .stepper-arrows {
             width: 18px;
-            border-left: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 50%, #0d171c 100%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            border-left: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 50%, var(--ctrl-bot) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha));
         }
 
         #cropPopupOverlay .stepper-btn:first-child {
@@ -2994,29 +3040,29 @@
             width: 28px;
             padding: 0;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
         }
 
         #cropPopupOverlay .btn-sync:hover {
             filter: none;
-            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 7px rgba(35, 166, 32, 0.18),
-                0 1px 3px rgba(0, 0, 0, 0.7);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #cropPopupOverlay .btn-sync:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+            background: linear-gradient(180deg, var(--ctrl-active-top) 0%, var(--ctrl-mid) 100%);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha));
         }
 
         #cropPopupOverlay .btn-sync.active {
@@ -3024,9 +3070,9 @@
             background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 8px rgba(35, 166, 32, 0.42),
-                0 1px 2px rgba(0, 0, 0, 0.65);
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #cropPopupOverlay .btn-sync.active:hover {
@@ -3040,20 +3086,20 @@
             letter-spacing: 0.015em;
             padding: 13px 44px 13px 18px;
             border-radius: 9px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.82) 0%,
-                rgba(30, 30, 30, 0.84) 52%,
-                rgba(19, 19, 19, 0.88) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 52%,
+                var(--panel-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.3),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 8px 20px rgba(0, 0, 0, 0.42);
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 8px 20px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.25));
         }
 
         #updatePopupClose {
@@ -3077,20 +3123,20 @@
             padding: 6px;
             gap: 5px;
             border-radius: 9px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(46, 46, 46, 0.82) 0%,
-                rgba(30, 30, 30, 0.84) 50%,
-                rgba(19, 19, 19, 0.88) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 50%,
+                var(--panel-bot) 100%
             );
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 10px 24px rgba(0, 0, 0, 0.46),
-                0 2px 6px rgba(0, 0, 0, 0.28);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 10px 24px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.35)),
+                0 2px 6px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.8));
         }
 
         #contextMenu .context-menu-item {
@@ -3100,13 +3146,13 @@
             font-size: 12.5px;
             font-weight: 600;
             border-radius: 5px;
-            border: 1px solid #000000;
-            background: linear-gradient(180deg, #1f343f 0%, #142229 52%, #0d171c 100%);
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.14),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.6);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
         }
 
@@ -3116,20 +3162,20 @@
 
         #contextMenu .context-menu-item:hover {
             filter: none;
-            background: linear-gradient(180deg, #27414e 0%, #192b34 52%, #111e24 100%);
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(35, 166, 32, 0.28),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-                0 0 7px rgba(35, 166, 32, 0.18),
-                0 1px 3px rgba(0, 0, 0, 0.65);
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #contextMenu .context-menu-item:active {
             transform: translateY(1px);
-            background: linear-gradient(180deg, #0b1317 0%, #142229 100%);
+            background: linear-gradient(180deg, var(--ctrl-active-top) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, 0.75),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #contextMenu .context-menu-item.active {
@@ -3138,24 +3184,24 @@
             background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 8px rgba(35, 166, 32, 0.45),
-                0 1px 2px rgba(0, 0, 0, 0.6);
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #contextMenu .context-menu-item.active:hover {
             background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.42),
-                inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 0 10px rgba(35, 166, 32, 0.55),
-                0 1px 3px rgba(0, 0, 0, 0.65);
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #contextMenu .context-menu-item:disabled {
-            background: linear-gradient(180deg, #162228 0%, #111a1f 100%);
+            background: linear-gradient(180deg, var(--ctrl-disabled-top) 0%, var(--ctrl-disabled-bot) 100%);
             border-color: rgba(0, 0, 0, 0.85) !important;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(var(--inset-shadow-alpha) * 0.65));
             text-shadow: none;
         }
 
@@ -3163,14 +3209,14 @@
             gap: 7px;
             padding: 7px 10px 9px;
             border-radius: 5px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             font-size: 12.5px;
             font-weight: 600;
-            background: linear-gradient(180deg, #091115 0%, #111d24 100%);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
             box-shadow:
-                inset 0 1px 3px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #contextMenu #ctxSpeedValue {
@@ -3181,13 +3227,13 @@
         #contextMenu input[type="range"] {
             height: 6px;
             border-radius: 3px;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background:
-                linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(255, 255, 255, 0.06) 100%),
-                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), #0b1318 0);
+                linear-gradient(180deg, rgba(0, 0, 0, var(--bevel-dark-alpha)) 0%, rgba(255, 255, 255, var(--bevel-edge-alpha)) 100%),
+                linear-gradient(to right, var(--accent) calc(6.5px + var(--val, 0) * (100% - 13px)), var(--well-top) 0);
             box-shadow:
-                inset 0 1px 2px rgba(0, 0, 0, 0.85),
-                0 1px 0 rgba(255, 255, 255, 0.08);
+                inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #contextMenu input[type="range"]::-webkit-slider-thumb {
@@ -3195,19 +3241,19 @@
             height: 13px;
             border-radius: 50%;
             border: 1px solid var(--accent);
-            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            background: radial-gradient(circle at 35% 30%, var(--ctrl-hover-top) 0%, var(--ctrl-mid) 58%, var(--well-top) 100%);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.25),
-                0 1px 3px rgba(0, 0, 0, 0.85);
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
             transition: transform 0.1s ease, box-shadow 0.15s ease;
         }
 
         #contextMenu input[type="range"]:hover::-webkit-slider-thumb {
             transform: scale(1.08);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2.4)),
                 0 0 6px rgba(35, 166, 32, 0.45),
-                0 1px 3px rgba(0, 0, 0, 0.9);
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #contextMenu input[type="range"]::-moz-range-thumb {
@@ -3215,28 +3261,28 @@
             height: 13px;
             border-radius: 50%;
             border: 1px solid var(--accent);
-            background: radial-gradient(circle at 35% 30%, #2a4654 0%, #142229 58%, #091014 100%);
+            background: radial-gradient(circle at 35% 30%, var(--ctrl-hover-top) 0%, var(--ctrl-mid) 58%, var(--well-top) 100%);
             box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.25),
-                0 1px 3px rgba(0, 0, 0, 0.85);
+                inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #mobileNotice .mobile-notice-box {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            border: 1px solid #000000;
+            border: 1px solid var(--border-dark);
             background: linear-gradient(
                 180deg,
-                rgba(44, 44, 44, 0.80) 0%,
-                rgba(28, 28, 28, 0.82) 55%,
-                rgba(18, 18, 18, 0.86) 100%
+                var(--panel-top) 0%,
+                var(--panel-mid) 55%,
+                var(--panel-bot) 100%
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                inset 1px 0 0 rgba(255, 255, 255, 0.06),
-                inset -1px 0 0 rgba(255, 255, 255, 0.06),
-                inset 0 -1px 0 rgba(255, 255, 255, 0.07),
-                0 10px 26px rgba(0, 0, 0, 0.48);
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 10px 26px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.4));
         }
     </style>
 </head>
@@ -3490,30 +3536,6 @@
             <div id="closeCropPopupBtn" class="close-popup-btn" title="Close">&#10006;</div>
             <div class="crop-row" id="cropControls">
                 <div class="ui-group">
-                    <label>Top/Bottom (px):</label>
-                    <div class="stepper">
-                        <input type="number" id="cropTop" min="0" step="1" value="0" class="no-spinners stepper-input">
-                        <div class="stepper-arrows">
-                            <div id="cropTopUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
-                            <div id="cropTopDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
-                        </div>
-                    </div>
-                    <button id="linkTB" class="btn-sync active" title="Unlink/Link"><svg width="14" height="14"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round"><use href="#ico-link" /></svg></button>
-                    <div class="stepper">
-                        <input type="number" id="cropBottom" min="0" step="1" value="0" class="no-spinners stepper-input">
-                        <div class="stepper-arrows">
-                            <div id="cropBottomUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
-                            <div id="cropBottomDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="ui-group">
                     <label>Left/Right (px):</label>
                     <div class="stepper">
                         <input type="number" id="cropLeft" min="0" step="1" value="0" class="no-spinners stepper-input">
@@ -3533,6 +3555,30 @@
                             <div id="cropRightUp" class="stepper-btn">
                                 <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
                             <div id="cropRightDown" class="stepper-btn">
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ui-group">
+                    <label>Top/Bottom (px):</label>
+                    <div class="stepper">
+                        <input type="number" id="cropTop" min="0" step="1" value="0" class="no-spinners stepper-input">
+                        <div class="stepper-arrows">
+                            <div id="cropTopUp" class="stepper-btn">
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                            <div id="cropTopDown" class="stepper-btn">
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                        </div>
+                    </div>
+                    <button id="linkTB" class="btn-sync active" title="Unlink/Link"><svg width="14" height="14"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round"><use href="#ico-link" /></svg></button>
+                    <div class="stepper">
+                        <input type="number" id="cropBottom" min="0" step="1" value="0" class="no-spinners stepper-input">
+                        <div class="stepper-arrows">
+                            <div id="cropBottomUp" class="stepper-btn">
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                            <div id="cropBottomDown" class="stepper-btn">
                                 <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
                         </div>
                     </div>
