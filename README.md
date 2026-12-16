@@ -13,7 +13,7 @@ Rapt is a native Windows desktop application ***or*** standalone HTML5 video pla
 
 ## Why This Exists
 
-Rapt Video Player is a streamlined, zero-configuration utility that brings modern, immersive quality-of-life features to your local offline media such as Ambient Glow and the simple, yet classy audio spectrum visualizer. It instantly triggers hardware enhancements like RTX Video Super Resolution (VSR) right out of the box, letting you enjoy upscaled video without digging through obscure settings. With Rapt, your viewing experience comes first.
+Rapt Video Player is a streamlined, zero-configuration utility that brings modern, immersive quality-of-life features to your local offline media such as Ambient Glow and the simple, yet classy audio spectrum visualizer. It instantly triggers hardware enhancements like RTX Video Super Resolution (VSR) right out of the box, letting you enjoy upscaled video without digging through obscure settings. The goal is a media player that prioritizes your viewing experience, rather than checking off features that are rarely used.
 
 <p align="center"><img width="500" alt="VSREasePromo" src="https://github.com/user-attachments/assets/1c7e6eed-6e77-42a7-89ad-834a73be076d" /></p>
 
