@@ -210,7 +210,7 @@ If you have any questions or concerns regarding this Privacy Policy or how your 
 <p align="center">Microsoft Store (automatic updates): https://apps.microsoft.com/detail/9p4lhj799hxm</p>
 
 <h3><p align="center">SkyPeek</h3>
-<p align="center">Coming soon.
+<p align="center">Fully featured weather app that lives in your system tray. Live radar, 10-day forecast, Hourly forecast, Daily Summary, Air Quality info, tons of customization options, and a minimal design. 
 <p align="center"><img width="400" src="https://github.com/user-attachments/assets/e8208072-1a0b-4c20-afed-74bae111e8a4" /></p>
 <p align="center">GitHub repo: https://github.com/crustyoldhuman/SkyPeek</p>
 <p align="center">Microsoft Store: https://apps.microsoft.com/detail/9P074TF9RTJ2</p>
