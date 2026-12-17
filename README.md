@@ -33,6 +33,8 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 ## Other Bells & Whistles
 
+- **Accent Colors:** Color your Rapt Player any shade you like. Access the setting in the "Controls & Info" link in the bottom right corner of the Rapt window (hover to see).
+
 - **Video Scaling:** Because low-res videos look tiny natively, the size slider lets you blow the video up to 5x so you can actually enjoy the hardware upscaling on a large monitor without needing to go full screen.
 
 - **Immersive Ambient Glow:** A performance-friendly, GPU-accelerated "ambilight" effect that maps the edges of your cropped video onto the background using CSS masks and blur filters. Includes intensity slider when active.
