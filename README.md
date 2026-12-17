@@ -1,4 +1,4 @@
-<p align="center"><img width="600" alt="Iconbanner" src="https://github.com/user-attachments/assets/3c30c257-1feb-4cdc-a15a-e7d8950184bf" /></p>
+<p align="center"><img width="600" alt="Iconbanner" src="https://github.com/user-attachments/assets/0af0187a-4484-4e44-807d-ab92dcb47972" /></p>
 
 # <p align="center">Rapt - Immersive Media Player with No-Fuss Super Resolution</p>
 
@@ -7,13 +7,13 @@
 -->
 Rapt is a native Windows desktop application ***or*** standalone HTML5 video player for PC designed for an immersive dark room playback experience and to apply super resolution upscaling (like NVIDIA RTX Video Super Resolution or AMD RSR) to your local media files with zero configuration, all while remaining entirely local and privacy-respecting.
 
-<p align="center"><img width="800" alt="EmptyPlayerPromo" src="https://github.com/user-attachments/assets/dc37a3f0-b74c-4e27-a5a2-cda7c2837689" /></p>
+<p align="center"><img width="800" alt="EmptyPlayerPromo" src="https://github.com/user-attachments/assets/95a2fc35-6fc8-4600-9453-864213a304df" /></p>
 
 ***Note:*** *Rapt is not intended for mobile devices.*
 
 ## Why This Exists
 
-Rapt Video Player is a streamlined, zero-configuration utility that brings modern, immersive quality-of-life features to your local offline media such as Ambient Glow and the simple, yet classy audio spectrum visualizer. It instantly triggers hardware enhancements like RTX Video Super Resolution (VSR) right out of the box, letting you enjoy upscaled video without digging through obscure settings. With Rapt, your viewing experience comes first.
+Rapt Video Player is a streamlined, zero-configuration utility that brings modern, immersive quality-of-life features to your local offline media such as Ambient Glow and the simple, yet classy audio spectrum visualizer. It instantly triggers hardware enhancements like RTX Video Super Resolution (VSR) right out of the box, letting you enjoy upscaled video without digging through obscure settings. The goal is a media player that prioritizes your viewing experience, rather than checking off features that are rarely used.
 
 <p align="center"><img width="500" alt="VSREasePromo" src="https://github.com/user-attachments/assets/1c7e6eed-6e77-42a7-89ad-834a73be076d" /></p>
 
@@ -36,12 +36,12 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - **Video Scaling:** Because low-res videos look tiny natively, the size slider lets you blow the video up to 5x so you can actually enjoy the hardware upscaling on a large monitor without needing to go full screen.
 
 - **Immersive Ambient Glow:** A performance-friendly, GPU-accelerated "ambilight" effect that maps the edges of your cropped video onto the background using CSS masks and blur filters. Includes intensity slider when active.
-<p align="center"><img width="600" alt="GlowPromo" src="https://github.com/user-attachments/assets/302f2989-b9f4-40a9-9683-d16a373d4d34" /></p>
+<p align="center"><img width="600" alt="GlowPromo" src="https://github.com/user-attachments/assets/720f611b-d849-471f-97d1-62e534ab8bb3" /></p>
  
 - **Edge Cropping:** Burned in black edges ruin the ambient glow effect, and upscalers waste resources trying to process encoded black letterbox bars. Rapt lets you crop the edges in real-time to fix both of these problems.
 
 - **CRT Filter:** Crank up the nostalgia by enabling the CRT filter on old videos--looks great on old cartoons
-<p align="center"><img width="600" alt="CRTPromo" src="https://github.com/user-attachments/assets/eff6e44d-fa6a-4b1c-a9e9-3cdd4daa09cc" /></p>
+<p align="center"><img width="600" alt="CRTPromo" src="https://github.com/user-attachments/assets/c8904089-9510-466c-b485-c4c903f10f43" /></p>
   
 - **Playlist Manager:** Load multiple videos and save/load your playlists for continuous playback. Drag-and-drop your media to re-sort your list. Saving/loading is only supported on Windows app. 
 
@@ -55,7 +55,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 - **Responsive Default Audio Visualizer:** See your audio dance and react in a gorgeous, smooth spectrum visualizer whenever audio is played. Bonus: Supports the "Glow" feature for an even more dynamic effect.
 
-<p align="center"><img width="600" alt="VisualizerPromo" src="https://github.com/user-attachments/assets/4d7be3ad-caf8-4d67-a0f6-8d4c4c5c67f6" /></p>
+<p align="center"><img width="600" alt="VisualizerPromo" src="https://github.com/user-attachments/assets/a82ae521-8325-42e3-9773-909b5c6974cd" /></p>
 
 - **Advanced Subtitle Engine:**
 
@@ -210,7 +210,7 @@ If you have any questions or concerns regarding this Privacy Policy or how your 
 <p align="center">Microsoft Store (automatic updates): https://apps.microsoft.com/detail/9p4lhj799hxm</p>
 
 <h3><p align="center">SkyPeek</h3>
-<p align="center">Coming soon.
+<p align="center">Fully featured weather app that lives in your system tray. Live radar, 10-day forecast, Hourly forecast, Daily Summary, Air Quality info, tons of customization options, and a minimal design. 
 <p align="center"><img width="400" src="https://github.com/user-attachments/assets/e8208072-1a0b-4c20-afed-74bae111e8a4" /></p>
 <p align="center">GitHub repo: https://github.com/crustyoldhuman/SkyPeek</p>
 <p align="center">Microsoft Store: https://apps.microsoft.com/detail/9P074TF9RTJ2</p>
