@@ -353,6 +353,7 @@ namespace Rapt
 				// Let WebView2 handle file drops and pointer events natively
 				var coreWv = PlayerWebView.CoreWebView2;
 				coreWv.Settings.AreDefaultContextMenusEnabled = false;
+				coreWv.Settings.IsStatusBarEnabled = false;
 #if DEBUG
 				coreWv.Settings.AreDevToolsEnabled = true;
 #else
