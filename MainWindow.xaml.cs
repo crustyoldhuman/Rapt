@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -29,15 +30,38 @@ namespace Rapt
 		private bool _isPageReady = false;
 		private CancellationTokenSource? _subtitleCts;
 		private readonly Dictionary<string, string> _fileMap = new(StringComparer.OrdinalIgnoreCase);
-		private readonly string _playlistFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt", "playlist.json");
+		private static readonly string _appDataRoot = GetAppDataRoot();
+		private readonly string _playlistFile = Path.Combine(_appDataRoot, "playlist.json");
 		private readonly SemaphoreSlim _playlistSaveLock = new(1, 1);
-		private readonly string _audioCacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt", "AudioCache");
+		private readonly string _accentFile = Path.Combine(_appDataRoot, "accent.json");
+		private readonly SemaphoreSlim _accentSaveLock = new(1, 1);
+		private IntPtr _hwnd;
+		private readonly string _audioCacheDir = Path.Combine(_appDataRoot, "AudioCache");
+
+		private static string GetAppDataRoot()
+		{
+			try
+			{
+				return Windows.Storage.ApplicationData.Current.LocalFolder.Path;
+			}
+			catch
+			{
+				return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt");
+			}
+		}
 		private const long AudioCacheMaxBytes = 512L * 1024 * 1024;
 		private readonly ConcurrentDictionary<string, SemaphoreSlim> _audioTranscodeLocks = new(StringComparer.OrdinalIgnoreCase);
 		private readonly CancellationTokenSource _shutdownCts = new();
+		private readonly object _activeTranscodeLock = new();
+		private CancellationTokenSource? _activeTranscodeCts;
+		private string? _activeTranscodeKey;
+		private string? _activeTranscodeSourcePath;
 
 		[GeneratedRegex(@"track=(\d+)")]
 		private static partial Regex TrackQueryRegex();
+
+		[GeneratedRegex(@"^(?<h>\d+):(?<m>\d{2}):(?<s>\d{2}(?:\.\d+)?)$")]
+		private static partial Regex FfmpegOutTimeRegex();
 
 		[System.Runtime.InteropServices.LibraryImport("user32.dll")]
 		[return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
@@ -79,27 +103,21 @@ namespace Rapt
 				AppIconImage.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(iconPath));
 			}
 
-			var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+			_hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
 			this.SystemBackdrop = new MicaBackdrop();
 
 			// Apply DWM attributes AFTER initializing the SystemBackdrop so WinUI's compositor doesn't immediately overwrite them
 			int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 			int isDarkMode = 1;
-			DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDarkMode, 4);
-
-			int DWMWA_BORDER_COLOR = 34;
-			int borderColor = 0x00112211; // 0x00BBGGRR formatting for Black (#000000)
-			DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, ref borderColor, 4);
+			DwmSetWindowAttribute(_hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDarkMode, 4);
 
 			var titleBar = this.AppWindow.TitleBar;
 			titleBar.ExtendsContentIntoTitleBar = true;
 			titleBar.ButtonBackgroundColor = Colors.Transparent;
-			titleBar.ButtonForegroundColor = Color.FromArgb(255, 85, 255, 0);
 			titleBar.ButtonHoverBackgroundColor = Color.FromArgb(255, 50, 50, 50);
-			titleBar.ButtonHoverForegroundColor = Color.FromArgb(255, 85, 255, 0);
 			titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
-			titleBar.ButtonInactiveForegroundColor = Color.FromArgb(128, 85, 255, 0);
+			LoadSavedAccentColor();
 
 			PlayerWebView.AllowDrop = true;
 			PlayerWebView.DragEnter += PlayerWebView_DragEnter;
@@ -324,7 +342,7 @@ namespace Rapt
 					"--autoplay-policy=no-user-gesture-required --enable-gpu-rasterization --enable-clear-hevc-for-testing --enable-features=MediaFoundationD3D11VideoCapture,PlatformHEVCDecoderSupport"
 				);
 
-				string userDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rapt", "WebView2");
+				string userDataFolder = Path.Combine(_appDataRoot, "WebView2");
 				Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", userDataFolder);
 
 				await PlayerWebView.EnsureCoreWebView2Async();
@@ -423,23 +441,28 @@ namespace Rapt
 									}
 								}
 
-								bool needsTranscode = explicitTrack && trackIdx > 0;
-								if (!needsTranscode)
-								{
-									var tracks = await SubtitleExtractor.GetAudioTracksAsync(fullPath, _shutdownCts.Token);
-									if (tracks.Count > trackIdx && !SubtitleExtractor.IsChromiumNativeAudioCodec(tracks[trackIdx].Codec))
-									{
-										needsTranscode = true;
-									}
-								}
+								var probe = await SubtitleExtractor.ProbeMediaAsync(fullPath, _shutdownCts.Token);
+								string? trackCodec = probe.AudioTracks.Count > trackIdx ? probe.AudioTracks[trackIdx].Codec : null;
+								bool isNativeCodec = SubtitleExtractor.IsChromiumNativeAudioCodec(trackCodec);
+								bool needsTranscode = (explicitTrack && trackIdx > 0) || (probe.AudioTracks.Count > trackIdx && !isNativeCodec);
 
 								if (needsTranscode)
 								{
-									string? cachedAudio = await GetOrTranscodeAudioTrackAsync(fullPath, trackIdx, notifyToast: !explicitTrack, _shutdownCts.Token);
+									string? cachedAudio = await GetOrTranscodeAudioTrackAsync(
+										fullPath,
+										trackIdx,
+										trackCodec,
+										probe.DurationSeconds,
+										notifyToast: true,
+										_shutdownCts.Token);
 									if (cachedAudio != null && File.Exists(cachedAudio))
 									{
 										fullPath = cachedAudio;
 									}
+								}
+								else
+								{
+									CancelActiveAudioTranscodeIfDifferent(fullPath);
 								}
 							}
 
@@ -614,6 +637,24 @@ namespace Rapt
 						{
 							bool active = (bool?)JsonNode.Parse(msg)?["active"] ?? false;
 							SetWakeLock(active);
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"SET_ACCENT_COLOR\""))
+						{
+							var node = JsonNode.Parse(msg);
+							string? accentHex = (string?)node?["accent"];
+							string? borderHex = (string?)node?["border"];
+							bool save = (bool?)node?["save"] ?? true;
+
+							if (TryParseHexColor(accentHex, out var accentColor) && TryParseHexColor(borderHex, out var borderColor))
+							{
+								ApplyNativeAccentColor(accentColor, borderColor);
+								if (save)
+								{
+									_ = SaveNativeAccentColorAsync(accentHex!, borderHex!);
+								}
+							}
 							return;
 						}
 
@@ -861,7 +902,9 @@ namespace Rapt
 											["container"] = probe.ContainerFormat,
 											["videoCodec"] = probe.Video?.Codec ?? "",
 											["pixelFormat"] = probe.Video?.PixelFormat ?? "",
-											["videoProfile"] = probe.Video?.Profile ?? ""
+											["videoProfile"] = probe.Video?.Profile ?? "",
+											["audioCount"] = probe.AudioTracks.Count,
+											["audioCodec"] = probe.AudioTracks.Count > 0 ? probe.AudioTracks[0].Codec : ""
 										}.ToJsonString());
 
 										if (probe.AudioTracks.Count > 0)
@@ -937,6 +980,78 @@ namespace Rapt
 		private void SendBridgeMessage(string json)
 		{
 			PlayerWebView.CoreWebView2.PostWebMessageAsString(json);
+		}
+
+		private static bool TryParseHexColor(string? hex, out Color color)
+		{
+			color = default;
+			if (string.IsNullOrWhiteSpace(hex)) return false;
+			ReadOnlySpan<char> span = hex.AsSpan().Trim();
+			if (span.StartsWith("#")) span = span[1..];
+			if (span.Length != 6) return false;
+			if (byte.TryParse(span[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte r)
+				&& byte.TryParse(span[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte g)
+				&& byte.TryParse(span[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte b))
+			{
+				color = Color.FromArgb(255, r, g, b);
+				return true;
+			}
+			return false;
+		}
+
+		private void ApplyNativeAccentColor(Color accentColor, Color borderColor)
+		{
+			AppTitleText.Foreground = new SolidColorBrush(accentColor);
+
+			var titleBar = this.AppWindow.TitleBar;
+			titleBar.ButtonForegroundColor = accentColor;
+			titleBar.ButtonHoverForegroundColor = accentColor;
+			titleBar.ButtonPressedForegroundColor = accentColor;
+			titleBar.ButtonInactiveForegroundColor = Color.FromArgb(128, accentColor.R, accentColor.G, accentColor.B);
+
+			const int DWMWA_BORDER_COLOR = 34;
+			int colorRef = (borderColor.B << 16) | (borderColor.G << 8) | borderColor.R;
+			DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref colorRef, 4);
+		}
+
+		private void LoadSavedAccentColor()
+		{
+			Color accentColor = Color.FromArgb(255, 85, 255, 0);
+			Color borderColor = Color.FromArgb(255, 17, 34, 17);
+
+			try
+			{
+				if (File.Exists(_accentFile) && JsonNode.Parse(File.ReadAllText(_accentFile)) is JsonObject obj)
+				{
+					if (TryParseHexColor((string?)obj["accent"], out var savedAccent))
+						accentColor = savedAccent;
+					if (TryParseHexColor((string?)obj["border"], out var savedBorder))
+						borderColor = savedBorder;
+				}
+			}
+			catch { }
+
+			ApplyNativeAccentColor(accentColor, borderColor);
+		}
+
+		private async Task SaveNativeAccentColorAsync(string accentHex, string borderHex)
+		{
+			await _accentSaveLock.WaitAsync();
+			try
+			{
+				Directory.CreateDirectory(Path.GetDirectoryName(_accentFile)!);
+				var json = new JsonObject
+				{
+					["accent"] = accentHex,
+					["border"] = borderHex
+				}.ToJsonString();
+				await File.WriteAllTextAsync(_accentFile, json);
+			}
+			catch { }
+			finally
+			{
+				_accentSaveLock.Release();
+			}
 		}
 
 		private void SetWakeLock(bool active)
@@ -1088,7 +1203,174 @@ namespace Rapt
 			return "application/octet-stream";
 		}
 
-		private async Task<string?> GetOrTranscodeAudioTrackAsync(string sourcePath, int trackIdx, bool notifyToast, CancellationToken cancellationToken)
+		private static bool TryGetStreamCopyFormat(string? codec, out string extension, out string ffmpegFormat)
+		{
+			if (!string.IsNullOrWhiteSpace(codec))
+			{
+				if (codec.Equals("aac", StringComparison.OrdinalIgnoreCase))
+				{
+					extension = ".m4a";
+					ffmpegFormat = "mp4";
+					return true;
+				}
+				if (codec.Equals("mp3", StringComparison.OrdinalIgnoreCase) || codec.Equals("mp3float", StringComparison.OrdinalIgnoreCase))
+				{
+					extension = ".mp3";
+					ffmpegFormat = "mp3";
+					return true;
+				}
+				if (codec.Equals("opus", StringComparison.OrdinalIgnoreCase) || codec.Equals("vorbis", StringComparison.OrdinalIgnoreCase))
+				{
+					extension = ".ogg";
+					ffmpegFormat = "ogg";
+					return true;
+				}
+			}
+
+			extension = ".mp3";
+			ffmpegFormat = "mp3";
+			return false;
+		}
+
+		private void SendAudioTranscodeStatus(bool active, bool completed, int progress, string? label = null)
+		{
+			var payload = new JsonObject
+			{
+				["type"] = "AUDIO_TRANSCODING",
+				["active"] = active,
+				["completed"] = completed,
+				["progress"] = progress
+			};
+			if (!string.IsNullOrEmpty(label))
+			{
+				payload["label"] = label;
+			}
+			string json = payload.ToJsonString();
+
+			DispatcherQueue.TryEnqueue(() =>
+			{
+				if (PlayerWebView.CoreWebView2 != null)
+					SendBridgeMessage(json);
+			});
+		}
+
+		private void CancelActiveAudioTranscodeIfDifferent(string sourcePath)
+		{
+			bool cancelled = false;
+			lock (_activeTranscodeLock)
+			{
+				if (_activeTranscodeSourcePath != null && !_activeTranscodeSourcePath.Equals(sourcePath, StringComparison.OrdinalIgnoreCase))
+				{
+					try { _activeTranscodeCts?.Cancel(); } catch { }
+					_activeTranscodeCts?.Dispose();
+					_activeTranscodeCts = null;
+					_activeTranscodeKey = null;
+					_activeTranscodeSourcePath = null;
+					cancelled = true;
+				}
+			}
+
+			if (cancelled)
+			{
+				SendAudioTranscodeStatus(active: false, completed: false, progress: 0);
+			}
+		}
+
+		private async Task<bool> RunFfmpegAudioAsync(
+			string ffmpeg,
+			IReadOnlyList<string> args,
+			string partFile,
+			double durationSeconds,
+			bool notifyToast,
+			string? label,
+			CancellationToken cancellationToken)
+		{
+			var psi = new ProcessStartInfo
+			{
+				FileName = ffmpeg,
+				CreateNoWindow = true,
+				UseShellExecute = false,
+				RedirectStandardOutput = true,
+				StandardOutputEncoding = Encoding.UTF8
+			};
+			foreach (var arg in args) psi.ArgumentList.Add(arg);
+			psi.ArgumentList.Add(partFile);
+
+			using var proc = Process.Start(psi);
+			if (proc == null) return false;
+
+			long lastReportMs = 0;
+			int lastReportedPct = -1;
+			var sw = Stopwatch.StartNew();
+
+			var readTask = Task.Run(async () =>
+			{
+				try
+				{
+					string? line;
+					while ((line = await proc.StandardOutput.ReadLineAsync(cancellationToken)) != null)
+					{
+						if (!notifyToast || durationSeconds <= 0) continue;
+
+						double currentSec = -1;
+						if (line.StartsWith("out_time_us=", StringComparison.Ordinal))
+						{
+							if (long.TryParse(line.AsSpan(12), out long us) && us >= 0)
+							{
+								currentSec = us / 1_000_000.0;
+							}
+						}
+						else if (line.StartsWith("out_time=", StringComparison.Ordinal))
+						{
+							var m = FfmpegOutTimeRegex().Match(line[9..].Trim());
+							if (m.Success
+								&& int.TryParse(m.Groups["h"].Value, out int h)
+								&& int.TryParse(m.Groups["m"].Value, out int min)
+								&& double.TryParse(m.Groups["s"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double sec))
+							{
+								currentSec = (h * 3600.0) + (min * 60.0) + sec;
+							}
+						}
+
+						if (currentSec >= 0)
+						{
+							int pct = Math.Clamp((int)Math.Round((currentSec / durationSeconds) * 100.0), 0, 99);
+							long nowMs = sw.ElapsedMilliseconds;
+							if (pct != lastReportedPct && (nowMs - lastReportMs >= 150 || pct == 99))
+							{
+								lastReportedPct = pct;
+								lastReportMs = nowMs;
+								SendAudioTranscodeStatus(active: true, completed: false, progress: pct, label: label);
+							}
+						}
+					}
+				}
+				catch (OperationCanceledException) { }
+				catch { }
+			}, CancellationToken.None);
+
+			try
+			{
+				await proc.WaitForExitAsync(cancellationToken);
+				await readTask;
+			}
+			catch (OperationCanceledException)
+			{
+				try { proc.Kill(entireProcessTree: true); } catch { }
+				await readTask;
+				throw;
+			}
+
+			return proc.ExitCode == 0 && File.Exists(partFile) && new FileInfo(partFile).Length > 0;
+		}
+
+		private async Task<string?> GetOrTranscodeAudioTrackAsync(
+			string sourcePath,
+			int trackIdx,
+			string? trackCodec,
+			double durationSeconds,
+			bool notifyToast,
+			CancellationToken cancellationToken)
 		{
 			string? ffmpeg = SubtitleExtractor.ResolveFfmpegPath();
 			if (ffmpeg == null) return null;
@@ -1098,97 +1380,163 @@ namespace Rapt
 
 			string keyInput = $"{fi.FullName}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}|{trackIdx}";
 			string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(keyInput)))[..16];
+			string basePath = Path.Combine(_audioCacheDir, $"{hash}_t{trackIdx}");
+
+			string copyExt = ".mp3";
+			string copyFormat = "mp3";
+			bool canStreamCopy = trackIdx > 0
+				&& SubtitleExtractor.IsChromiumNativeAudioCodec(trackCodec)
+				&& TryGetStreamCopyFormat(trackCodec, out copyExt, out copyFormat);
+
+			string copyTarget = basePath + copyExt;
+			string mp3Target = basePath + ".mp3";
 
 			Directory.CreateDirectory(_audioCacheDir);
-			string targetFile = Path.Combine(_audioCacheDir, $"{hash}_t{trackIdx}.mp3");
 
-			if (File.Exists(targetFile))
+			if (canStreamCopy && File.Exists(copyTarget))
 			{
-				try { File.SetLastWriteTimeUtc(targetFile, DateTime.UtcNow); } catch { }
-				return targetFile;
+				try { File.SetLastWriteTimeUtc(copyTarget, DateTime.UtcNow); } catch { }
+				return copyTarget;
+			}
+			if (File.Exists(mp3Target))
+			{
+				try { File.SetLastWriteTimeUtc(mp3Target, DateTime.UtcNow); } catch { }
+				return mp3Target;
 			}
 
-			var fileLock = _audioTranscodeLocks.GetOrAdd(targetFile, _ => new SemaphoreSlim(1, 1));
-			await fileLock.WaitAsync(cancellationToken);
+			CancellationToken transcodeToken;
+			lock (_activeTranscodeLock)
+			{
+				if (_activeTranscodeKey != null && !_activeTranscodeKey.Equals(basePath, StringComparison.OrdinalIgnoreCase))
+				{
+					try { _activeTranscodeCts?.Cancel(); } catch { }
+					_activeTranscodeCts?.Dispose();
+					_activeTranscodeCts = null;
+				}
+				if (_activeTranscodeCts == null || _activeTranscodeCts.IsCancellationRequested)
+				{
+					_activeTranscodeCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+					_activeTranscodeKey = basePath;
+					_activeTranscodeSourcePath = sourcePath;
+				}
+				transcodeToken = _activeTranscodeCts.Token;
+			}
+
+			var fileLock = _audioTranscodeLocks.GetOrAdd(basePath, _ => new SemaphoreSlim(1, 1));
+			await fileLock.WaitAsync(transcodeToken);
 			try
 			{
-				if (File.Exists(targetFile))
+				if (canStreamCopy && File.Exists(copyTarget))
 				{
-					try { File.SetLastWriteTimeUtc(targetFile, DateTime.UtcNow); } catch { }
-					return targetFile;
+					try { File.SetLastWriteTimeUtc(copyTarget, DateTime.UtcNow); } catch { }
+					return copyTarget;
 				}
+				if (File.Exists(mp3Target))
+				{
+					try { File.SetLastWriteTimeUtc(mp3Target, DateTime.UtcNow); } catch { }
+					return mp3Target;
+				}
+
+				string toastLabel = canStreamCopy
+					? "Extracting audio track..."
+					: "Converting unsupported audio track...";
 
 				if (notifyToast)
 				{
-					DispatcherQueue.TryEnqueue(() =>
-					{
-						if (PlayerWebView.CoreWebView2 != null)
-							SendBridgeMessage("{\"type\":\"AUDIO_TRANSCODING\",\"active\":true}");
-					});
+					SendAudioTranscodeStatus(active: true, completed: false, progress: durationSeconds > 0 ? 0 : -1, label: toastLabel);
 				}
 
-				string partFile = targetFile + ".part";
-				var psi = new ProcessStartInfo
-				{
-					FileName = ffmpeg,
-					CreateNoWindow = true,
-					UseShellExecute = false
-				};
-				psi.ArgumentList.Add("-y");
-				psi.ArgumentList.Add("-v");
-				psi.ArgumentList.Add("error");
-				psi.ArgumentList.Add("-nostdin");
-				psi.ArgumentList.Add("-i");
-				psi.ArgumentList.Add(sourcePath);
-				psi.ArgumentList.Add("-vn");
-				psi.ArgumentList.Add("-sn");
-				psi.ArgumentList.Add("-dn");
-				psi.ArgumentList.Add("-map");
-				psi.ArgumentList.Add($"0:a:{trackIdx}");
-				psi.ArgumentList.Add("-ac");
-				psi.ArgumentList.Add("2");
-				psi.ArgumentList.Add("-ar");
-				psi.ArgumentList.Add("48000");
-				psi.ArgumentList.Add("-c:a");
-				psi.ArgumentList.Add("libmp3lame");
-				psi.ArgumentList.Add("-q:a");
-				psi.ArgumentList.Add("2");
-				psi.ArgumentList.Add("-f");
-				psi.ArgumentList.Add("mp3");
-				psi.ArgumentList.Add(partFile);
+				string? producedTarget = null;
+				string copyPart = copyTarget + ".part";
+				string mp3Part = mp3Target + ".part";
 
 				try
 				{
-					using var proc = Process.Start(psi);
-					if (proc == null) return null;
+					if (canStreamCopy)
+					{
+						var copyArgs = new List<string>
+						{
+							"-y", "-v", "error", "-nostdin", "-nostats", "-progress", "pipe:1",
+							"-i", sourcePath,
+							"-vn", "-sn", "-dn",
+							"-map", $"0:a:{trackIdx}",
+							"-c:a", "copy"
+						};
+						if (copyFormat == "mp4")
+						{
+							copyArgs.Add("-movflags");
+							copyArgs.Add("+faststart");
+						}
+						copyArgs.Add("-f");
+						copyArgs.Add(copyFormat);
 
-					try
-					{
-						await proc.WaitForExitAsync(cancellationToken);
-					}
-					catch (OperationCanceledException)
-					{
-						try { proc.Kill(entireProcessTree: true); } catch { }
-						throw;
+						if (await RunFfmpegAudioAsync(ffmpeg, copyArgs, copyPart, durationSeconds, notifyToast, toastLabel, transcodeToken))
+						{
+							File.Move(copyPart, copyTarget, overwrite: true);
+							producedTarget = copyTarget;
+						}
 					}
 
-					if (proc.ExitCode == 0 && File.Exists(partFile) && new FileInfo(partFile).Length > 0)
+					if (producedTarget == null)
 					{
-						File.Move(partFile, targetFile, overwrite: true);
-						_ = Task.Run(() => PruneAudioCache(excludePath: targetFile, cleanPartFiles: false), cancellationToken);
-						return targetFile;
+						toastLabel = "Converting unsupported audio track...";
+						if (canStreamCopy && notifyToast)
+						{
+							SendAudioTranscodeStatus(active: true, completed: false, progress: durationSeconds > 0 ? 0 : -1, label: toastLabel);
+						}
+
+						var transcodeArgs = new List<string>
+						{
+							"-y", "-v", "error", "-nostdin", "-nostats", "-progress", "pipe:1",
+							"-i", sourcePath,
+							"-vn", "-sn", "-dn",
+							"-map", $"0:a:{trackIdx}",
+							"-ac", "2",
+							"-ar", "48000",
+							"-c:a", "libmp3lame",
+							"-b:a", "192k",
+							"-compression_level", "7",
+							"-f", "mp3"
+						};
+
+						if (await RunFfmpegAudioAsync(ffmpeg, transcodeArgs, mp3Part, durationSeconds, notifyToast, toastLabel, transcodeToken))
+						{
+							File.Move(mp3Part, mp3Target, overwrite: true);
+							producedTarget = mp3Target;
+						}
+					}
+
+					if (producedTarget != null)
+					{
+						string exclude = producedTarget;
+						_ = Task.Run(() => PruneAudioCache(excludePath: exclude, cleanPartFiles: false), cancellationToken);
+						return producedTarget;
 					}
 				}
 				finally
 				{
-					try { if (File.Exists(partFile)) File.Delete(partFile); } catch { }
-					if (notifyToast)
+					try { if (File.Exists(copyPart)) File.Delete(copyPart); } catch { }
+					try { if (File.Exists(mp3Part)) File.Delete(mp3Part); } catch { }
+
+					bool isStillActive;
+					lock (_activeTranscodeLock)
 					{
-						DispatcherQueue.TryEnqueue(() =>
+						isStillActive = _activeTranscodeKey != null && _activeTranscodeKey.Equals(basePath, StringComparison.OrdinalIgnoreCase);
+						if (isStillActive)
 						{
-							if (PlayerWebView.CoreWebView2 != null)
-								SendBridgeMessage("{\"type\":\"AUDIO_TRANSCODING\",\"active\":false}");
-						});
+							_activeTranscodeCts?.Dispose();
+							_activeTranscodeCts = null;
+							_activeTranscodeKey = null;
+							_activeTranscodeSourcePath = null;
+						}
+					}
+
+					if (notifyToast && isStillActive)
+					{
+						SendAudioTranscodeStatus(
+							active: false,
+							completed: producedTarget != null,
+							progress: producedTarget != null ? 100 : 0);
 					}
 				}
 
@@ -1215,7 +1563,10 @@ namespace Rapt
 					}
 				}
 
-				var cachedFiles = dirInfo.EnumerateFiles("*.mp3")
+				var cachedFiles = dirInfo.EnumerateFiles()
+					.Where(f => f.Extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase)
+						|| f.Extension.Equals(".m4a", StringComparison.OrdinalIgnoreCase)
+						|| f.Extension.Equals(".ogg", StringComparison.OrdinalIgnoreCase))
 					.OrderBy(f => f.LastWriteTimeUtc)
 					.ToList();
 

@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -14,7 +15,7 @@ namespace Rapt
 
 	public readonly record struct VideoStreamInfo(string Codec, string PixelFormat, string Profile);
 
-	public readonly record struct MediaProbeResult(string ContainerFormat, VideoStreamInfo? Video, IReadOnlyList<AudioTrackInfo> AudioTracks);
+	public readonly record struct MediaProbeResult(string ContainerFormat, VideoStreamInfo? Video, IReadOnlyList<AudioTrackInfo> AudioTracks, double DurationSeconds = 0);
 
 	public static partial class SubtitleExtractor
 	{
@@ -196,6 +197,7 @@ namespace Rapt
 			var audioTracks = new List<AudioTrackInfo>();
 			string containerFormat = string.Empty;
 			VideoStreamInfo? videoInfo = null;
+			double durationSeconds = 0;
 
 			string? ffmpegExe = ResolveFfmpegPath();
 			if (ffmpegExe == null) return new MediaProbeResult(containerFormat, videoInfo, audioTracks);
@@ -246,6 +248,17 @@ namespace Rapt
 							containerFormat = fmtMatch.Groups["format"].Value.Trim();
 						}
 					}
+					else if (durationSeconds <= 0 && line.Contains("Duration:", StringComparison.Ordinal))
+					{
+						var durMatch = DurationRegex().Match(line);
+						if (durMatch.Success
+							&& int.TryParse(durMatch.Groups["h"].Value, out int h)
+							&& int.TryParse(durMatch.Groups["m"].Value, out int m)
+							&& double.TryParse(durMatch.Groups["s"].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double s))
+						{
+							durationSeconds = (h * 3600.0) + (m * 60.0) + s;
+						}
+					}
 					else if (videoInfo == null && line.Contains(": Video:", StringComparison.Ordinal) && !line.Contains("(attached pic)", StringComparison.OrdinalIgnoreCase))
 					{
 						var vMatch = VideoStreamRegex().Match(line);
@@ -269,7 +282,7 @@ namespace Rapt
 					}
 				}
 
-				var result = new MediaProbeResult(containerFormat, videoInfo, audioTracks);
+				var result = new MediaProbeResult(containerFormat, videoInfo, audioTracks, durationSeconds);
 				if (cacheKey != null && errOutput.Contains("Input #0", StringComparison.Ordinal))
 				{
 					_mediaProbeCache[cacheKey] = result;
@@ -298,6 +311,9 @@ namespace Rapt
 
 		[GeneratedRegex(@"^Input #0,\s+(?<format>.+?),\s+from\s+'")]
 		private static partial Regex InputFormatRegex();
+
+		[GeneratedRegex(@"Duration:\s+(?<h>\d+):(?<m>\d{2}):(?<s>\d{2}(?:\.\d+)?)")]
+		private static partial Regex DurationRegex();
 
 		[GeneratedRegex(@"Stream #0:\d+(?:\[[^\]]+\])?(?:\([^)]+\))?: Video: (?<codec>[a-zA-Z0-9_-]+)(?:\s*\((?<profile>[^)]+)\))?(?:\s*\([^)]*\))*(?:,\s*(?<pixfmt>[a-zA-Z0-9_]+))?")]
 		private static partial Regex VideoStreamRegex();

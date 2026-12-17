@@ -23,7 +23,7 @@
 				<ColumnDefinition Width="Auto"/>
 			</Grid.ColumnDefinitions>
 			<Image x:Name="AppIconImage" Width="16" Height="16" Margin="12,0,8,0" VerticalAlignment="Center"/>
-			<TextBlock Text="Rapt" Foreground="#55FF00" FontSize="12" VerticalAlignment="Center" Grid.Column="1"/>
+			<TextBlock x:Name="AppTitleText" Text="Rapt" Foreground="#55FF00" FontSize="12" VerticalAlignment="Center" Grid.Column="1"/>
 		</Grid>
 
 		<WebView2 x:Name="PlayerWebView" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />

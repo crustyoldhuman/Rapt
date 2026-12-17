@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rapt Media Player</title>
-    <link rel="icon"
+    <link id="appFavicon" rel="icon"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='%23142229' stroke='black' stroke-width='1'/%3E%3Cpolygon points='9,7 18,12 9,17' fill='%2323A620'/%3E%3C/svg%3E"
         type="image/svg+xml">
     <style>
@@ -13,7 +13,20 @@
         :root {
             --accent: #23A620;
             --accent-dim: #166E14;
+            --accent-bright: #46f02e;
+            --accent-rgb: 35, 166, 32;
+            --accent-glow-rgb: 62, 235, 30;
+            --accent-active-top: #34cf2e;
+            --accent-active-hover-top: #3ee037;
+            --accent-active-hover-mid: #27b524;
+            --accent-active-hover-bot: #197c17;
+            --keycap-text: #e6f4e6;
             --surface: #142229;
+            --surface-rgb: 20, 34, 41;
+            --well-top-rgb: 8, 13, 16;
+            --well-bot-rgb: 12, 18, 22;
+            --select-chevron: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            --select-chevron-bold: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
             --panel-bg: rgba(30, 30, 30, 0.85);
             --panel-bg-solid: rgba(30, 30, 30, 0.95);
             --border-dark: #000000;
@@ -350,7 +363,7 @@
             border-radius: 4px;
             cursor: pointer;
             position: relative;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-image: var(--select-chevron);
             background-repeat: no-repeat;
             background-position: right 4px center;
             background-size: 14px;
@@ -815,7 +828,7 @@
         }
 
         #controlBar input[type="checkbox"]:checked + .toggle-label {
-            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(35, 166, 32, 0.35);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(var(--accent-rgb), 0.35);
         }
 
         #controlBar .size-sliders-col {
@@ -869,9 +882,9 @@
             filter: none;
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -902,7 +915,7 @@
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
             background-color: var(--surface);
             background-image:
-                url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
+                var(--select-chevron-bold),
                 linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
             background-repeat: no-repeat, no-repeat;
             background-position: right 6px center, 0 0;
@@ -917,12 +930,12 @@
         #controlBar .custom-select:hover {
             filter: none;
             background-image:
-                url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323A620' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
+                var(--select-chevron-bold),
                 linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -949,7 +962,7 @@
 
         #controlBar .custom-option:hover {
             filter: none;
-            background: linear-gradient(180deg, rgba(35, 166, 32, 0.18) 0%, rgba(35, 166, 32, 0.08) 100%);
+            background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.18) 0%, rgba(var(--accent-rgb), 0.08) 100%);
         }
 
         #controlBar .stepper {
@@ -967,7 +980,7 @@
             font-size: 12.5px;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
+            text-shadow: 0 0 6px rgba(var(--accent-rgb), 0.2);
         }
 
         #controlBar .stepper-arrows {
@@ -1017,7 +1030,7 @@
             transform: scale(1.08);
             box-shadow:
                 inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2.4)),
-                0 0 6px rgba(35, 166, 32, 0.45),
+                0 0 6px rgba(var(--accent-rgb), 0.45),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -1048,14 +1061,14 @@
         #controlBar input[type="checkbox"]:hover:not(:disabled) {
             box-shadow:
                 inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
-                0 0 5px rgba(35, 166, 32, calc(var(--glow-hover-alpha) * 1.4)),
+                0 0 5px rgba(var(--accent-rgb), calc(var(--glow-hover-alpha) * 1.4)),
                 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
         #controlBar input[type="checkbox"]:checked {
             box-shadow:
                 inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
-                0 0 6px rgba(35, 166, 32, 0.28),
+                0 0 6px rgba(var(--accent-rgb), 0.28),
                 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
@@ -1070,9 +1083,9 @@
             width: 8px;
             height: 8px;
             border-radius: 2px;
-            background: radial-gradient(circle at 50% 45%, #46f02e 0%, #23A620 65%, #166E14 100%);
+            background: radial-gradient(circle at 50% 45%, var(--accent-bright) 0%, var(--accent) 65%, var(--accent-dim) 100%);
             box-shadow:
-                0 0 5px rgba(35, 166, 32, 0.85),
+                0 0 5px rgba(var(--accent-rgb), 0.85),
                 inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
 
@@ -1150,9 +1163,9 @@
             filter: none;
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -1166,11 +1179,11 @@
 
         #bottomControlBar button.active {
             color: var(--surface);
-            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            background: linear-gradient(180deg, var(--accent-active-top) 0%, var(--accent) 55%, var(--accent-dim) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 8px rgba(35, 166, 32, 0.45),
+                0 0 8px rgba(var(--accent-rgb), 0.45),
                 0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -1179,11 +1192,11 @@
         }
 
         #bottomControlBar button.active:hover {
-            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            background: linear-gradient(180deg, var(--accent-active-hover-top) 0%, var(--accent-active-hover-mid) 55%, var(--accent-active-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.42),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 10px rgba(35, 166, 32, 0.55),
+                0 0 10px rgba(var(--accent-rgb), 0.55),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -1200,7 +1213,7 @@
             border-radius: 5px;
             border: 1px solid var(--border-dark);
             background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
-            text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
+            text-shadow: 0 0 6px rgba(var(--accent-rgb), 0.2);
             box-shadow:
                 inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
                 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
@@ -1305,7 +1318,7 @@
             transform: scale(1.08);
             box-shadow:
                 inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2.4)),
-                0 0 6px rgba(35, 166, 32, 0.45),
+                0 0 6px rgba(var(--accent-rgb), 0.45),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -1351,11 +1364,11 @@
                 var(--panel-hover-bot) 100%
             );
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.3),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.3),
                 inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 8px rgba(35, 166, 32, calc(var(--glow-hover-alpha) * 1.2)),
+                0 0 8px rgba(var(--accent-rgb), calc(var(--glow-hover-alpha) * 1.2)),
                 0 4px 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.2));
         }
 
@@ -1369,11 +1382,11 @@
 
         #btnPip.active {
             color: var(--surface);
-            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            background: linear-gradient(180deg, var(--accent-active-top) 0%, var(--accent) 55%, var(--accent-dim) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 10px rgba(35, 166, 32, 0.48),
+                0 0 10px rgba(var(--accent-rgb), 0.48),
                 0 4px 12px rgba(0, 0, 0, var(--drop-shadow-alpha));
         }
 
@@ -1382,11 +1395,11 @@
         }
 
         #btnPip.active:hover {
-            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            background: linear-gradient(180deg, var(--accent-active-hover-top) 0%, var(--accent-active-hover-mid) 55%, var(--accent-active-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.42),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 12px rgba(35, 166, 32, 0.58),
+                0 0 12px rgba(var(--accent-rgb), 0.58),
                 0 4px 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.2));
         }
 
@@ -1526,7 +1539,7 @@
             width: 100%;
             height: 100%;
             overflow: visible;
-            filter: drop-shadow(0 0 6px rgba(62, 235, 30, 0.7)) drop-shadow(0 0 14px rgba(35, 166, 32, 0.45));
+            filter: drop-shadow(0 0 6px rgba(var(--accent-glow-rgb), 0.7)) drop-shadow(0 0 14px rgba(var(--accent-rgb), 0.45));
         }
 
         .play-text {
@@ -1535,7 +1548,7 @@
         }
 
         .spinner {
-            border: 6px solid rgba(35, 166, 32, 0.2);
+            border: 6px solid rgba(var(--accent-rgb), 0.2);
             border-top: 6px solid var(--accent);
             border-radius: 50%;
             width: 50px;
@@ -1576,6 +1589,86 @@
 
         #audioToast {
             bottom: 175px;
+        }
+
+        body:has(#convertToast:not(.hidden)) #subToast {
+            bottom: 192px;
+        }
+
+        body:has(#convertToast:not(.hidden)) #audioToast {
+            bottom: 247px;
+        }
+
+        body:has(#convertToast:not(.hidden)):has(#subToast.hidden) #audioToast {
+            bottom: 192px;
+        }
+
+        .convert-toast {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 280px;
+            transition: opacity 0.35s ease, transform 0.5s ease;
+        }
+
+        .convert-toast.dimmed:not(.hidden) {
+            opacity: 0.25;
+            transition: opacity 1s ease, transform 0.5s ease;
+        }
+
+        .convert-toast.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .convert-toast-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        #convertToastPct {
+            font-variant-numeric: tabular-nums;
+            font-size: 12px;
+            min-width: 34px;
+            text-align: right;
+        }
+
+        .convert-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
+            overflow: hidden;
+        }
+
+        .convert-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-dim) 0%, var(--accent) 70%, var(--accent-bright) 100%);
+            box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.55);
+            transition: width 0.2s linear;
+        }
+
+        .convert-progress-fill.indeterminate {
+            width: 35%;
+            animation: convertIndeterminate 1.4s ease-in-out infinite;
+        }
+
+        @keyframes convertIndeterminate {
+            0% {
+                transform: translateX(-110%);
+            }
+
+            100% {
+                transform: translateX(320%);
+            }
         }
 
         .volume-popup {
@@ -1673,7 +1766,7 @@
             height: 44px;
             fill: currentColor;
             overflow: visible;
-            filter: drop-shadow(0 0 4px rgba(62, 235, 30, 0.7)) drop-shadow(0 0 9px rgba(35, 166, 32, 0.45));
+            filter: drop-shadow(0 0 4px rgba(var(--accent-glow-rgb), 0.7)) drop-shadow(0 0 9px rgba(var(--accent-rgb), 0.45));
         }
 
         #indicatorPlay {
@@ -1709,7 +1802,7 @@
 
         .playlist-panel.drag-target {
             border-color: var(--accent);
-            box-shadow: 0 0 14px rgba(35, 166, 32, 0.55);
+            box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.55);
         }
 
         .playlist-header {
@@ -1829,7 +1922,7 @@
         }
 
         .playlist-item.selected {
-            background-color: rgba(35, 166, 32, 0.15);
+            background-color: rgba(var(--accent-rgb), 0.15);
             border-color: var(--accent);
         }
 
@@ -1980,8 +2073,8 @@
         #playlistPanel.drag-target {
             border-color: var(--accent);
             box-shadow:
-                inset 0 0 10px rgba(35, 166, 32, 0.2),
-                0 0 14px rgba(35, 166, 32, 0.55);
+                inset 0 0 10px rgba(var(--accent-rgb), 0.2),
+                0 0 14px rgba(var(--accent-rgb), 0.55);
         }
 
         #playlistPanel .playlist-header {
@@ -2004,7 +2097,7 @@
         }
 
         #playlistPanel .playlist-link:hover {
-            text-shadow: 0 0 6px rgba(35, 166, 32, 0.45);
+            text-shadow: 0 0 6px rgba(var(--accent-rgb), 0.45);
         }
 
         #playlistPanel .playlist-list {
@@ -2012,8 +2105,8 @@
             gap: 5px;
             background: linear-gradient(
                 180deg,
-                rgba(8, 13, 16, calc(var(--inset-shadow-alpha) * 0.38)) 0%,
-                rgba(12, 18, 22, calc(var(--inset-shadow-alpha) * 0.24)) 100%
+                rgba(var(--well-top-rgb), calc(var(--inset-shadow-alpha) * 0.38)) 0%,
+                rgba(var(--well-bot-rgb), calc(var(--inset-shadow-alpha) * 0.24)) 100%
             );
             box-shadow:
                 inset 0 2px 5px rgba(0, 0, 0, calc(var(--inset-shadow-alpha) * 0.65)),
@@ -2021,7 +2114,7 @@
         }
 
         #playlistPanel .playlist-list::-webkit-scrollbar-thumb {
-            background: linear-gradient(90deg, #23A620 0%, #166E14 100%);
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-dim) 100%);
             border: 1px solid var(--border-dark);
             border-radius: 4px;
         }
@@ -2041,12 +2134,12 @@
         }
 
         #playlistPanel .playlist-item:hover {
-            border-color: rgba(35, 166, 32, 0.7);
+            border-color: rgba(var(--accent-rgb), 0.7);
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 55%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.25),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.25),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 6px rgba(35, 166, 32, var(--glow-hover-alpha));
+                0 0 6px rgba(var(--accent-rgb), var(--glow-hover-alpha));
         }
 
         #playlistPanel .playlist-list.is-dragging .playlist-item:hover {
@@ -2061,11 +2154,11 @@
         #playlistPanel .playlist-item.selected,
         #playlistPanel .playlist-list.is-dragging .playlist-item.selected:hover {
             border-color: var(--accent);
-            background: linear-gradient(180deg, rgba(35, 166, 32, 0.22) 0%, var(--ctrl-mid) 100%);
+            background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.22) 0%, var(--ctrl-mid) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.35),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.35),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 6px rgba(35, 166, 32, var(--glow-hover-alpha));
+                0 0 6px rgba(var(--accent-rgb), var(--glow-hover-alpha));
         }
 
         #playlistPanel .playlist-item.playing {
@@ -2073,7 +2166,7 @@
             font-weight: 600;
             border-left: 4px solid var(--accent);
             box-shadow:
-                inset 3px 0 8px rgba(35, 166, 32, 0.28),
+                inset 3px 0 8px rgba(var(--accent-rgb), 0.28),
                 inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 1px 2px rgba(0, 0, 0, calc(var(--ctrl-shadow-alpha) * 0.75));
@@ -2121,9 +2214,9 @@
             filter: none;
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -2185,8 +2278,8 @@
                 var(--panel-hover-bot) 100%
             );
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.25),
-                inset -1px 0 0 rgba(35, 166, 32, 0.2),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.25),
+                inset -1px 0 0 rgba(var(--accent-rgb), 0.2),
                 inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 4px 0 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.15));
         }
@@ -2197,7 +2290,7 @@
         }
 
         #playlistHandle:hover svg {
-            filter: drop-shadow(0 0 4px rgba(35, 166, 32, 0.55));
+            filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.55));
         }
 
         /* --- POPUPS & MOBILE --- */
@@ -2386,12 +2479,18 @@
             text-underline-offset: 6px;
         }
 
-        .tab-content {
-            display: none;
+        .tab-panels {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
         }
 
-        .tab-content.active {
-            display: block;
+        .tab-content {
+            grid-area: 1 / 1;
+        }
+
+        .tab-content:not(.active) {
+            visibility: hidden;
+            pointer-events: none;
         }
 
         .controls-list {
@@ -2646,9 +2745,9 @@
 
         #playOverlay #btnResumePlay {
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 8px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 8px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 2px 4px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -2656,9 +2755,9 @@
             filter: none;
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.34),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.34),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 10px rgba(35, 166, 32, calc(var(--glow-hover-alpha) * 1.3)),
+                0 0 10px rgba(var(--accent-rgb), calc(var(--glow-hover-alpha) * 1.3)),
                 0 2px 5px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -2692,10 +2791,10 @@
         }
 
         #playOverlay .spinner {
-            border: 5px solid rgba(20, 34, 41, 0.85);
+            border: 5px solid rgba(var(--surface-rgb), 0.85);
             border-top: 5px solid var(--accent);
             box-shadow:
-                0 0 10px rgba(35, 166, 32, 0.22),
+                0 0 10px rgba(var(--accent-rgb), 0.22),
                 inset 0 0 6px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -2715,7 +2814,7 @@
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.25),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.25),
                 inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
@@ -2887,9 +2986,9 @@
             text-decoration: none;
             border-color: var(--border-dark);
             background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
-            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(35, 166, 32, 0.28);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(var(--accent-rgb), 0.28);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
@@ -2900,7 +2999,7 @@
             font-size: 22px;
             font-weight: 700;
             letter-spacing: 0.02em;
-            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 10px rgba(35, 166, 32, 0.25);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 10px rgba(var(--accent-rgb), 0.25);
         }
 
         #infoPopupOverlay .info-popup h3 {
@@ -2946,6 +3045,178 @@
             text-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
         }
 
+        .accent-setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 0, 0, var(--inset-shadow-alpha));
+            box-shadow: 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
+        }
+
+        .accent-setting-label {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .accent-picker-anchor {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .accent-swatch-btn {
+            width: 40px;
+            height: 24px;
+            padding: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
+            transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
+        }
+
+        .accent-swatch-btn:hover {
+            filter: none;
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
+        }
+
+        .accent-swatch-btn:active {
+            transform: translateY(1px);
+        }
+
+        .accent-swatch-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 3px;
+            background-color: var(--accent);
+            border: 1px solid rgba(0, 0, 0, 0.75);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            pointer-events: none;
+        }
+
+        .accent-picker-popover {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--panel-top) 0%, var(--panel-mid) 52%, var(--panel-bot) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                0 10px 24px rgba(0, 0, 0, 0.75);
+        }
+
+        .accent-picker-popover.open {
+            display: flex;
+        }
+
+        .accent-graph-wrap {
+            position: relative;
+            width: 220px;
+            height: 120px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid var(--border-dark);
+            cursor: crosshair;
+            touch-action: none;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        #accentGraphCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .accent-graph-cursor {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.65);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .accent-picker-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .accent-hex-label {
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--well-top) 0%, var(--well-bot) 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, var(--inset-shadow-alpha)),
+                0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
+        }
+
+        .accent-reset-btn {
+            height: 24px;
+            padding: 0 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid var(--border-dark);
+            background: linear-gradient(180deg, var(--ctrl-top) 0%, var(--ctrl-mid) 52%, var(--ctrl-bot) 100%);
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
+            transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.06s ease;
+        }
+
+        .accent-reset-btn:hover {
+            filter: none;
+            background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
+                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
+                0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
+        }
+
+        .accent-reset-btn:active {
+            transform: translateY(1px);
+        }
+
         #infoPopupOverlay .controls-list {
             column-gap: 14px;
             row-gap: 8px;
@@ -2954,7 +3225,7 @@
         }
 
         #infoPopupOverlay .controls-list span {
-            color: #e6f4e6;
+            color: var(--keycap-text);
             font-size: 12px;
             font-weight: 600;
             text-align: center;
@@ -2970,6 +3241,13 @@
                 0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
+        #infoPopupOverlay .controls-list .key-arrow {
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1;
+            -webkit-text-stroke: 0.5px currentColor;
+        }
+
         #infoPopupOverlay .controls-note,
         #infoPopupOverlay .legal-notice {
             border-top: 1px solid rgba(0, 0, 0, var(--inset-shadow-alpha));
@@ -2981,7 +3259,7 @@
         }
 
         #infoPopupOverlay .controls-note span {
-            color: #e6f4e6;
+            color: var(--keycap-text);
             font-size: 12px;
             padding: 1px 7px;
             margin-right: 4px;
@@ -3013,7 +3291,7 @@
             font-size: 12.5px;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 6px rgba(35, 166, 32, 0.2);
+            text-shadow: 0 0 6px rgba(var(--accent-rgb), 0.2);
         }
 
         #cropPopupOverlay .stepper-arrows {
@@ -3053,9 +3331,9 @@
             filter: none;
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -3067,16 +3345,16 @@
 
         #cropPopupOverlay .btn-sync.active {
             color: var(--surface);
-            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            background: linear-gradient(180deg, var(--accent-active-top) 0%, var(--accent) 55%, var(--accent-dim) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 8px rgba(35, 166, 32, 0.42),
+                0 0 8px rgba(var(--accent-rgb), 0.42),
                 0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #cropPopupOverlay .btn-sync.active:hover {
-            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            background: linear-gradient(180deg, var(--accent-active-hover-top) 0%, var(--accent-active-hover-mid) 55%, var(--accent-active-hover-bot) 100%);
         }
 
         #updatePopup {
@@ -3095,7 +3373,7 @@
             );
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.3),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.3),
                 inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
@@ -3164,9 +3442,9 @@
             filter: none;
             background: linear-gradient(180deg, var(--ctrl-hover-top) 0%, var(--ctrl-hover-mid) 52%, var(--ctrl-hover-bot) 100%);
             box-shadow:
-                inset 0 1px 0 rgba(35, 166, 32, 0.28),
+                inset 0 1px 0 rgba(var(--accent-rgb), 0.28),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 7px rgba(35, 166, 32, var(--glow-hover-alpha)),
+                0 0 7px rgba(var(--accent-rgb), var(--glow-hover-alpha)),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -3181,20 +3459,20 @@
         #contextMenu .context-menu-item.active {
             color: var(--surface);
             text-shadow: none;
-            background: linear-gradient(180deg, #34cf2e 0%, #23A620 55%, #166E14 100%);
+            background: linear-gradient(180deg, var(--accent-active-top) 0%, var(--accent) 55%, var(--accent-dim) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.35),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 8px rgba(35, 166, 32, 0.45),
+                0 0 8px rgba(var(--accent-rgb), 0.45),
                 0 1px 2px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
         #contextMenu .context-menu-item.active:hover {
-            background: linear-gradient(180deg, #3ee037 0%, #27b524 55%, #197c17 100%);
+            background: linear-gradient(180deg, var(--accent-active-hover-top) 0%, var(--accent-active-hover-mid) 55%, var(--accent-active-hover-bot) 100%);
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, 0.42),
                 inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 10px rgba(35, 166, 32, 0.55),
+                0 0 10px rgba(var(--accent-rgb), 0.55),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -3221,7 +3499,7 @@
 
         #contextMenu #ctxSpeedValue {
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 6px rgba(35, 166, 32, 0.25);
+            text-shadow: 0 0 6px rgba(var(--accent-rgb), 0.25);
         }
 
         #contextMenu input[type="range"] {
@@ -3252,7 +3530,7 @@
             transform: scale(1.08);
             box-shadow:
                 inset 0 1px 1px rgba(255, 255, 255, calc(var(--bevel-light-alpha) * 2.4)),
-                0 0 6px rgba(35, 166, 32, 0.45),
+                0 0 6px rgba(var(--accent-rgb), 0.45),
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
@@ -3291,10 +3569,10 @@
     <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;">
         <defs>
             <radialGradient id="raptPlayGrad" cx="44%" cy="34%" r="65%" fx="38%" fy="25%">
-                <stop offset="0%" stop-color="#5eff1a" />
-                <stop offset="55%" stop-color="#32dc14" />
-                <stop offset="85%" stop-color="#20a815" />
-                <stop offset="100%" stop-color="#157810" />
+                <stop id="playGradStop0" offset="0%" stop-color="#5eff1a" />
+                <stop id="playGradStop1" offset="55%" stop-color="#32dc14" />
+                <stop id="playGradStop2" offset="85%" stop-color="#20a815" />
+                <stop id="playGradStop3" offset="100%" stop-color="#157810" />
             </radialGradient>
         </defs>
         <symbol id="ico-up" viewBox="0 0 24 24">
@@ -3355,7 +3633,7 @@
         </div>
     </div>
     <div id="playlistHandle" class="playlist-handle" title="Click to toggle playlist">
-        <svg width="12" height="24" viewBox="0 0 24 24" fill="#23A620">
+        <svg width="12" height="24" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5v14l11-7z" />
         </svg>
     </div>
@@ -3388,9 +3666,9 @@
                         <span id="subOffsetSuffix" class="stepper-suffix">s</span>
                         <div class="stepper-arrows">
                             <div id="subOffsetUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-up" /></svg></div>
                             <div id="subOffsetDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-down" /></svg></div>
                         </div>
                     </div>
                 </div>
@@ -3442,6 +3720,15 @@
 
     <div id="subToast" class="toast hidden">Subtitles loaded</div>
     <div id="audioToast" class="toast hidden">Additional audio tracks detected</div>
+    <div id="convertToast" class="toast convert-toast hidden">
+        <div class="convert-toast-header">
+            <span id="convertToastText">Converting unsupported audio track...</span>
+            <span id="convertToastPct">0%</span>
+        </div>
+        <div class="convert-progress-track">
+            <div id="convertProgressFill" class="convert-progress-fill"></div>
+        </div>
+    </div>
     <div id="volumePopup" class="volume-popup" aria-live="polite">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -3541,9 +3828,9 @@
                         <input type="number" id="cropLeft" min="0" step="1" value="0" class="no-spinners stepper-input">
                         <div class="stepper-arrows">
                             <div id="cropLeftUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-up" /></svg></div>
                             <div id="cropLeftDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-down" /></svg></div>
                         </div>
                     </div>
                     <button id="linkLR" class="btn-sync active" title="Unlink/Link"><svg width="14" height="14"
@@ -3553,9 +3840,9 @@
                         <input type="number" id="cropRight" min="0" step="1" value="0" class="no-spinners stepper-input">
                         <div class="stepper-arrows">
                             <div id="cropRightUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-up" /></svg></div>
                             <div id="cropRightDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-down" /></svg></div>
                         </div>
                     </div>
                 </div>
@@ -3565,9 +3852,9 @@
                         <input type="number" id="cropTop" min="0" step="1" value="0" class="no-spinners stepper-input">
                         <div class="stepper-arrows">
                             <div id="cropTopUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-up" /></svg></div>
                             <div id="cropTopDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-down" /></svg></div>
                         </div>
                     </div>
                     <button id="linkTB" class="btn-sync active" title="Unlink/Link"><svg width="14" height="14"
@@ -3577,9 +3864,9 @@
                         <input type="number" id="cropBottom" min="0" step="1" value="0" class="no-spinners stepper-input">
                         <div class="stepper-arrows">
                             <div id="cropBottomUp" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-up" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-up" /></svg></div>
                             <div id="cropBottomDown" class="stepper-btn">
-                                <svg width="12" height="8" viewBox="0 0 24 24" fill="#23A620"><use href="#ico-down" /></svg></div>
+                                <svg width="12" height="8" viewBox="0 0 24 24" fill="currentColor"><use href="#ico-down" /></svg></div>
                         </div>
                     </div>
                 </div>
@@ -3596,6 +3883,7 @@
                 <div id="tabInfo" class="popup-tab">Info</div>
             </div>
 
+            <div class="tab-panels">
             <div id="contentInfo" class="tab-content">
                 <h2 id="infoVersionHeading">Rapt</h2>
                 <p class="github-link">
@@ -3611,7 +3899,7 @@
                         target="_blank">Microsoft App Store</a>
                 </div>
                 <div class="info-program">
-                    ProperDim (Brightness control):<br>
+                    ProperDim (Brightness Automation):<br>
                     <a href="https://github.com/crustyoldhuman/ProperDim"
                         target="_blank">Github Repo</a><br>
                     <a href="https://apps.microsoft.com/detail/9p4lhj799hxm"
@@ -3631,6 +3919,24 @@
             </div>
 
             <div id="contentControls" class="tab-content active">
+                <div class="accent-setting-row">
+                    <span class="accent-setting-label">Interface Accent Color:</span>
+                    <div class="accent-picker-anchor">
+                        <button type="button" id="btnAccentColor" class="accent-swatch-btn" title="Choose interface accent color">
+                            <span id="accentSwatchPreview" class="accent-swatch-preview"></span>
+                        </button>
+                        <div id="accentPickerPopover" class="accent-picker-popover">
+                            <div id="accentGraphWrap" class="accent-graph-wrap">
+                                <canvas id="accentGraphCanvas" width="220" height="120"></canvas>
+                                <div id="accentGraphCursor" class="accent-graph-cursor"></div>
+                            </div>
+                            <div class="accent-picker-footer">
+                                <span id="accentHexLabel" class="accent-hex-label">#23A620</span>
+                                <button type="button" id="btnAccentReset" class="accent-reset-btn">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="controls-list">
                     <span>Space / K</span>
                     <div>Play / Pause</div>
@@ -3642,7 +3948,7 @@
                     <span>F</span>
                     <div>Toggle Fullscreen</div>
 
-                    <span>Arrows L / R</span>
+                    <span>Arrows <b class="key-arrow">&larr;</b> / <b class="key-arrow">&rarr;</b></span>
                     <div>Skip 5s</div>
                     <span>T</span>
                     <div>Toggle Fit to Player</div>
@@ -3652,7 +3958,7 @@
                     <span>C</span>
                     <div>Toggle Subtitles</div>
 
-                    <span>Arrows U / D</span>
+                    <span>Arrows <b class="key-arrow">&uarr;</b> / <b class="key-arrow">&darr;</b></span>
                     <div>Adjust Volume</div>
                     <span>G</span>
                     <div>Toggle Glow</div>
@@ -3671,6 +3977,7 @@
                     <div><span>Right-Click on Playback Controls:</span> Screenshot, Playback Speed, &amp; Sound Modes</div>
                     <div><span>Click then Hold on "Crop Edges" Button:</span> Manual Cropping Controls</div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
@@ -3713,7 +4020,7 @@
 
     <script>
         // === 1. CONSTANTS & ENVIRONMENT ===
-        const APP_VERSION = "1.6.0.0"; // Update this with each release
+        const APP_VERSION = "1.6.1.0"; // Update this with each release
         const DISPLAY_VERSION = APP_VERSION.replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview);
@@ -3789,6 +4096,10 @@
             srtFileInput: document.getElementById('srtFileInput'),
             subToast: document.getElementById('subToast'),
             audioToast: document.getElementById('audioToast'),
+            convertToast: document.getElementById('convertToast'),
+            convertToastText: document.getElementById('convertToastText'),
+            convertToastPct: document.getElementById('convertToastPct'),
+            convertProgressFill: document.getElementById('convertProgressFill'),
             volumePopup: document.getElementById('volumePopup'),
             volumePopupValue: document.getElementById('volumePopupValue'),
             volPopupWaves: document.getElementById('volPopupWaves'),
@@ -3839,6 +4150,19 @@
             playbackIndicator: document.getElementById('playbackIndicator'),
             indicatorPlay: document.getElementById('indicatorPlay'),
             indicatorPause: document.getElementById('indicatorPause'),
+            appFavicon: document.getElementById('appFavicon'),
+            playGradStop0: document.getElementById('playGradStop0'),
+            playGradStop1: document.getElementById('playGradStop1'),
+            playGradStop2: document.getElementById('playGradStop2'),
+            playGradStop3: document.getElementById('playGradStop3'),
+            btnAccentColor: document.getElementById('btnAccentColor'),
+            accentSwatchPreview: document.getElementById('accentSwatchPreview'),
+            accentPickerPopover: document.getElementById('accentPickerPopover'),
+            accentGraphWrap: document.getElementById('accentGraphWrap'),
+            accentGraphCanvas: document.getElementById('accentGraphCanvas'),
+            accentGraphCursor: document.getElementById('accentGraphCursor'),
+            accentHexLabel: document.getElementById('accentHexLabel'),
+            btnAccentReset: document.getElementById('btnAccentReset'),
             infoLink: document.getElementById('infoLink'),
             infoPopupOverlay: document.getElementById('infoPopupOverlay'),
             closePopupBtn: document.getElementById('closePopupBtn'),
@@ -3867,6 +4191,7 @@
             audioTrackContainer, customAudioSelectWrapper, customAudioSelectValue, customAudioSelectOptions,
             subtitleContainer, filenameDisplay, btnSubtitles, customSubSelectWrapper,
             customSubSelectValue, customSubSelectOptions, srtFileInput, subToast, audioToast,
+            convertToast, convertToastText, convertToastPct, convertProgressFill,
             volumePopup, volumePopupValue, volPopupWaves, volPopupMuteLine,
             subOffset, subOffsetSuffix, subSyncLabel, subOffsetUp, subOffsetDown,
             offsetGroup, subSizeGroup, subSizeSlider, subScaleValue, customSubContainer,
@@ -3877,6 +4202,9 @@
             seekSlider, timeDisplay, btnFullscreen, btnPip, iconPipEnter, iconPipExit, crtToggle, crtOverlay, ambientToggle,
             glowIntensityGroup, glowSlider, ambientCanvas, visualizerCanvas,
             playbackIndicator, indicatorPlay, indicatorPause,
+            appFavicon, playGradStop0, playGradStop1, playGradStop2, playGradStop3,
+            btnAccentColor, accentSwatchPreview, accentPickerPopover, accentGraphWrap,
+            accentGraphCanvas, accentGraphCursor, accentHexLabel, btnAccentReset,
             infoLink, infoPopupOverlay, closePopupBtn, tabInfo, tabControls, contentInfo, infoVersionHeading, contentControls,
             contextMenu, ctxScreenshot, ctxSpeedGroup, ctxSpeedLabel, ctxSpeedValue, ctxSpeedSlider,
             ctxBoostVoices, ctxBoostAll, ctxNightMode
@@ -3918,6 +4246,8 @@
         let lastErrorFileName = null;
         let lastErrorCode = 0;
         let lastErrorIsAudio = false;
+        let lastErrorReason = '';
+        let hasAudioTrackError = false;
         let isAudioFile = false;
         let nativeWidth = 640;
         let nativeHeight = 360;
@@ -3991,6 +4321,9 @@
         let isCursorHidden = false;
         let indicatorTimeout;
         let toastTimeout;
+        let convertToastDimTimer = null;
+        let convertToastHideTimer = null;
+        let isConvertToastActive = false;
         let volumePopupTimeout;
         let clickTimer = null;
         let suppressNextClick = false;
@@ -3998,6 +4331,7 @@
         let lastMouseY = -1;
         let crustyCanReappear = false;
         let crustyTimeout;
+        let crustyReappearTimeout;
 
         // Update Checker
         function checkForUpdates() {
@@ -4414,6 +4748,55 @@
             subToast.innerText = message;
             subToast.classList.remove('hidden');
             toastTimeout = setTimeout(() => subToast.classList.add('hidden'), durationMs);
+        }
+
+        function updateConvertToast(msg) {
+            if (msg.active) {
+                clearTimeout(convertToastHideTimer);
+
+                convertToastText.textContent = msg.label || 'Converting unsupported audio track...';
+
+                if (typeof msg.progress === 'number' && msg.progress >= 0) {
+                    const pct = Math.max(0, Math.min(100, Math.round(msg.progress)));
+                    convertProgressFill.classList.remove('indeterminate');
+                    convertProgressFill.style.width = `${pct}%`;
+                    convertToastPct.textContent = `${pct}%`;
+                } else {
+                    convertProgressFill.style.width = '';
+                    convertProgressFill.classList.add('indeterminate');
+                    convertToastPct.textContent = '';
+                }
+
+                if (!isConvertToastActive) {
+                    isConvertToastActive = true;
+                    convertToast.classList.remove('dimmed', 'hidden');
+                    clearTimeout(convertToastDimTimer);
+                    convertToastDimTimer = setTimeout(() => {
+                        if (isConvertToastActive && !convertToast.classList.contains('hidden')) {
+                            convertToast.classList.add('dimmed');
+                        }
+                    }, 2500);
+                }
+            } else {
+                isConvertToastActive = false;
+                clearTimeout(convertToastDimTimer);
+                clearTimeout(convertToastHideTimer);
+
+                if (msg.completed) {
+                    convertToast.classList.remove('dimmed', 'hidden');
+                    convertToastText.textContent = 'Conversion finished!';
+                    convertToastPct.textContent = '100%';
+                    convertProgressFill.classList.remove('indeterminate');
+                    convertProgressFill.style.width = '100%';
+                    convertToastHideTimer = setTimeout(() => {
+                        convertToast.classList.add('hidden');
+                        convertToast.classList.remove('dimmed');
+                    }, 2000);
+                } else {
+                    convertToast.classList.add('hidden');
+                    convertToast.classList.remove('dimmed');
+                }
+            }
         }
 
         function closeContextMenu() {
@@ -4914,8 +5297,8 @@
                 if (isNewSelection) {
                     subOffset.value = '0';
                     currentSyncOffset = 0;
-                    subOffset.style.color = '#23A620';
-                    if (subOffsetSuffix) subOffsetSuffix.style.color = '#23A620';
+                    subOffset.style.color = 'var(--accent)';
+                    if (subOffsetSuffix) subOffsetSuffix.style.color = 'var(--accent)';
                 }
 
                 if (value.startsWith('vid_') && isNewSelection && (srtSource !== value || !document.getElementById('manualSrtTrack'))) {
@@ -5087,6 +5470,8 @@
                 lastErrorFileName = null;
                 lastErrorCode = 0;
                 lastErrorIsAudio = false;
+                lastErrorReason = '';
+                hasAudioTrackError = false;
                 filenameDisplay.classList.remove('ready');
                 filenameDisplay.innerText = videoFile.name;
                 removeManualTrack();
@@ -5117,6 +5502,7 @@
                 btnSubtitles.style.display = 'block';
 
                 if (audioTrackContainer) audioTrackContainer.style.display = 'none';
+                updateConvertToast({ active: false, completed: false });
                 updateSubtitleUI();
                 seekSlider.disabled = true;
                 seekSlider.value = 0;
@@ -5214,7 +5600,7 @@
             newOffset = Math.round(newOffset * 10) / 10;
             if (Object.is(newOffset, -0)) newOffset = 0;
 
-            const color = newOffset === 0 ? '#23A620' : (newOffset > 0 ? '#3b82f6' : '#ff5555');
+            const color = newOffset === 0 ? 'var(--accent)' : (newOffset > 0 ? '#3b82f6' : '#ff5555');
             subOffset.style.color = color;
             if (subOffsetSuffix) subOffsetSuffix.style.color = color;
 
@@ -5405,10 +5791,16 @@
         function handleMediaReady() {
             const media = getActiveMedia();
             if (media.readyState === 0 || media._isReadyHandled) return;
+            if (!isAudioFile && (videoPlayer.videoWidth === 0 || videoPlayer.videoHeight === 0)) {
+                media._isReadyHandled = true;
+                handleMediaError(videoPlayer, 'no_video_stream');
+                return;
+            }
             media._isReadyHandled = true;
             lastErrorFileName = null;
             lastErrorCode = 0;
             lastErrorIsAudio = false;
+            lastErrorReason = '';
 
             seekSlider.disabled = false;
             timeDisplay.innerText = `${formatTime(media.currentTime)} / ${formatTime(media.duration)}`;
@@ -5441,6 +5833,7 @@
             updatePipAvailability();
             updateMediaSessionMetadata(fileName);
             updateMediaSessionPosition();
+            scheduleInfoLinkHide();
             const savedTime = localStorage.getItem('rapt_resume_' + fileName);
             const canResume = !isAudioFile && savedTime && parseFloat(savedTime) > 2 && parseFloat(savedTime) < media.duration - 2;
 
@@ -5771,11 +6164,16 @@
             return map[codec] || codec.toUpperCase();
         }
 
-        function renderMediaErrorOverlay(fileName, errorCode, mediaInfo, isAudio) {
+        function renderMediaErrorOverlay(fileName, errorCode, mediaInfo, isAudio, reason = '') {
             let errorMsg = 'Your browser cannot play this file. Try an MP4 or WebM, or download <a href="ms-windows-store://pdp/?ProductId=9p074tf9rtj2" style="color: #3b82f6; text-decoration: underline;" target="_blank">Rapt on Windows</a> for improved playback.';
 
             if (IS_WEBVIEW2) {
-                if (isAudio) {
+                if (reason === 'audio_track_failed') {
+                    const audioCodec = mediaInfo && mediaInfo.audioCodec ? mediaInfo.audioCodec.toUpperCase() : '';
+                    errorMsg = audioCodec
+                        ? `Unsupported audio codec (${escapeHtml(audioCodec)}). The audio track could not be decoded or converted.`
+                        : 'Playback failed. The audio track in this video file could not be decoded.';
+                } else if (isAudio) {
                     errorMsg = 'Playback failed. This audio file could not be decoded.';
                 } else if (mediaInfo) {
                     const container = (mediaInfo.container || '').toLowerCase();
@@ -5816,6 +6214,8 @@
                         errorMsg = `Unsupported video codec: ${escapeHtml(formatVideoCodecName(codec))}. Rapt supports H.264 (8-bit), HEVC, VP8, VP9, and AV1.`;
                     } else if (codec && (isUnsupportedSubsampling || pixFmt.includes('12'))) {
                         errorMsg = `Unsupported pixel format (${escapeHtml(formatVideoCodecName(codec) + ' / ' + pixFmt)}).`;
+                    } else if (reason === 'no_video_stream') {
+                        errorMsg = 'No decodable video stream was found in this file.';
                     } else {
                         errorMsg = 'Playback failed. The file format, video stream, or file data is unsupported or corrupted.';
                     }
@@ -5835,13 +6235,19 @@
             `;
         }
 
-        function handleMediaError(mediaEl) {
+        function handleMediaError(mediaEl, reason = '') {
             const failedFileName = currentVideoFile ? currentVideoFile.name : filenameDisplay.textContent;
             const failedIsAudio = isAudioFile;
-            const failedCode = mediaEl.error ? mediaEl.error.code : 0;
+            const failedCode = mediaEl && mediaEl.error ? mediaEl.error.code : 0;
 
-            if (!isAudioFile) {
-                audioPlayer.pause();
+            allowNextVideoAutoplay = false;
+            videoPlayer.pause();
+            if (videoPlayer.hasAttribute('src')) {
+                videoPlayer.removeAttribute('src');
+                videoPlayer.load();
+            }
+            audioPlayer.pause();
+            if (audioPlayer.hasAttribute('src')) {
                 audioPlayer.removeAttribute('src');
                 audioPlayer.load();
             }
@@ -5868,20 +6274,30 @@
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
             updateMediaSessionPosition();
             updateSubtitleUI();
+            showInfoLink();
 
             lastErrorFileName = failedFileName;
             lastErrorCode = failedCode;
             lastErrorIsAudio = failedIsAudio;
+            lastErrorReason = reason;
 
             const matchingInfo = (currentMediaInfo && currentMediaInfo.videoName === failedFileName) ? currentMediaInfo : null;
-            renderMediaErrorOverlay(failedFileName, failedCode, matchingInfo, failedIsAudio);
+            renderMediaErrorOverlay(failedFileName, failedCode, matchingInfo, failedIsAudio, reason);
         }
 
         videoPlayer.addEventListener('error', () => {
             if (!isAudioFile && videoPlayer.hasAttribute('src')) handleMediaError(videoPlayer);
         });
         audioPlayer.addEventListener('error', () => {
-            if (isAudioFile && audioPlayer.hasAttribute('src')) handleMediaError(audioPlayer);
+            if (!audioPlayer.hasAttribute('src')) return;
+            if (isAudioFile) {
+                handleMediaError(audioPlayer);
+            } else {
+                hasAudioTrackError = true;
+                if (IS_WEBVIEW2 && currentMediaInfo && currentVideoFile && currentMediaInfo.videoName === currentVideoFile.name && (currentMediaInfo.audioCount || 0) > 0) {
+                    handleMediaError(audioPlayer, 'audio_track_failed');
+                }
+            }
         });
 
         // === 6. AMBIENT GLOW, VISUALIZER & CRT ===
@@ -6256,8 +6672,8 @@
 
         function resetClearButton() {
             btnPlaylistClear.innerText = "Clear Playlist";
-            btnPlaylistClear.style.color = "#23A620";
-            btnPlaylistClear.style.borderColor = "#000000";
+            btnPlaylistClear.style.color = "";
+            btnPlaylistClear.style.borderColor = "";
         }
 
         btnPlaylistClear.addEventListener('click', () => {
@@ -6341,7 +6757,7 @@
                     srtSpan.className = 'playlist-item-text';
                     srtSpan.innerText = `* ${file.pairedSrt.name}`;
                     srtSpan.style.display = 'block';
-                    srtSpan.style.color = '#23A620';
+                    srtSpan.style.color = 'var(--accent)';
                     srtSpan.style.fontSize = '9.5px';
                     srtSpan.style.marginTop = '2px';
                     li.appendChild(srtSpan);
@@ -7072,6 +7488,11 @@
         }
 
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && accentPickerPopover.classList.contains('open')) {
+                e.preventDefault();
+                closeAccentPicker();
+                return;
+            }
             if (e.key === 'Escape' && contextMenu.classList.contains('open')) {
                 e.preventDefault();
                 closeContextMenu();
@@ -7198,17 +7619,304 @@
             }
         }
 
+        // --- INTERFACE ACCENT COLOR ENGINE ---
+        const ACCENT_STORAGE_KEY = 'rapt_accentColor';
+        const ACCENT_FIXED_SAT = 60;
+        const ACCENT_MIN_LIGHT = 55;
+        const ACCENT_MAX_LIGHT = 95;
+        const ACCENT_CSS_PROPS = [
+            '--accent', '--accent-dim', '--accent-bright', '--accent-rgb', '--accent-glow-rgb',
+            '--accent-active-top', '--accent-active-hover-top', '--accent-active-hover-mid', '--accent-active-hover-bot',
+            '--keycap-text', '--surface', '--surface-rgb', '--well-top-rgb', '--well-bot-rgb',
+            '--select-chevron', '--select-chevron-bold',
+            '--ctrl-top', '--ctrl-mid', '--ctrl-bot',
+            '--ctrl-hover-top', '--ctrl-hover-mid', '--ctrl-hover-bot',
+            '--ctrl-active-top', '--ctrl-disabled-top', '--ctrl-disabled-bot',
+            '--well-top', '--well-bot'
+        ];
+        let isAccentGraphDrawn = false;
+        let isDraggingAccentGraph = false;
+        let lastPickedAccent = null;
+        let pendingNativeAccent = null;
+        let nativeAccentRafId = 0;
+
+        function syncNativeAccentColor(accentHex, borderHex, save) {
+            if (!IS_WEBVIEW2) return;
+            if (save) {
+                if (nativeAccentRafId) {
+                    cancelAnimationFrame(nativeAccentRafId);
+                    nativeAccentRafId = 0;
+                }
+                pendingNativeAccent = null;
+                postToHost({ type: 'SET_ACCENT_COLOR', accent: accentHex, border: borderHex, save: true });
+                return;
+            }
+            pendingNativeAccent = { accent: accentHex, border: borderHex };
+            if (!nativeAccentRafId) {
+                nativeAccentRafId = requestAnimationFrame(() => {
+                    nativeAccentRafId = 0;
+                    if (!pendingNativeAccent) return;
+                    const payload = pendingNativeAccent;
+                    pendingNativeAccent = null;
+                    postToHost({ type: 'SET_ACCENT_COLOR', accent: payload.accent, border: payload.border, save: false });
+                });
+            }
+        }
+
+        function hslToRgb(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s /= 100;
+            l /= 100;
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; }
+            else if (h < 120) { r = x; g = c; }
+            else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; }
+            else if (h < 300) { r = x; b = c; }
+            else { r = c; b = x; }
+            return [
+                Math.round((r + m) * 255),
+                Math.round((g + m) * 255),
+                Math.round((b + m) * 255)
+            ];
+        }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function hslToHex(h, s, l) {
+            const [r, g, b] = hslToRgb(h, s, l);
+            return rgbToHex(r, g, b);
+        }
+
+        function makeSelectChevronUrl(hexColor, strokeWidth) {
+            const encoded = encodeURIComponent(hexColor);
+            return `url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${encoded}' stroke-width='${strokeWidth}' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`;
+        }
+
+        function updateAppFavicon(surfaceHex, accentHex) {
+            if (!appFavicon) return;
+            const surf = encodeURIComponent(surfaceHex);
+            const acc = encodeURIComponent(accentHex);
+            appFavicon.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='${surf}' stroke='black' stroke-width='1'/%3E%3Cpolygon points='9,7 18,12 9,17' fill='${acc}'/%3E%3C/svg%3E`;
+        }
+
+        function updateAccentGraphCursor(h, l) {
+            const xPct = Math.max(0, Math.min(100, (h / 360) * 100));
+            const yPct = Math.max(0, Math.min(100, ((l - ACCENT_MIN_LIGHT) / (ACCENT_MAX_LIGHT - ACCENT_MIN_LIGHT)) * 100));
+            accentGraphCursor.style.left = xPct + '%';
+            accentGraphCursor.style.top = yPct + '%';
+        }
+
+        function applyDefaultAccentTheme(persist = false) {
+            const rootStyle = document.documentElement.style;
+            ACCENT_CSS_PROPS.forEach(prop => rootStyle.removeProperty(prop));
+            playGradStop0.setAttribute('stop-color', '#5eff1a');
+            playGradStop1.setAttribute('stop-color', '#32dc14');
+            playGradStop2.setAttribute('stop-color', '#20a815');
+            playGradStop3.setAttribute('stop-color', '#157810');
+            updateAppFavicon('#142229', '#23A620');
+            accentHexLabel.textContent = '#23A620';
+            updateAccentGraphCursor(119, ACCENT_MIN_LIGHT);
+            lastPickedAccent = null;
+            if (persist) localStorage.removeItem(ACCENT_STORAGE_KEY);
+            syncNativeAccentColor('#55FF00', '#112211', persist);
+        }
+
+        function applyCustomAccentTheme(h, l, persist = true) {
+            const hue = Math.max(0, Math.min(360, Number(h) || 0));
+            const light = Math.max(ACCENT_MIN_LIGHT, Math.min(ACCENT_MAX_LIGHT, Number(l) || ACCENT_MIN_LIGHT));
+            const sat = ACCENT_FIXED_SAT;
+
+            const accentRgb = hslToRgb(hue, sat, light);
+            const accentHex = rgbToHex(...accentRgb);
+            const accentDimHex = hslToHex(hue, Math.min(72, sat + 4), Math.max(22, light - 20));
+            const accentBrightHex = hslToHex(hue, Math.min(92, sat + 22), Math.min(96, light + 14));
+            const accentGlowRgb = hslToRgb(hue, Math.min(92, sat + 20), Math.min(92, light + 10));
+
+            const surfaceRgb = hslToRgb(hue, 34, 12);
+            const surfaceHex = rgbToHex(...surfaceRgb);
+            const wellTopRgb = hslToRgb(hue, 40, 5.9);
+            const wellBotRgb = hslToRgb(hue, 36, 10.4);
+
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--accent', accentHex);
+            rootStyle.setProperty('--accent-dim', accentDimHex);
+            rootStyle.setProperty('--accent-bright', accentBrightHex);
+            rootStyle.setProperty('--accent-rgb', accentRgb.join(', '));
+            rootStyle.setProperty('--accent-glow-rgb', accentGlowRgb.join(', '));
+            rootStyle.setProperty('--accent-active-top', hslToHex(hue, Math.min(82, sat + 10), Math.min(94, light + 9)));
+            rootStyle.setProperty('--accent-active-hover-top', hslToHex(hue, Math.min(86, sat + 14), Math.min(96, light + 13)));
+            rootStyle.setProperty('--accent-active-hover-mid', hslToHex(hue, Math.min(76, sat + 6), Math.min(92, light + 4)));
+            rootStyle.setProperty('--accent-active-hover-bot', hslToHex(hue, Math.min(72, sat + 4), Math.max(26, light - 16)));
+            rootStyle.setProperty('--keycap-text', hslToHex(hue, 40, 93));
+
+            rootStyle.setProperty('--surface', surfaceHex);
+            rootStyle.setProperty('--surface-rgb', surfaceRgb.join(', '));
+            rootStyle.setProperty('--ctrl-top', hslToHex(hue, 34, 18.4));
+            rootStyle.setProperty('--ctrl-mid', surfaceHex);
+            rootStyle.setProperty('--ctrl-bot', hslToHex(hue, 37, 8.0));
+            rootStyle.setProperty('--ctrl-hover-top', hslToHex(hue, 33, 22.9));
+            rootStyle.setProperty('--ctrl-hover-mid', hslToHex(hue, 35, 15.1));
+            rootStyle.setProperty('--ctrl-hover-bot', hslToHex(hue, 36, 10.4));
+            rootStyle.setProperty('--ctrl-active-top', hslToHex(hue, 35, 6.7));
+            rootStyle.setProperty('--ctrl-disabled-top', hslToHex(hue, 29, 12.2));
+            rootStyle.setProperty('--ctrl-disabled-bot', hslToHex(hue, 29, 9.4));
+            rootStyle.setProperty('--well-top', rgbToHex(...wellTopRgb));
+            rootStyle.setProperty('--well-bot', rgbToHex(...wellBotRgb));
+            rootStyle.setProperty('--well-top-rgb', wellTopRgb.join(', '));
+            rootStyle.setProperty('--well-bot-rgb', wellBotRgb.join(', '));
+
+            rootStyle.setProperty('--select-chevron', makeSelectChevronUrl(accentHex, '2'));
+            rootStyle.setProperty('--select-chevron-bold', makeSelectChevronUrl(accentHex, '2.2'));
+
+            playGradStop0.setAttribute('stop-color', hslToHex(hue, Math.min(95, sat + 25), Math.min(96, light + 18)));
+            playGradStop1.setAttribute('stop-color', hslToHex(hue, Math.min(85, sat + 12), Math.min(90, light + 5)));
+            playGradStop2.setAttribute('stop-color', accentHex);
+            playGradStop3.setAttribute('stop-color', accentDimHex);
+
+            updateAppFavicon(surfaceHex, accentHex);
+            accentHexLabel.textContent = accentHex;
+            updateAccentGraphCursor(hue, light);
+            lastPickedAccent = { h: hue, l: light };
+
+            if (persist) {
+                localStorage.setItem(ACCENT_STORAGE_KEY, JSON.stringify({
+                    h: Math.round(hue * 10) / 10,
+                    l: Math.round(light * 10) / 10
+                }));
+            }
+            syncNativeAccentColor(accentHex, surfaceHex, persist);
+        }
+
+        function drawAccentGraph() {
+            if (isAccentGraphDrawn) return;
+            const ctx = accentGraphCanvas.getContext('2d');
+            if (!ctx) return;
+            const w = accentGraphCanvas.width;
+            const h = accentGraphCanvas.height;
+            const imgData = ctx.createImageData(w, h);
+            const data = imgData.data;
+            for (let y = 0; y < h; y++) {
+                const l = ACCENT_MIN_LIGHT + (y / (h - 1)) * (ACCENT_MAX_LIGHT - ACCENT_MIN_LIGHT);
+                for (let x = 0; x < w; x++) {
+                    const hue = (x / (w - 1)) * 360;
+                    const [r, g, b] = hslToRgb(hue, ACCENT_FIXED_SAT, l);
+                    const idx = (y * w + x) * 4;
+                    data[idx] = r;
+                    data[idx + 1] = g;
+                    data[idx + 2] = b;
+                    data[idx + 3] = 255;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            isAccentGraphDrawn = true;
+        }
+
+        function pickAccentFromPointer(e, persist = false) {
+            const rect = accentGraphWrap.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            const hue = nx * 360;
+            const light = ACCENT_MIN_LIGHT + ny * (ACCENT_MAX_LIGHT - ACCENT_MIN_LIGHT);
+            applyCustomAccentTheme(hue, light, persist);
+        }
+
+        function closeAccentPicker() {
+            accentPickerPopover.classList.remove('open');
+        }
+
+        btnAccentColor.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = !accentPickerPopover.classList.contains('open');
+            if (willOpen) drawAccentGraph();
+            accentPickerPopover.classList.toggle('open', willOpen);
+        });
+
+        accentGraphWrap.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.stopPropagation();
+            isDraggingAccentGraph = true;
+            accentGraphWrap.setPointerCapture(e.pointerId);
+            pickAccentFromPointer(e, false);
+        });
+
+        accentGraphWrap.addEventListener('pointermove', (e) => {
+            if (!isDraggingAccentGraph) return;
+            pickAccentFromPointer(e, false);
+        });
+
+        accentGraphWrap.addEventListener('pointerup', (e) => {
+            if (!isDraggingAccentGraph) return;
+            isDraggingAccentGraph = false;
+            if (accentGraphWrap.hasPointerCapture(e.pointerId)) {
+                accentGraphWrap.releasePointerCapture(e.pointerId);
+            }
+            if (lastPickedAccent) {
+                applyCustomAccentTheme(lastPickedAccent.h, lastPickedAccent.l, true);
+            }
+        });
+
+        accentGraphWrap.addEventListener('pointercancel', () => {
+            if (!isDraggingAccentGraph) return;
+            isDraggingAccentGraph = false;
+            if (lastPickedAccent) {
+                applyCustomAccentTheme(lastPickedAccent.h, lastPickedAccent.l, true);
+            }
+        });
+
+        btnAccentReset.addEventListener('click', (e) => {
+            e.stopPropagation();
+            applyDefaultAccentTheme(true);
+        });
+
+        accentPickerPopover.addEventListener('click', (e) => e.stopPropagation());
+
+        document.addEventListener('mousedown', (e) => {
+            if (accentPickerPopover.classList.contains('open') &&
+                !accentPickerPopover.contains(e.target) &&
+                !btnAccentColor.contains(e.target)) {
+                closeAccentPicker();
+            }
+        });
+
+        (function initSavedAccentTheme() {
+            try {
+                const raw = localStorage.getItem(ACCENT_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.h === 'number' && typeof parsed.l === 'number') {
+                        applyCustomAccentTheme(parsed.h, parsed.l, true);
+                        return;
+                    }
+                }
+            } catch { }
+            applyDefaultAccentTheme(false);
+        })();
+
         infoLink.addEventListener('click', (e) => {
             e.preventDefault();
             cropPopupOverlay.classList.remove('visible');
             infoPopupOverlay.classList.add('visible');
         });
-        closePopupBtn.addEventListener('click', () => infoPopupOverlay.classList.remove('visible'));
+        closePopupBtn.addEventListener('click', () => {
+            closeAccentPicker();
+            infoPopupOverlay.classList.remove('visible');
+        });
         infoPopupOverlay.addEventListener('click', (e) => {
-            if (e.target === infoPopupOverlay) infoPopupOverlay.classList.remove('visible');
+            if (e.target === infoPopupOverlay) {
+                closeAccentPicker();
+                infoPopupOverlay.classList.remove('visible');
+            }
         });
 
         function setInfoTab(showControls) {
+            closeAccentPicker();
             tabInfo.classList.toggle('active', !showControls);
             contentInfo.classList.toggle('active', !showControls);
             tabControls.classList.toggle('active', showControls);
@@ -7217,18 +7925,44 @@
         tabInfo.addEventListener('click', () => setInfoTab(false));
         tabControls.addEventListener('click', () => setInfoTab(true));
 
+        function isMediaLoaded() {
+            return !!currentVideoFile && (videoPlayer.readyState > 0 || audioPlayer.readyState > 0);
+        }
+
+        function showInfoLink() {
+            clearTimeout(crustyTimeout);
+            clearTimeout(crustyReappearTimeout);
+            crustyCanReappear = false;
+            infoLink.style.opacity = '';
+            infoLink.style.pointerEvents = 'auto';
+        }
+
         function scheduleInfoLinkHide() {
             clearTimeout(crustyTimeout);
+            clearTimeout(crustyReappearTimeout);
+            if (!isMediaLoaded()) {
+                showInfoLink();
+                return;
+            }
+            if (infoLink.style.opacity === '0') {
+                crustyCanReappear = true;
+                return;
+            }
             crustyTimeout = setTimeout(() => {
+                if (!isMediaLoaded()) {
+                    showInfoLink();
+                    return;
+                }
                 infoLink.style.opacity = '0';
                 infoLink.style.pointerEvents = 'none';
-                setTimeout(() => { crustyCanReappear = true; }, 500);
+                crustyReappearTimeout = setTimeout(() => {
+                    if (isMediaLoaded()) crustyCanReappear = true;
+                }, 500);
             }, 4000);
         }
-        scheduleInfoLinkHide();
 
         function handleInfoLinkHover(e) {
-            if (!crustyCanReappear) return;
+            if (!crustyCanReappear || !isMediaLoaded()) return;
             if (e.clientX >= window.innerWidth - 150 && e.clientY >= window.innerHeight - 80) {
                 crustyCanReappear = false;
                 infoLink.style.opacity = '.8';
@@ -7317,13 +8051,7 @@
                     } else if (msg.type === 'SCREENSHOT_SAVED') {
                         showToast('Screenshot saved');
                     } else if (msg.type === 'AUDIO_TRANSCODING') {
-                        if (msg.active) {
-                            clearTimeout(toastTimeout);
-                            subToast.innerText = 'Converting audio track...';
-                            subToast.classList.remove('hidden');
-                        } else if (subToast.innerText === 'Converting audio track...') {
-                            subToast.classList.add('hidden');
-                        }
+                        updateConvertToast(msg);
                     } else if (msg.type === 'NO_SUBS_FOUND') {
                         hasEmbeddedSubs = false;
                         updateSubtitleUI();
@@ -7331,7 +8059,9 @@
                         if ((currentVideoFile && currentVideoFile.name === msg.videoName) || lastErrorFileName === msg.videoName) {
                             currentMediaInfo = msg;
                             if (lastErrorFileName === msg.videoName) {
-                                renderMediaErrorOverlay(lastErrorFileName, lastErrorCode, currentMediaInfo, lastErrorIsAudio);
+                                renderMediaErrorOverlay(lastErrorFileName, lastErrorCode, currentMediaInfo, lastErrorIsAudio, lastErrorReason);
+                            } else if (!isAudioFile && hasAudioTrackError && (msg.audioCount || 0) > 0) {
+                                handleMediaError(audioPlayer, 'audio_track_failed');
                             }
                         }
                     } else if (msg.type === 'LOAD_EMBEDDED_SUBS') {
@@ -7360,25 +8090,29 @@
                                     const wasPaused = videoPlayer.paused;
 
                                     videoPlayer.pause();
-                                    showLoadingOverlay('Extracting audio track...');
 
                                     const urlObj = new URL(currentAudioUrl);
                                     urlObj.searchParams.set('track', track.trackIndex);
                                     currentAudioUrl = urlObj.toString();
 
-                                    audioPlayer.src = currentAudioUrl;
-                                    audioPlayer.addEventListener('loadedmetadata', function onAudioLoaded() {
+                                    if (audioPlayer._onTrackSwitchLoaded) {
+                                        audioPlayer.removeEventListener('loadedmetadata', audioPlayer._onTrackSwitchLoaded);
+                                    }
+
+                                    const onAudioLoaded = () => {
                                         audioPlayer.removeEventListener('loadedmetadata', onAudioLoaded);
+                                        audioPlayer._onTrackSwitchLoaded = null;
                                         audioPlayer.playbackRate = currentPlaybackRate;
-                                        seekBoth(currentTime);
+                                        const targetTime = videoPlayer.paused ? currentTime : videoPlayer.currentTime;
+                                        seekBoth(targetTime);
 
                                         if (!wasPaused) {
                                             playBoth();
-                                        } else {
-                                            playOverlay.classList.remove('visible');
-                                            showReadyOverlay(filenameDisplay.textContent);
                                         }
-                                    });
+                                    };
+                                    audioPlayer._onTrackSwitchLoaded = onAudioLoaded;
+                                    audioPlayer.addEventListener('loadedmetadata', onAudioLoaded);
+                                    audioPlayer.src = currentAudioUrl;
                                     audioPlayer.load();
                                 }));
                             });

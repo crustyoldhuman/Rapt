@@ -1,5 +1,5 @@
-#define AppVer "1.6.0.0"
-#define AppVerShort "1.6.0"
+#define AppVer "1.7.0.0"
+#define AppVerShort "1.7.0"
 
 [Setup]
 AppName=Rapt
@@ -279,6 +279,9 @@ SetupAlreadyRunning=Rapt Installation is already running
 
 [CustomMessages]
 CreateDesktopIcon=Create desktop shortcut
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{localappdata}\Rapt"
 
 [Run]
 Filename: "{app}\Rapt.exe"; Description: "{cm:LaunchProgram,Rapt}"; Flags: nowait postinstall skipifsilent runasoriginaluser
