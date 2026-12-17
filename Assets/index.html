@@ -2870,6 +2870,37 @@
 
         #infoPopupOverlay {
             background: rgba(0, 0, 0, 0.58);
+            transition: opacity 0.3s ease, visibility 0.3s ease, background-color 0.25s ease;
+        }
+
+        body.accent-preview-active #infoPopupOverlay {
+            background: transparent;
+        }
+
+        body.accent-preview-active #controlBar.hidden,
+        body.accent-preview-active #bottomControlBar.hidden {
+            transform: translate(-50%, 0) !important;
+            visibility: visible !important;
+            transition: transform 0.3s ease, visibility 0s linear 0s !important;
+        }
+
+        body.accent-preview-active #playlistPanel {
+            transform: translateX(0);
+        }
+
+        body.accent-preview-active #playlistHandle {
+            transform: translateY(-50%) translateX(250px);
+            visibility: visible;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
+                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
+                4px 0 10px rgba(0, 0, 0, var(--drop-shadow-alpha));
+            transition: transform 0.3s ease, background 0.15s ease, box-shadow 0.3s ease, visibility 0s linear 0s;
+        }
+
+        body.accent-preview-active #infoLink {
+            opacity: 0.8 !important;
         }
 
         #infoPopupOverlay .info-popup,
@@ -4567,6 +4598,7 @@
             document.body.classList.toggle('mini-player', active);
 
             if (active) {
+                closeAccentPicker();
                 cropPopupOverlay.classList.remove('visible');
                 infoPopupOverlay.classList.remove('visible');
                 playlistPanel.classList.remove('open');
@@ -6630,6 +6662,7 @@
 
         function handlePlaylistEdgeHover(e) {
             if (e.clientX === 0 && e.clientY === 0) return;
+            if (accentPickerPopover.classList.contains('open')) return;
 
             const isOverPlaylist = playlistPanel.contains(e.target) || playlistHandle.contains(e.target);
 
@@ -7449,7 +7482,7 @@
             setCursorHidden(false);
 
             clearTimeout(hideTimeout);
-            if (!bottomControlBar.contains(e.target) && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open')) {
+            if (!bottomControlBar.contains(e.target) && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open') && !accentPickerPopover.classList.contains('open')) {
                 hideTimeout = setTimeout(() => {
                     bottomControlBar.classList.add('hidden');
                     setCursorHidden(true);
@@ -7462,10 +7495,10 @@
         function showBottomControlBarBriefly() {
             bottomControlBar.classList.remove('hidden');
             clearTimeout(hideTimeout);
-            if (!bottomControlBar.matches(':hover') && !controlBar.matches(':hover') && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open')) {
+            if (!bottomControlBar.matches(':hover') && !controlBar.matches(':hover') && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open') && !accentPickerPopover.classList.contains('open')) {
                 hideTimeout = setTimeout(() => {
                     if (videoPlayer.readyState === 0 && audioPlayer.readyState === 0) return;
-                    if (bottomControlBar.matches(':hover') || cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open')) return;
+                    if (bottomControlBar.matches(':hover') || cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open') || accentPickerPopover.classList.contains('open')) return;
                     controlBar.classList.add('hidden');
                     bottomControlBar.classList.add('hidden');
                     btnPip.classList.add('hidden');
@@ -7581,6 +7614,8 @@
 
             setCursorHidden(false);
             clearTimeout(hideTimeout);
+
+            if (accentPickerPopover.classList.contains('open')) return;
 
             const isOverControlBar = e && controlBar.contains(e.target);
             const isOverBottomBar = e && bottomControlBar.contains(e.target);
@@ -7828,15 +7863,23 @@
             applyCustomAccentTheme(hue, light, persist);
         }
 
+        function setAccentPickerOpen(open) {
+            if (open) {
+                drawAccentGraph();
+                clearTimeout(hideTimeout);
+                setCursorHidden(false);
+            }
+            accentPickerPopover.classList.toggle('open', open);
+            document.body.classList.toggle('accent-preview-active', open);
+        }
+
         function closeAccentPicker() {
-            accentPickerPopover.classList.remove('open');
+            setAccentPickerOpen(false);
         }
 
         btnAccentColor.addEventListener('click', (e) => {
             e.stopPropagation();
-            const willOpen = !accentPickerPopover.classList.contains('open');
-            if (willOpen) drawAccentGraph();
-            accentPickerPopover.classList.toggle('open', willOpen);
+            setAccentPickerOpen(!accentPickerPopover.classList.contains('open'));
         });
 
         accentGraphWrap.addEventListener('pointerdown', (e) => {
