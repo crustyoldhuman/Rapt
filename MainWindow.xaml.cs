@@ -70,8 +70,42 @@ namespace Rapt
 		[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
 		public struct POINT { public int X; public int Y; }
 
+		[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+		private struct MARGINS
+		{
+			public int cxLeftWidth;
+			public int cxRightWidth;
+			public int cyTopHeight;
+			public int cyBottomHeight;
+		}
+
 		[System.Runtime.InteropServices.LibraryImport("dwmapi.dll")]
 		private static partial int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
+
+		[System.Runtime.InteropServices.LibraryImport("dwmapi.dll")]
+		private static partial int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
+
+		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "GetWindowLongW")]
+		private static partial int GetWindowLong32(IntPtr hWnd, int nIndex);
+
+		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+		private static partial IntPtr GetWindowLongPtr64(IntPtr hWnd, int nIndex);
+
+		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "SetWindowLongW")]
+		private static partial int SetWindowLong32(IntPtr hWnd, int nIndex, int dwNewLong);
+
+		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+		private static partial IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+		[System.Runtime.InteropServices.LibraryImport("user32.dll")]
+		[return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+		private static partial bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+		private static nint GetWindowLongPtr(IntPtr hWnd, int nIndex)
+			=> IntPtr.Size == 8 ? GetWindowLongPtr64(hWnd, nIndex) : GetWindowLong32(hWnd, nIndex);
+
+		private static nint SetWindowLongPtr(IntPtr hWnd, int nIndex, nint dwNewLong)
+			=> IntPtr.Size == 8 ? SetWindowLongPtr64(hWnd, nIndex, dwNewLong) : SetWindowLong32(hWnd, nIndex, (int)dwNewLong);
 
 		[System.Runtime.InteropServices.LibraryImport("kernel32.dll")]
 		private static partial uint SetThreadExecutionState(uint esFlags);
@@ -81,11 +115,29 @@ namespace Rapt
 		private const uint ES_DISPLAY_REQUIRED = 0x00000002;
 		private bool _isWakeLockActive = false;
 
+		private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 		private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
 		private const int DWMWA_BORDER_COLOR = 34;
+		private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
 		private const int DWMWCP_DEFAULT = 0;
-		private const int DWMWCP_ROUND = 2;
+		private const int DWMWCP_DONOTROUND = 1;
+		private const int DWMSBT_NONE = 1;
 		private const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
+
+		private const int GWL_STYLE = -16;
+		private const int GWL_EXSTYLE = -20;
+		private const int WS_BORDER = 0x00800000;
+		private const int WS_DLGFRAME = 0x00400000;
+		private const int WS_CAPTION = 0x00C00000;
+		private const int WS_THICKFRAME = 0x00040000;
+		private const int WS_EX_DLGMODALFRAME = 0x00000001;
+		private const int WS_EX_WINDOWEDGE = 0x00000100;
+		private const int WS_EX_CLIENTEDGE = 0x00000200;
+		private const uint SWP_NOSIZE = 0x0001;
+		private const uint SWP_NOMOVE = 0x0002;
+		private const uint SWP_NOZORDER = 0x0004;
+		private const uint SWP_NOACTIVATE = 0x0010;
+		private const uint SWP_FRAMECHANGED = 0x0020;
 
 		private Color _currentAccentColor = Color.FromArgb(255, 85, 255, 0);
 		private Color _currentBorderColor = Color.FromArgb(255, 17, 34, 17);
@@ -99,6 +151,9 @@ namespace Rapt
 		private POINT _miniResizeStartCursor;
 		private PointInt32 _miniResizeStartPos;
 		private SizeInt32 _miniResizeStartSize;
+		private nint _savedWinStyle;
+		private nint _savedWinExStyle;
+		private bool _hasSavedWinStyles = false;
 		private PointInt32 _savedWindowPos;
 		private SizeInt32 _savedWindowSize;
 		private OverlappedPresenterState _savedPresenterState = OverlappedPresenterState.Restored;
@@ -125,7 +180,6 @@ namespace Rapt
 			this.SystemBackdrop = new MicaBackdrop();
 
 			// Apply DWM attributes AFTER initializing the SystemBackdrop so WinUI's compositor doesn't immediately overwrite them
-			int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 			int isDarkMode = 1;
 			DwmSetWindowAttribute(_hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDarkMode, 4);
 
@@ -403,14 +457,7 @@ namespace Rapt
 
 					if (!isFullScreen && _hasSavedWindowBounds && this.AppWindow.Presenter is OverlappedPresenter presenter)
 					{
-						presenter.IsAlwaysOnTop = false;
-						presenter.SetBorderAndTitleBar(true, true);
-						presenter.IsResizable = true;
-						presenter.IsMinimizable = true;
-						presenter.IsMaximizable = true;
-						int defaultCorner = DWMWCP_DEFAULT;
-						DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref defaultCorner, 4);
-						ConfigureCustomTitleBar();
+						RestoreNormalWindowChrome(presenter);
 						RestoreSavedWindowBounds(presenter);
 					}
 				};
@@ -1138,6 +1185,35 @@ namespace Rapt
 			}
 		}
 
+		private void RestoreNormalWindowChrome(OverlappedPresenter presenter)
+		{
+			presenter.IsAlwaysOnTop = false;
+
+			if (_hasSavedWinStyles)
+			{
+				SetWindowLongPtr(_hwnd, GWL_STYLE, _savedWinStyle);
+				SetWindowLongPtr(_hwnd, GWL_EXSTYLE, _savedWinExStyle);
+				_hasSavedWinStyles = false;
+				SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0,
+					SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+			}
+
+			presenter.SetBorderAndTitleBar(true, true);
+			presenter.IsResizable = true;
+			presenter.IsMinimizable = true;
+			presenter.IsMaximizable = true;
+
+			int defaultCorner = DWMWCP_DEFAULT;
+			DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref defaultCorner, 4);
+
+			this.SystemBackdrop = new MicaBackdrop();
+			int isDarkMode = 1;
+			DwmSetWindowAttribute(_hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDarkMode, 4);
+
+			ConfigureCustomTitleBar();
+			AppTitleBar.Visibility = Visibility.Visible;
+		}
+
 		private void RestoreSavedWindowBounds(OverlappedPresenter presenter)
 		{
 			if (!_hasSavedWindowBounds) return;
@@ -1190,21 +1266,42 @@ namespace Rapt
 				int targetX = workArea.X + workArea.Width - miniW - margin;
 				int targetY = workArea.Y + workArea.Height - miniH - margin;
 
+				if (!_hasSavedWinStyles)
+				{
+					_savedWinStyle = GetWindowLongPtr(_hwnd, GWL_STYLE);
+					_savedWinExStyle = GetWindowLongPtr(_hwnd, GWL_EXSTYLE);
+					_hasSavedWinStyles = true;
+				}
+
 				_isMiniPlayer = true;
 				AppTitleBar.Visibility = Visibility.Collapsed;
 				this.AppWindow.TitleBar.ExtendsContentIntoTitleBar = false;
+				this.SystemBackdrop = null;
+
 				presenter.IsMinimizable = false;
 				presenter.IsMaximizable = false;
 				presenter.IsResizable = false;
 				presenter.SetBorderAndTitleBar(false, false);
 				presenter.IsAlwaysOnTop = true;
 
-				int roundCorner = DWMWCP_ROUND;
-				DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref roundCorner, 4);
-				int noBorder = DWMWA_COLOR_NONE;
-				DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref noBorder, 4);
+				nint borderlessStyle = GetWindowLongPtr(_hwnd, GWL_STYLE) & ~(nint)(WS_CAPTION | WS_THICKFRAME | WS_BORDER | WS_DLGFRAME);
+				nint borderlessExStyle = GetWindowLongPtr(_hwnd, GWL_EXSTYLE) & ~(nint)(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE);
+				SetWindowLongPtr(_hwnd, GWL_STYLE, borderlessStyle);
+				SetWindowLongPtr(_hwnd, GWL_EXSTYLE, borderlessExStyle);
+
+				SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0,
+					SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 
 				this.AppWindow.MoveAndResize(new RectInt32(targetX, targetY, miniW, miniH));
+
+				int backdropNone = DWMSBT_NONE;
+				DwmSetWindowAttribute(_hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropNone, 4);
+				var zeroMargins = new MARGINS();
+				DwmExtendFrameIntoClientArea(_hwnd, ref zeroMargins);
+				int doNotRound = DWMWCP_DONOTROUND;
+				DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref doNotRound, 4);
+				int noBorder = DWMWA_COLOR_NONE;
+				DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref noBorder, 4);
 			}
 			else
 			{
@@ -1212,16 +1309,7 @@ namespace Rapt
 				_isMiniDragging = false;
 				_miniResizeEdge = null;
 
-				presenter.IsAlwaysOnTop = false;
-				presenter.SetBorderAndTitleBar(true, true);
-				presenter.IsResizable = true;
-				presenter.IsMinimizable = true;
-				presenter.IsMaximizable = true;
-
-				int defaultCorner = DWMWCP_DEFAULT;
-				DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref defaultCorner, 4);
-				ConfigureCustomTitleBar();
-				AppTitleBar.Visibility = Visibility.Visible;
+				RestoreNormalWindowChrome(presenter);
 				RestoreSavedWindowBounds(presenter);
 			}
 

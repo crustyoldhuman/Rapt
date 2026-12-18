@@ -1470,7 +1470,7 @@
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.02) 0%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.15) 100%);
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.02) 0%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.15) 100%);
             pointer-events: none;
         }
 
@@ -8508,8 +8508,8 @@
             // Elliptical vignette + subtle center glass sheen (#crtOverlay::after)
             ctx.save();
             ctx.globalAlpha = crtIntensity;
-            ctx.translate(outW * 0.5, outH * 0.42);
-            ctx.scale(outW * 0.5 * Math.SQRT2, outH * 0.58 * Math.SQRT2);
+            ctx.translate(outW / 2, outH / 2);
+            ctx.scale(outW * Math.SQRT1_2, outH * Math.SQRT1_2);
             const vigGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
             vigGrad.addColorStop(0, 'rgba(255, 255, 255, 0.02)');
             vigGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0)');
