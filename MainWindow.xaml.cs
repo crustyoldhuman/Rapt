@@ -35,7 +35,7 @@ namespace Rapt
 		private readonly SemaphoreSlim _playlistSaveLock = new(1, 1);
 		private readonly string _accentFile = Path.Combine(_appDataRoot, "accent.json");
 		private readonly SemaphoreSlim _accentSaveLock = new(1, 1);
-		private IntPtr _hwnd;
+		private readonly IntPtr _hwnd;
 		private readonly string _audioCacheDir = Path.Combine(_appDataRoot, "AudioCache");
 
 		private static string GetAppDataRoot()
@@ -81,7 +81,24 @@ namespace Rapt
 		private const uint ES_DISPLAY_REQUIRED = 0x00000002;
 		private bool _isWakeLockActive = false;
 
+		private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+		private const int DWMWA_BORDER_COLOR = 34;
+		private const int DWMWCP_DEFAULT = 0;
+		private const int DWMWCP_ROUND = 2;
+		private const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
+
+		private Color _currentAccentColor = Color.FromArgb(255, 85, 255, 0);
+		private Color _currentBorderColor = Color.FromArgb(255, 17, 34, 17);
+
 		private bool _isMiniPlayer = false;
+		private double _miniAspectRatio = 16.0 / 9.0;
+		private bool _isMiniDragging = false;
+		private POINT _miniDragStartCursor;
+		private PointInt32 _miniDragStartWindowPos;
+		private string? _miniResizeEdge;
+		private POINT _miniResizeStartCursor;
+		private PointInt32 _miniResizeStartPos;
+		private SizeInt32 _miniResizeStartSize;
 		private PointInt32 _savedWindowPos;
 		private SizeInt32 _savedWindowSize;
 		private OverlappedPresenterState _savedPresenterState = OverlappedPresenterState.Restored;
@@ -112,12 +129,8 @@ namespace Rapt
 			int isDarkMode = 1;
 			DwmSetWindowAttribute(_hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDarkMode, 4);
 
-			var titleBar = this.AppWindow.TitleBar;
-			titleBar.ExtendsContentIntoTitleBar = true;
-			titleBar.ButtonBackgroundColor = Colors.Transparent;
-			titleBar.ButtonHoverBackgroundColor = Color.FromArgb(255, 50, 50, 50);
-			titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
 			LoadSavedAccentColor();
+			ConfigureCustomTitleBar();
 
 			PlayerWebView.AllowDrop = true;
 			PlayerWebView.DragEnter += PlayerWebView_DragEnter;
@@ -376,6 +389,8 @@ namespace Rapt
 					if (isFullScreen && _isMiniPlayer)
 					{
 						_isMiniPlayer = false;
+						_isMiniDragging = false;
+						_miniResizeEdge = null;
 						SendBridgeMessage("{\"type\":\"PIP_STATE\",\"active\":false}");
 					}
 
@@ -389,7 +404,13 @@ namespace Rapt
 					if (!isFullScreen && _hasSavedWindowBounds && this.AppWindow.Presenter is OverlappedPresenter presenter)
 					{
 						presenter.IsAlwaysOnTop = false;
+						presenter.SetBorderAndTitleBar(true, true);
+						presenter.IsResizable = true;
+						presenter.IsMinimizable = true;
 						presenter.IsMaximizable = true;
+						int defaultCorner = DWMWCP_DEFAULT;
+						DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref defaultCorner, 4);
+						ConfigureCustomTitleBar();
 						RestoreSavedWindowBounds(presenter);
 					}
 				};
@@ -665,6 +686,43 @@ namespace Rapt
 							bool active = (bool?)node?["active"] ?? false;
 							double aspectRatio = (double?)node?["aspectRatio"] ?? (16.0 / 9.0);
 							SetMiniPlayer(active, aspectRatio);
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"MINI_DRAG_START\""))
+						{
+							StartMiniDrag();
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"MINI_DRAG_MOVE\""))
+						{
+							UpdateMiniDrag();
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"MINI_DRAG_END\""))
+						{
+							_isMiniDragging = false;
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"MINI_RESIZE_START\""))
+						{
+							string? edge = (string?)JsonNode.Parse(msg)?["edge"];
+							StartMiniResize(edge);
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"MINI_RESIZE_MOVE\""))
+						{
+							UpdateMiniResize();
+							return;
+						}
+
+						if (msg != null && msg.Contains("\"type\":\"MINI_RESIZE_END\""))
+						{
+							_miniResizeEdge = null;
 							return;
 						}
 
@@ -1000,8 +1058,21 @@ namespace Rapt
 			return false;
 		}
 
+		private void ConfigureCustomTitleBar()
+		{
+			var titleBar = this.AppWindow.TitleBar;
+			titleBar.ExtendsContentIntoTitleBar = true;
+			titleBar.ButtonBackgroundColor = Colors.Transparent;
+			titleBar.ButtonHoverBackgroundColor = Color.FromArgb(255, 50, 50, 50);
+			titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
+			ApplyNativeAccentColor(_currentAccentColor, _currentBorderColor);
+		}
+
 		private void ApplyNativeAccentColor(Color accentColor, Color borderColor)
 		{
+			_currentAccentColor = accentColor;
+			_currentBorderColor = borderColor;
+
 			AppTitleText.Foreground = new SolidColorBrush(accentColor);
 
 			var titleBar = this.AppWindow.TitleBar;
@@ -1010,9 +1081,11 @@ namespace Rapt
 			titleBar.ButtonPressedForegroundColor = accentColor;
 			titleBar.ButtonInactiveForegroundColor = Color.FromArgb(128, accentColor.R, accentColor.G, accentColor.B);
 
-			const int DWMWA_BORDER_COLOR = 34;
-			int colorRef = (borderColor.B << 16) | (borderColor.G << 8) | borderColor.R;
-			DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref colorRef, 4);
+			if (!_isMiniPlayer)
+			{
+				int colorRef = (borderColor.B << 16) | (borderColor.G << 8) | borderColor.R;
+				DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref colorRef, 4);
+			}
 		}
 
 		private void LoadSavedAccentColor()
@@ -1101,14 +1174,15 @@ namespace Rapt
 
 				double scale = PlayerWebView.XamlRoot?.RasterizationScale ?? 1.0;
 				double clampedAspect = Math.Clamp(double.IsFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : (16.0 / 9.0), 0.5, 3.0);
-				int titleBarPx = (int)Math.Round(32 * scale);
+				_miniAspectRatio = clampedAspect;
+
 				int miniW = (int)Math.Round(480 * scale);
-				int miniH = (int)Math.Round(miniW / clampedAspect) + titleBarPx;
+				int miniH = (int)Math.Round(miniW / clampedAspect);
 				int maxH = (int)Math.Round(520 * scale);
 				if (miniH > maxH)
 				{
 					miniH = maxH;
-					miniW = Math.Max((int)Math.Round(320 * scale), (int)Math.Round((miniH - titleBarPx) * clampedAspect));
+					miniW = Math.Max((int)Math.Round(260 * scale), (int)Math.Round(miniH * clampedAspect));
 				}
 
 				var workArea = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
@@ -1116,23 +1190,124 @@ namespace Rapt
 				int targetX = workArea.X + workArea.Width - miniW - margin;
 				int targetY = workArea.Y + workArea.Height - miniH - margin;
 
-				presenter.IsMaximizable = false;
-				presenter.IsAlwaysOnTop = true;
-				this.AppWindow.MoveAndResize(new RectInt32(targetX, targetY, miniW, miniH));
 				_isMiniPlayer = true;
+				AppTitleBar.Visibility = Visibility.Collapsed;
+				this.AppWindow.TitleBar.ExtendsContentIntoTitleBar = false;
+				presenter.IsMinimizable = false;
+				presenter.IsMaximizable = false;
+				presenter.IsResizable = false;
+				presenter.SetBorderAndTitleBar(false, false);
+				presenter.IsAlwaysOnTop = true;
+
+				int roundCorner = DWMWCP_ROUND;
+				DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref roundCorner, 4);
+				int noBorder = DWMWA_COLOR_NONE;
+				DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref noBorder, 4);
+
+				this.AppWindow.MoveAndResize(new RectInt32(targetX, targetY, miniW, miniH));
 			}
 			else
 			{
-				presenter.IsAlwaysOnTop = false;
-				presenter.IsMaximizable = true;
-				RestoreSavedWindowBounds(presenter);
 				_isMiniPlayer = false;
+				_isMiniDragging = false;
+				_miniResizeEdge = null;
+
+				presenter.IsAlwaysOnTop = false;
+				presenter.SetBorderAndTitleBar(true, true);
+				presenter.IsResizable = true;
+				presenter.IsMinimizable = true;
+				presenter.IsMaximizable = true;
+
+				int defaultCorner = DWMWCP_DEFAULT;
+				DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref defaultCorner, 4);
+				ConfigureCustomTitleBar();
+				AppTitleBar.Visibility = Visibility.Visible;
+				RestoreSavedWindowBounds(presenter);
 			}
 
 			if (PlayerWebView.CoreWebView2 != null)
 			{
 				SendBridgeMessage($"{{\"type\":\"PIP_STATE\",\"active\":{(_isMiniPlayer ? "true" : "false")}}}");
 			}
+		}
+
+		private void StartMiniDrag()
+		{
+			if (!_isMiniPlayer) return;
+			if (GetCursorPos(out _miniDragStartCursor))
+			{
+				_miniDragStartWindowPos = this.AppWindow.Position;
+				_isMiniDragging = true;
+			}
+		}
+
+		private void UpdateMiniDrag()
+		{
+			if (!_isMiniPlayer || !_isMiniDragging) return;
+			if (!GetCursorPos(out POINT cur)) return;
+			int newX = _miniDragStartWindowPos.X + (cur.X - _miniDragStartCursor.X);
+			int newY = _miniDragStartWindowPos.Y + (cur.Y - _miniDragStartCursor.Y);
+			this.AppWindow.Move(new PointInt32(newX, newY));
+		}
+
+		private void StartMiniResize(string? edge)
+		{
+			if (!_isMiniPlayer || string.IsNullOrEmpty(edge)) return;
+			if (GetCursorPos(out _miniResizeStartCursor))
+			{
+				_miniResizeEdge = edge;
+				_miniResizeStartPos = this.AppWindow.Position;
+				_miniResizeStartSize = this.AppWindow.Size;
+			}
+		}
+
+		private void UpdateMiniResize()
+		{
+			if (!_isMiniPlayer || string.IsNullOrEmpty(_miniResizeEdge)) return;
+			if (!GetCursorPos(out POINT cur)) return;
+
+			double scale = PlayerWebView.XamlRoot?.RasterizationScale ?? 1.0;
+			var workArea = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+
+			double aspect = _miniAspectRatio;
+			int minW = (int)Math.Round(260 * scale);
+			int minH = (int)Math.Round(150 * scale);
+			int maxW = Math.Max(1, (int)Math.Round(Math.Min(workArea.Width * 0.75, 960 * scale)));
+			int maxH = Math.Max(1, (int)Math.Round(Math.Min(workArea.Height * 0.75, 720 * scale)));
+
+			minW = Math.Max(minW, (int)Math.Round(minH * aspect));
+			maxW = Math.Min(maxW, (int)Math.Round(maxH * aspect));
+			if (minW > maxW) minW = maxW;
+
+			int dx = cur.X - _miniResizeStartCursor.X;
+			int dy = cur.Y - _miniResizeStartCursor.Y;
+
+			int newW;
+			if (_miniResizeEdge == "n" || _miniResizeEdge == "s")
+			{
+				int rawH = _miniResizeEdge == "s"
+					? _miniResizeStartSize.Height + dy
+					: _miniResizeStartSize.Height - dy;
+				newW = (int)Math.Round(rawH * aspect);
+			}
+			else
+			{
+				newW = _miniResizeEdge.Contains('w')
+					? _miniResizeStartSize.Width - dx
+					: _miniResizeStartSize.Width + dx;
+			}
+
+			newW = Math.Clamp(newW, minW, maxW);
+			int newH = Math.Max(1, (int)Math.Round(newW / aspect));
+
+			int newX = _miniResizeEdge.Contains('w')
+				? _miniResizeStartPos.X + (_miniResizeStartSize.Width - newW)
+				: _miniResizeStartPos.X;
+			int newY = _miniResizeEdge.Contains('n')
+				? _miniResizeStartPos.Y + (_miniResizeStartSize.Height - newH)
+				: _miniResizeStartPos.Y;
+
+			this.AppWindow.MoveAndResize(new RectInt32(newX, newY, newW, newH));
 		}
 
 		private void WakeCursor(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)

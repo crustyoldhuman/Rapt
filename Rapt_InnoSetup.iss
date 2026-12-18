@@ -1,5 +1,5 @@
-#define AppVer "1.7.1.0"
-#define AppVerShort "1.7.1"
+#define AppVer "1.7.2.0"
+#define AppVerShort "1.7.2"
 
 [Setup]
 AppName=Rapt

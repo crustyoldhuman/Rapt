@@ -721,7 +721,8 @@
         body.mini-player #infoLink,
         body.mini-player #filenameDisplay,
         body.mini-player #btnLoop,
-        body.mini-player #btnFit {
+        body.mini-player #btnFit,
+        body.mini-player #btnFullscreen {
             display: none !important;
         }
 
@@ -4630,6 +4631,138 @@
             manageAmbientState();
         }
 
+        let miniWindowAction = null;
+        let miniPointerId = null;
+        let miniDragStartX = 0;
+        let miniDragStartY = 0;
+        let miniMoveRafPending = false;
+        const MINI_RESIZE_EDGE_PX = 8;
+
+        function getMiniResizeEdge(x, y) {
+            const left = x <= MINI_RESIZE_EDGE_PX;
+            const right = x >= window.innerWidth - MINI_RESIZE_EDGE_PX;
+            const top = y <= MINI_RESIZE_EDGE_PX;
+            const bottom = y >= window.innerHeight - MINI_RESIZE_EDGE_PX;
+            if (top && left) return 'nw';
+            if (top && right) return 'ne';
+            if (bottom && left) return 'sw';
+            if (bottom && right) return 'se';
+            if (top) return 'n';
+            if (bottom) return 's';
+            if (left) return 'w';
+            if (right) return 'e';
+            return '';
+        }
+
+        function getMiniResizeCursor(edge) {
+            if (edge === 'nw' || edge === 'se') return 'nwse-resize';
+            if (edge === 'ne' || edge === 'sw') return 'nesw-resize';
+            if (edge === 'e' || edge === 'w') return 'ew-resize';
+            if (edge === 'n' || edge === 's') return 'ns-resize';
+            return '';
+        }
+
+        function isOverMiniUi(target) {
+            if (!target || typeof target.closest !== 'function') return false;
+            return bottomControlBar.contains(target) ||
+                btnPip.contains(target) ||
+                contextMenu.contains(target) ||
+                customSubContainer.contains(target) ||
+                !!target.closest('button, input');
+        }
+
+        function endMiniWindowInteraction() {
+            if (miniWindowAction === 'drag') {
+                postToHost({ type: 'MINI_DRAG_END' });
+            } else if (miniWindowAction === 'resize') {
+                postToHost({ type: 'MINI_RESIZE_END' });
+            }
+            if (miniPointerId !== null) {
+                try {
+                    if (document.documentElement.hasPointerCapture(miniPointerId)) {
+                        document.documentElement.releasePointerCapture(miniPointerId);
+                    }
+                } catch { }
+            }
+            const wasActive = miniWindowAction === 'drag' || miniWindowAction === 'resize';
+            miniWindowAction = null;
+            miniPointerId = null;
+            miniMoveRafPending = false;
+            document.body.style.cursor = '';
+            if (wasActive) {
+                setTimeout(() => { suppressNextClick = false; }, 0);
+            }
+        }
+
+        if (IS_WEBVIEW2) {
+            document.addEventListener('pointerdown', (e) => {
+                if (!document.body.classList.contains('mini-player') || e.button !== 0) return;
+                if (isOverMiniUi(e.target)) return;
+
+                const edge = getMiniResizeEdge(e.clientX, e.clientY);
+                if (edge) {
+                    e.preventDefault();
+                    miniWindowAction = 'resize';
+                    miniPointerId = e.pointerId;
+                    suppressNextClick = true;
+                    clearTimeout(clickTimer);
+                    clearTimeout(hideTimeout);
+                    try { document.documentElement.setPointerCapture(e.pointerId); } catch { }
+                    document.body.style.cursor = getMiniResizeCursor(edge);
+                    postToHost({ type: 'MINI_RESIZE_START', edge });
+                } else {
+                    miniWindowAction = 'pending-drag';
+                    miniPointerId = e.pointerId;
+                    miniDragStartX = e.clientX;
+                    miniDragStartY = e.clientY;
+                }
+            });
+
+            document.addEventListener('pointermove', (e) => {
+                if (!document.body.classList.contains('mini-player')) return;
+
+                if (miniWindowAction === 'pending-drag' && e.pointerId === miniPointerId) {
+                    if (Math.hypot(e.clientX - miniDragStartX, e.clientY - miniDragStartY) >= 5) {
+                        miniWindowAction = 'drag';
+                        suppressNextClick = true;
+                        clearTimeout(clickTimer);
+                        clearTimeout(hideTimeout);
+                        try { document.documentElement.setPointerCapture(e.pointerId); } catch { }
+                        document.body.style.cursor = 'grabbing';
+                        postToHost({ type: 'MINI_DRAG_START' });
+                    }
+                    return;
+                }
+
+                if ((miniWindowAction === 'drag' || miniWindowAction === 'resize') && e.pointerId === miniPointerId) {
+                    if (!miniMoveRafPending) {
+                        miniMoveRafPending = true;
+                        const msgType = miniWindowAction === 'drag' ? 'MINI_DRAG_MOVE' : 'MINI_RESIZE_MOVE';
+                        requestAnimationFrame(() => {
+                            miniMoveRafPending = false;
+                            if (miniWindowAction === 'drag' || miniWindowAction === 'resize') {
+                                postToHost({ type: msgType });
+                            }
+                        });
+                    }
+                    return;
+                }
+
+                if (!isCursorHidden) {
+                    const edge = isOverMiniUi(e.target) ? '' : getMiniResizeEdge(e.clientX, e.clientY);
+                    document.body.style.cursor = getMiniResizeCursor(edge);
+                }
+            });
+
+            document.addEventListener('pointerup', (e) => {
+                if (e.pointerId === miniPointerId) endMiniWindowInteraction();
+            });
+
+            document.addEventListener('pointercancel', (e) => {
+                if (e.pointerId === miniPointerId) endMiniWindowInteraction();
+            });
+        }
+
         function applyNativePipState(active) {
             if (isPipActive === active) return;
             setPipUI(active);
@@ -4644,6 +4777,7 @@
                 prePipScale = sizeSlider.value;
                 setFitToPage(true, true, false);
             } else {
+                endMiniWindowInteraction();
                 setFitToPage(prePipFitEnabled, false, false);
                 if (!prePipFitEnabled) {
                     setTimeout(() => {
@@ -7176,7 +7310,7 @@
 
             if (getActiveMedia().readyState === 0) {
                 if (!postToHost({ type: 'BROWSE_MEDIA', isAdd: false })) videoFileInput.click();
-            } else {
+            } else if (!document.body.classList.contains('mini-player')) {
                 btnFullscreen.click();
             }
         }
@@ -7634,7 +7768,7 @@
             } else if (key === 'm') {
                 muteIcon.click();
             } else if (key === 'f') {
-                btnFullscreen.click();
+                if (!document.body.classList.contains('mini-player')) btnFullscreen.click();
             } else if (key === 'c') {
                 if (customSubSelectOptions.children.length > 0) {
                     let nextVal = 'unload';
@@ -7676,7 +7810,7 @@
             setCursorHidden(false);
             clearTimeout(hideTimeout);
 
-            if (accentPickerPopover.classList.contains('open')) return;
+            if (accentPickerPopover.classList.contains('open') || miniWindowAction === 'drag' || miniWindowAction === 'resize') return;
 
             const isOverControlBar = e && controlBar.contains(e.target);
             const isOverBottomBar = e && bottomControlBar.contains(e.target);
