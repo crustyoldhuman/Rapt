@@ -69,6 +69,7 @@
             --drop-shadow-alpha: 0.34;
             --ctrl-shadow-alpha: 0.65;
             --glow-hover-alpha: 0.18;
+            --crt-intensity: 0.45; /* Master CRT overlay strength (0 = off, 1 = full) */
 
             view-transition-name: none;
         }
@@ -77,11 +78,16 @@
             clip-path: inset(var(--clip-top, 0px) var(--clip-right, 0px) var(--clip-bottom, 0px) var(--clip-left, 0px));
         }
 
+        html {
+            overflow: hidden;
+        }
+
         body {
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            height: 100vh;
+            width: 100vw;
             margin: 0;
             background-color: var(--border-dark);
             color: var(--accent);
@@ -1407,39 +1413,67 @@
         video {
             position: relative;
             z-index: 2;
+            flex-shrink: 0;
         }
 
-        #crtOverlay {
+        #crtPhosphor {
             position: fixed;
             z-index: 3;
             pointer-events: none;
             overflow: hidden;
+            mix-blend-mode: soft-light;
+            opacity: var(--crt-intensity);
+            background:
+                repeating-linear-gradient(
+                    to bottom,
+                    rgba(255, 255, 255, 0.20) 0px,
+                    rgba(255, 255, 255, 0.06) 1.2px,
+                    rgba(0, 0, 0, 0) 2px,
+                    rgba(0, 0, 0, 0.16) 3px,
+                    rgba(255, 255, 255, 0.20) 4px
+                ),
+                repeating-linear-gradient(
+                    to bottom,
+                    rgba(255, 255, 255, 0.025) 0px,
+                    rgba(255, 255, 255, 0.025) 4px,
+                    rgba(0, 0, 0, 0.025) 4px,
+                    rgba(0, 0, 0, 0.025) 8px
+                ),
+                repeating-linear-gradient(
+                    to right,
+                    rgba(255, 130, 130, 0.07) 0px,
+                    rgba(130, 255, 130, 0.07) 1px,
+                    rgba(130, 145, 255, 0.07) 2px,
+                    rgba(255, 130, 130, 0.07) 3px
+                );
+        }
+
+        #crtOverlay {
+            position: fixed;
+            z-index: 4;
+            pointer-events: none;
+            overflow: hidden;
+            opacity: var(--crt-intensity);
             background:
                 repeating-linear-gradient(
                     to bottom,
                     rgba(0, 0, 0, 0) 0px,
-                    rgba(0, 0, 0, 0) 1.5px,
-                    rgba(0, 0, 0, 0.16) 2.75px,
+                    rgba(0, 0, 0, 0) 1.75px,
+                    rgba(0, 0, 0, 0.11) 3px,
                     rgba(0, 0, 0, 0) 4px
-                ),
-                repeating-linear-gradient(
-                    to right,
-                    rgba(0, 0, 0, 0) 0px,
-                    rgba(0, 0, 0, 0) 2px,
-                    rgba(0, 0, 0, 0.06) 2px,
-                    rgba(0, 0, 0, 0.06) 3px
                 );
-            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.45);
+            box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.16);
         }
 
         #crtOverlay::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.38) 100%);
+            background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.02) 0%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.15) 100%);
             pointer-events: none;
         }
 
+        #crtPhosphor.hidden,
         #crtOverlay.hidden {
             display: none;
         }
@@ -3712,7 +3746,7 @@
                     <div class="size-sliders-col">
                         <div id="vidSizeGroup" class="size-slider-row disabled-control">
                             <label for="sizeSlider">Vid Size: <span id="scaleValue">1.00</span>x</label>
-                            <input type="range" id="sizeSlider" min="0.5" max="5" step="0.05" value="1" disabled>
+                            <input type="range" id="sizeSlider" min="0.5" max="5" step="0.01" value="1" disabled>
                         </div>
                         <div id="subSizeGroup" class="size-slider-row">
                             <label for="subSizeSlider">Sub Size: <span id="subScaleValue">1.00</span>x</label>
@@ -3815,12 +3849,21 @@
             </div>
             <input type="range" id="volumeSlider" min="0" max="2.5" step="0.01" value="1">
         </div>
-        <button id="btnFit" class="icon-btn" title="Fit to Player">
+        <button id="btnFit" class="icon-btn" title="Fit to Player / Lock Size to Slider">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
-                <line id="fitLine" x1="12" y1="22" x2="12" y2="2"></line>
-                <polyline id="fitArrowBottom" points="5 15 12 22 19 15"></polyline>
-                <polyline id="fitArrowTop" points="5 9 12 2 19 9"></polyline>
+                <g id="fitIconExpand" style="display: none;">
+                    <line x1="12" y1="22" x2="12" y2="2"></line>
+                    <polyline points="5 15 12 22 19 15"></polyline>
+                    <polyline points="5 9 12 2 19 9"></polyline>
+                </g>
+                <g id="fitIconLocked" stroke-width="1.8">
+                    <path stroke-linecap="butt" stroke-linejoin="miter"
+                        d="M2.25 5.25V2.25H5.25 M18.75 2.25H21.75V5.25 M21.75 18.75V21.75H18.75 M5.25 21.75H2.25V18.75 M7.5 2.25H10.875 M13.125 2.25H16.5 M7.5 21.75H10.875 M13.125 21.75H16.5 M2.25 7.5V10.875 M2.25 13.125V16.5 M21.75 7.5V10.875 M21.75 13.125V16.5">
+                    </path>
+                    <rect x="7.5" y="11.25" width="9" height="6.5" rx="1.2"></rect>
+                    <path d="M9.5 11.25V8.75a2.5 2.5 0 0 1 5 0v2.5"></path>
+                </g>
             </svg>
         </button>
         <button id="btnFullscreen" class="icon-btn" title="Fullscreen">
@@ -3838,6 +3881,7 @@
     <video width="640" id="videoPlayer" crossorigin="anonymous" muted>
         Your browser does not support the video tag.
     </video>
+    <div id="crtPhosphor" class="hidden"></div>
     <div id="crtOverlay" class="hidden"></div>
     <audio id="audioPlayer" crossorigin="anonymous"></audio>
 
@@ -4052,7 +4096,7 @@
 
     <script>
         // === 1. CONSTANTS & ENVIRONMENT ===
-        const APP_VERSION = "1.7.0.0"; // Update this with each release
+        const APP_VERSION = "1.7.1.0"; // Update this with each release
         const DISPLAY_VERSION = APP_VERSION.replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview);
@@ -4098,9 +4142,8 @@
             volWaves: document.getElementById('volWaves'),
             volMuteLine: document.getElementById('volMuteLine'),
             btnFit: document.getElementById('btnFit'),
-            fitLine: document.getElementById('fitLine'),
-            fitArrowBottom: document.getElementById('fitArrowBottom'),
-            fitArrowTop: document.getElementById('fitArrowTop'),
+            fitIconExpand: document.getElementById('fitIconExpand'),
+            fitIconLocked: document.getElementById('fitIconLocked'),
             btnCropToggle: document.getElementById('btnCropToggle'),
             cropPopupOverlay: document.getElementById('cropPopupOverlay'),
             closeCropPopupBtn: document.getElementById('closeCropPopupBtn'),
@@ -4173,6 +4216,7 @@
             iconPipEnter: document.getElementById('iconPipEnter'),
             iconPipExit: document.getElementById('iconPipExit'),
             crtToggle: document.getElementById('crtToggle'),
+            crtPhosphor: document.getElementById('crtPhosphor'),
             crtOverlay: document.getElementById('crtOverlay'),
             ambientToggle: document.getElementById('ambientToggle'),
             glowIntensityGroup: document.getElementById('glowIntensityGroup'),
@@ -4217,7 +4261,7 @@
         const {
             mobileNotice, videoFileInput, btnLoadMedia, videoPlayer, audioPlayer,
             vidSizeGroup, sizeSlider, scaleValue, volumeSlider, volumeValue,
-            muteIcon, volWaves, volMuteLine, btnFit, fitLine, fitArrowBottom, fitArrowTop, btnCropToggle, cropPopupOverlay,
+            muteIcon, volWaves, volMuteLine, btnFit, fitIconExpand, fitIconLocked, btnCropToggle, cropPopupOverlay,
             closeCropPopupBtn, cropControls, cropTop, cropBottom, cropLeft, cropRight,
             linkTB, linkLR, controlBar, playOverlay, overlayContent, introText,
             audioTrackContainer, customAudioSelectWrapper, customAudioSelectValue, customAudioSelectOptions,
@@ -4231,7 +4275,7 @@
             playlistList, btnPlaylistAdd, playlistAddInput, btnPlaylistClear,
             btnPlaylistSave, btnPlaylistLoad, playlistLoadInput, playlistNativeControls,
             bottomControlBar, btnPrev, btnPlayPause, iconPlay, iconPause, btnNext, btnLoop,
-            seekSlider, timeDisplay, btnFullscreen, btnPip, iconPipEnter, iconPipExit, crtToggle, crtOverlay, ambientToggle,
+            seekSlider, timeDisplay, btnFullscreen, btnPip, iconPipEnter, iconPipExit, crtToggle, crtPhosphor, crtOverlay, ambientToggle,
             glowIntensityGroup, glowSlider, ambientCanvas, visualizerCanvas,
             playbackIndicator, indicatorPlay, indicatorPause,
             appFavicon, playGradStop0, playGradStop1, playGradStop2, playGradStop3,
@@ -4402,30 +4446,24 @@
 
         function getDefaultVideoScale() {
             const dpr = window.devicePixelRatio || 1;
-            const targetScale = (window.innerHeight * 0.70 * dpr) / nativeHeight;
-            return Math.max(sizeSlider.min, Math.min(sizeSlider.max, targetScale)).toFixed(2);
+            const targetScale = Math.min((window.innerHeight * 0.70 * dpr) / nativeHeight, currentFitScale);
+            return Math.max(parseFloat(sizeSlider.min), Math.min(parseFloat(sizeSlider.max), targetScale)).toFixed(2);
         }
 
         function setFitToPage(enabled, applyScale = true, persist = true) {
             isFitToPageEnabled = enabled;
             if (persist) localStorage.setItem('rapt_fitToPage', enabled);
             if (enabled) {
-                btnFit.title = 'Fit to Player: Off';
-                fitLine.setAttribute('y1', '16');
-                fitLine.setAttribute('y2', '8');
-                fitArrowBottom.setAttribute('points', '6 22 12 16 18 22');
-                fitArrowTop.setAttribute('points', '6 2 12 8 18 2');
+                fitIconExpand.style.display = '';
+                fitIconLocked.style.display = 'none';
                 if (applyScale && videoPlayer.readyState > 0 && nativeWidth && nativeHeight) {
                     sizeSlider.value = currentFitScale;
                     updateVideoSize(currentFitScale);
                     syncRangeFills();
                 }
             } else {
-                btnFit.title = 'Fit to Player';
-                fitLine.setAttribute('y1', '22');
-                fitLine.setAttribute('y2', '2');
-                fitArrowBottom.setAttribute('points', '5 15 12 22 19 15');
-                fitArrowTop.setAttribute('points', '5 9 12 2 19 9');
+                fitIconExpand.style.display = 'none';
+                fitIconLocked.style.display = '';
                 if (applyScale && videoPlayer.readyState > 0 && nativeWidth && nativeHeight) {
                     const defaultScale = getDefaultVideoScale();
                     sizeSlider.value = defaultScale;
@@ -5153,12 +5191,6 @@
             cropPopupOverlay.classList.remove('visible');
         });
 
-        cropPopupOverlay.addEventListener('click', (e) => {
-            if (e.target === cropPopupOverlay) {
-                cropPopupOverlay.classList.remove('visible');
-            }
-        });
-
         linkTB.addEventListener('click', () => {
             isLinkedTB = !isLinkedTB;
             linkTB.classList.toggle('active', isLinkedTB);
@@ -5840,10 +5872,10 @@
             nativeWidth = isAudioFile ? 640 : (videoPlayer.videoWidth || 640);
             nativeHeight = isAudioFile ? 360 : (videoPlayer.videoHeight || 360);
 
-            updateSliderMax();
+            updateSliderMax(false);
 
-            const targetScale = isFitToPageEnabled ? currentFitScale : getDefaultVideoScale();
-            const clampedScale = Math.max(sizeSlider.min, Math.min(sizeSlider.max, targetScale)).toFixed(2);
+            const targetScale = isFitToPageEnabled ? currentFitScale : parseFloat(getDefaultVideoScale());
+            const clampedScale = Math.max(parseFloat(sizeSlider.min), Math.min(parseFloat(sizeSlider.max), targetScale)).toFixed(2);
 
             sizeSlider.value = clampedScale;
             updateVideoSize(clampedScale);
@@ -6292,6 +6324,7 @@
             playOverlay.classList.add('visible');
             ambientCanvas.classList.add('hidden');
             visualizerCanvas.classList.add('hidden');
+            crtPhosphor.classList.add('hidden');
             crtOverlay.classList.add('hidden');
             if (audioTrackContainer) audioTrackContainer.style.display = 'none';
             currentVideoFile = null;
@@ -6495,10 +6528,10 @@
             const fw = (nativeWidth * scale) / dpr;
             const fh = (nativeHeight * scale) / dpr;
 
-            const videoScreenLeft = (window.innerWidth / 2) - (fw / 2) + ((cropLeftPx * scale) / dpr);
-            const videoScreenTop = (window.innerHeight / 2) - (fh / 2) + ((cropTopPx * scale) / dpr);
             const videoScreenW = ((nativeWidth - cropLeftPx - cropRightPx) * scale) / dpr;
             const videoScreenH = ((nativeHeight - cropTopPx - cropBotPx) * scale) / dpr;
+            const videoScreenLeft = (window.innerWidth - videoScreenW) / 2;
+            const videoScreenTop = (window.innerHeight - videoScreenH) / 2;
 
             const mapX = (x) => ((x + 0.1 * window.innerWidth) / (1.2 * window.innerWidth)) * cw;
             const mapY = (y) => ((y + 0.1 * window.innerHeight) / (1.2 * window.innerHeight)) * ch;
@@ -6623,6 +6656,7 @@
 
         function manageCrtState() {
             const active = isCrtEnabled && !isAudioFile && videoPlayer._hasStartedPlaying && videoPlayer.readyState > 0;
+            crtPhosphor.classList.toggle('hidden', !active);
             crtOverlay.classList.toggle('hidden', !active);
             if (active) updateVideoSize(sizeSlider.value);
         }
@@ -6648,6 +6682,12 @@
         bindWheelStep(glowSlider, { step: 5 });
 
         document.addEventListener('fullscreenchange', () => {
+            updateSliderMax();
+            if (isFitToPageEnabled && nativeWidth && nativeHeight && window.innerWidth > 0 && window.innerHeight > 0) {
+                sizeSlider.value = currentFitScale.toFixed(2);
+                updateVideoSize(currentFitScale);
+            }
+            syncRangeFills();
             manageAmbientState();
             manageCrtState();
         });
@@ -7338,8 +7378,13 @@
             const cL = (parseFloat(cropLeft.value) || 0) / vwReal;
             const cR = (parseFloat(cropRight.value) || 0) / vwReal;
 
-            const videoLeft = (canvasW / 2) - (fw / 2);
-            const videoTop = (canvasH / 2) - (fh / 2);
+            const shiftX = (fw * (cR - cL)) / 2;
+            const shiftY = (fh * (cB - cT)) / 2;
+            videoPlayer.style.left = shiftX ? shiftX + 'px' : '';
+            videoPlayer.style.top = shiftY ? shiftY + 'px' : '';
+
+            const videoLeft = (canvasW / 2) - (fw / 2) + shiftX;
+            const videoTop = (canvasH / 2) - (fh / 2) + shiftY;
             const holeLeft = videoLeft + (fw * cL);
             const holeRight = videoLeft + fw - (fw * cR);
             const holeTop = videoTop + (fh * cT);
@@ -7388,27 +7433,42 @@
             const crtTop = rect.top + (rect.height * cT);
             const crtW = Math.max(0, rect.width * (1 - cL - cR));
             const crtH = Math.max(0, rect.height * (1 - cT - cB));
-            crtOverlay.style.left = (Math.floor(crtLeft) - 1) + 'px';
-            crtOverlay.style.top = (Math.floor(crtTop) - 1) + 'px';
-            crtOverlay.style.width = (Math.ceil(crtW) + 2) + 'px';
-            crtOverlay.style.height = (Math.ceil(crtH) + 2) + 'px';
+            const leftPx = (Math.floor(crtLeft) - 1) + 'px';
+            const topPx = (Math.floor(crtTop) - 1) + 'px';
+            const widthPx = (Math.ceil(crtW) + 2) + 'px';
+            const heightPx = (Math.ceil(crtH) + 2) + 'px';
+            crtPhosphor.style.left = leftPx;
+            crtPhosphor.style.top = topPx;
+            crtPhosphor.style.width = widthPx;
+            crtPhosphor.style.height = heightPx;
+            crtOverlay.style.left = leftPx;
+            crtOverlay.style.top = topPx;
+            crtOverlay.style.width = widthPx;
+            crtOverlay.style.height = heightPx;
         }
 
-        function updateSliderMax() {
-            if (!nativeWidth || !nativeHeight) return;
+        function updateSliderMax(clampCurrent = true) {
+            if (!nativeWidth || !nativeHeight || window.innerWidth <= 0 || window.innerHeight <= 0) return;
             const dpr = window.devicePixelRatio || 1;
             const scaleX = (window.innerWidth * dpr) / nativeWidth;
             const scaleY = (window.innerHeight * dpr) / nativeHeight;
             currentFitScale = Math.min(scaleX, scaleY);
 
-            sizeSlider.min = Math.min(0.5, currentFitScale).toFixed(2);
-            sizeSlider.max = Math.max(3, currentFitScale).toFixed(2);
+            const prevScale = parseFloat(sizeSlider.value);
+            const minScale = Math.max(0.05, Math.min(0.5, currentFitScale * 0.5));
+            const maxScale = Math.max(minScale, currentFitScale * 1.2);
 
-            const cur = parseFloat(sizeSlider.value);
-            if (cur > parseFloat(sizeSlider.max)) {
+            sizeSlider.min = minScale.toFixed(2);
+            sizeSlider.max = maxScale.toFixed(2);
+
+            if (!clampCurrent) return;
+
+            const parsedMin = parseFloat(sizeSlider.min);
+            const parsedMax = parseFloat(sizeSlider.max);
+            if (prevScale > parsedMax) {
                 sizeSlider.value = sizeSlider.max;
                 updateVideoSize(sizeSlider.value);
-            } else if (cur < parseFloat(sizeSlider.min)) {
+            } else if (prevScale < parsedMin) {
                 sizeSlider.value = sizeSlider.min;
                 updateVideoSize(sizeSlider.value);
             }
@@ -7416,11 +7476,12 @@
 
         window.addEventListener('resize', () => {
             closeContextMenu();
+            if (window.innerWidth <= 0 || window.innerHeight <= 0) return;
             resizeAmbientCanvas();
             resizeVisualizer();
             updateSliderMax();
             if (isFitToPageEnabled && nativeWidth && nativeHeight) {
-                sizeSlider.value = currentFitScale;
+                sizeSlider.value = currentFitScale.toFixed(2);
                 updateVideoSize(currentFitScale);
             } else if ((isCrtEnabled || isAmbientEnabled) && !isAudioFile && videoPlayer.readyState > 0) {
                 updateVideoSize(sizeSlider.value);
@@ -7432,7 +7493,7 @@
             if (isFitToPageEnabled) setFitToPage(false, false);
             updateVideoSize(e.target.value);
         });
-        bindWheelStep(sizeSlider);
+        bindWheelStep(sizeSlider, { step: 5 });
 
         function updateMuteUI(muted) {
             if (volWaves) volWaves.style.display = muted ? 'none' : 'block';
@@ -8045,17 +8106,26 @@
             const isOverPlaylist = playlistPanel.contains(e.target) || playlistHandle.contains(e.target);
             const isOverPip = btnPip.contains(e.target);
             const isOverContextMenu = contextMenu.contains(e.target);
+            const cropPopupBox = cropPopupOverlay.querySelector('.info-popup');
+            const isOverCropPopup = cropPopupBox ? cropPopupBox.contains(e.target) : cropPopupOverlay.contains(e.target);
 
             if (contextMenu.classList.contains('open') && !isOverContextMenu) {
                 closeContextMenu();
                 if (e.button === 0) suppressNextClick = true;
             }
 
+            if (cropPopupOverlay.classList.contains('visible') && !isOverCropPopup) {
+                cropPopupOverlay.classList.remove('visible');
+                if (e.button === 0 && !isOverControlBar && !isOverBottomBar && !isOverPlaylist && !isOverPip && !isOverContextMenu && !infoPopupOverlay.contains(e.target) && !infoLink.contains(e.target)) {
+                    suppressNextClick = true;
+                }
+            }
+
             if (playlistPanel.classList.contains('open') && !isOverPlaylist) {
                 playlistPanel.classList.remove('open');
             }
 
-            if (!isOverControlBar && !isOverBottomBar && !isOverVideo && !isOverOverlay && !isOverPlaylist && !isOverPip && !isOverContextMenu) {
+            if (!isOverControlBar && !isOverBottomBar && !isOverVideo && !isOverOverlay && !isOverPlaylist && !isOverPip && !isOverContextMenu && !isOverCropPopup) {
                 controlBar.classList.add('hidden');
                 bottomControlBar.classList.add('hidden');
             }
@@ -8207,37 +8277,90 @@
         }
 
         function drawCrtOverlayOnCanvas(ctx, outW, outH, cssW, cssH) {
+            const rawCrtIntensity = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crt-intensity'));
+            const crtIntensity = Number.isFinite(rawCrtIntensity) ? Math.max(0, Math.min(1, rawCrtIntensity)) : 1;
+            if (crtIntensity <= 0) return;
+
             const scaleX = outW / cssW;
             const scaleY = outH / cssH;
+            const oversample = 4;
 
-            // Vertical aperture grille (3px period) + horizontal scanlines (4px period) in CSS-pixel space
-            ctx.save();
-            ctx.scale(scaleX, scaleY);
+            // #crtPhosphor (soft-light): 3px continuous RGB phosphor tint + 8px field variance + 4px luminous scanlines
+            const phosphorTile = document.createElement('canvas');
+            phosphorTile.width = 3 * oversample;
+            phosphorTile.height = 8 * oversample;
+            const pCtx = phosphorTile.getContext('2d');
+            if (pCtx) {
+                const rgbGrad = pCtx.createLinearGradient(0, 0, phosphorTile.width, 0);
+                rgbGrad.addColorStop(0, 'rgba(255, 130, 130, 0.07)');
+                rgbGrad.addColorStop(1 / 3, 'rgba(130, 255, 130, 0.07)');
+                rgbGrad.addColorStop(2 / 3, 'rgba(130, 145, 255, 0.07)');
+                rgbGrad.addColorStop(1, 'rgba(255, 130, 130, 0.07)');
+                pCtx.fillStyle = rgbGrad;
+                pCtx.fillRect(0, 0, phosphorTile.width, phosphorTile.height);
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
-            ctx.beginPath();
-            for (let x = 2; x < cssW; x += 3) {
-                ctx.rect(x, 0, 1, cssH);
+                pCtx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+                pCtx.fillRect(0, 0, phosphorTile.width, 4 * oversample);
+                pCtx.fillStyle = 'rgba(0, 0, 0, 0.025)';
+                pCtx.fillRect(0, 4 * oversample, phosphorTile.width, 4 * oversample);
+
+                for (let row = 0; row < 2; row++) {
+                    const y0 = row * 4 * oversample;
+                    const scanGrad = pCtx.createLinearGradient(0, y0, 0, y0 + 4 * oversample);
+                    scanGrad.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
+                    scanGrad.addColorStop(1.2 / 4, 'rgba(255, 255, 255, 0.06)');
+                    scanGrad.addColorStop(2 / 4, 'rgba(0, 0, 0, 0)');
+                    scanGrad.addColorStop(3 / 4, 'rgba(0, 0, 0, 0.16)');
+                    scanGrad.addColorStop(1, 'rgba(255, 255, 255, 0.20)');
+                    pCtx.fillStyle = scanGrad;
+                    pCtx.fillRect(0, y0, phosphorTile.width, 4 * oversample);
+                }
+
+                const phosphorPat = ctx.createPattern(phosphorTile, 'repeat');
+                if (phosphorPat) {
+                    phosphorPat.setTransform(new DOMMatrix().scale(1 / oversample, 1 / oversample));
+                    ctx.save();
+                    ctx.globalAlpha = crtIntensity;
+                    ctx.scale(scaleX, scaleY);
+                    ctx.globalCompositeOperation = 'soft-light';
+                    ctx.fillStyle = phosphorPat;
+                    ctx.fillRect(0, 0, cssW, cssH);
+                    ctx.restore();
+                }
             }
-            ctx.fill();
 
-            const scanGrad = ctx.createLinearGradient(0, 0, 0, 4);
-            scanGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            scanGrad.addColorStop(1.5 / 4, 'rgba(0, 0, 0, 0)');
-            scanGrad.addColorStop(2.75 / 4, 'rgba(0, 0, 0, 0.16)');
-            scanGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = scanGrad;
-            for (let y = 0; y < cssH; y += 4) {
-                ctx.fillRect(0, 1.5, cssW, 2.5);
-                ctx.translate(0, 4);
+            // #crtOverlay base horizontal scanline attenuation (source-over)
+            const baseTile = document.createElement('canvas');
+            baseTile.width = 1;
+            baseTile.height = 4 * oversample;
+            const bCtx = baseTile.getContext('2d');
+            if (bCtx) {
+                const baseGrad = bCtx.createLinearGradient(0, 0, 0, baseTile.height);
+                baseGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                baseGrad.addColorStop(1.75 / 4, 'rgba(0, 0, 0, 0)');
+                baseGrad.addColorStop(3 / 4, 'rgba(0, 0, 0, 0.11)');
+                baseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                bCtx.fillStyle = baseGrad;
+                bCtx.fillRect(0, 0, 1, baseTile.height);
+
+                const basePat = ctx.createPattern(baseTile, 'repeat');
+                if (basePat) {
+                    basePat.setTransform(new DOMMatrix().scale(1, 1 / oversample));
+                    ctx.save();
+                    ctx.globalAlpha = crtIntensity;
+                    ctx.scale(scaleX, scaleY);
+                    ctx.fillStyle = basePat;
+                    ctx.fillRect(0, 0, cssW, cssH);
+                    ctx.restore();
+                }
             }
-            ctx.restore();
 
-            // Inset box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.45)
-            const blurPx = 50 * ((scaleX + scaleY) / 2);
+            // Inset box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.16)
+            const blurPx = 36 * ((scaleX + scaleY) / 2);
             const pad = Math.ceil(blurPx * 2) + 20;
             ctx.save();
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.globalAlpha = crtIntensity;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
             ctx.shadowBlur = blurPx;
             ctx.shadowOffsetX = 0;
             ctx.shadowOffsetY = 0;
@@ -8248,13 +8371,15 @@
             ctx.fill('evenodd');
             ctx.restore();
 
-            // Elliptical vignette (#crtOverlay::after): 60% transparent -> 100% rgba(0, 0, 0, 0.38)
+            // Elliptical vignette + subtle center glass sheen (#crtOverlay::after)
             ctx.save();
-            ctx.translate(outW / 2, outH / 2);
-            ctx.scale(outW * Math.SQRT1_2, outH * Math.SQRT1_2);
+            ctx.globalAlpha = crtIntensity;
+            ctx.translate(outW * 0.5, outH * 0.42);
+            ctx.scale(outW * 0.5 * Math.SQRT2, outH * 0.58 * Math.SQRT2);
             const vigGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-            vigGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0)');
-            vigGrad.addColorStop(1, 'rgba(0, 0, 0, 0.38)');
+            vigGrad.addColorStop(0, 'rgba(255, 255, 255, 0.02)');
+            vigGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0)');
+            vigGrad.addColorStop(1, 'rgba(0, 0, 0, 0.15)');
             ctx.fillStyle = vigGrad;
             ctx.fillRect(-1, -1, 2, 2);
             ctx.restore();
