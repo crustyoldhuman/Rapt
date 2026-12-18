@@ -15,7 +15,7 @@ Rapt is a native Windows desktop application ***or*** standalone HTML5 video pla
 
 Rapt Video Player is a streamlined, zero-configuration utility that brings modern, immersive quality-of-life features to your local offline media such as Ambient Glow and the simple, yet classy audio spectrum visualizer. It instantly triggers hardware enhancements like RTX Video Super Resolution (VSR) right out of the box, letting you enjoy upscaled video without digging through obscure settings. The goal is a media player that prioritizes your viewing experience, rather than checking off features that are rarely used.
 
-<p align="center"><img width="500" alt="VSREasePromo" src="https://github.com/user-attachments/assets/1c7e6eed-6e77-42a7-89ad-834a73be076d" /></p>
+<p align="center"><img width="500" src="https://github.com/user-attachments/assets/1c7e6eed-6e77-42a7-89ad-834a73be076d" /></p>
 
 Even if VLC VSR or MP-C works for you, if you just want to bring some videos to a friends house on a flash drive to watch on their PC or something you're still stuck bringing a whole portable media player setup or just giving up on super sampling on their computer. With this workaround, you can easily take advantage of anyone's fancy efficient GPU VSR without any setup fuss at all. The standalone `.html` Rapt player allows you to use any computers Super Resolution capable GPU to upscale a local video, without any setup or download needed.
 
@@ -34,6 +34,7 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 ## Other Bells & Whistles
 
 - **Accent Colors:** Color your Rapt Player any shade you like. Access the setting in the "Controls & Info" link in the bottom right corner of the Rapt window (hover to see).
+<p align="center"><img width="600" src="https://github.com/user-attachments/assets/f3c8f794-d9fe-4887-952e-177ee9cbd903" /></p>
 
 - **Video Scaling:** Because low-res videos look tiny natively, the size slider lets you blow the video up to 5x so you can actually enjoy the hardware upscaling on a large monitor without needing to go full screen.
 
