@@ -69,7 +69,10 @@
             --drop-shadow-alpha: 0.34;
             --ctrl-shadow-alpha: 0.65;
             --glow-hover-alpha: 0.18;
-            --crt-intensity: 0.45; /* Master CRT overlay strength (0 = off, 1 = full) */
+            --crt-intensity: 0.55; /* Master CRT overlay strength (0 = off, 1 = full) */
+            --playlist-width: min(250px, calc(100vw - 24px));
+            --playlist-top: 15vh;
+            --playlist-bottom: 30vh;
 
             view-transition-name: none;
         }
@@ -80,6 +83,7 @@
 
         html {
             overflow: hidden;
+            background-color: var(--border-dark);
         }
 
         body {
@@ -154,6 +158,9 @@
             border-top: none;
             border-radius: 0 0 10px 10px;
             flex-direction: column;
+            box-sizing: border-box;
+            width: max-content;
+            max-width: calc(100vw - 16px);
         }
 
         .bottom-controls {
@@ -161,8 +168,8 @@
             border-bottom: none;
             border-radius: 10px 10px 0 0;
             box-shadow: 0px -4px 12px rgba(0, 0, 0, 0.5);
-            width: 60%;
-            max-width: 850px;
+            box-sizing: border-box;
+            width: clamp(min(620px, calc(100vw - 16px)), 60vw, 850px);
         }
 
         .controls.hidden,
@@ -180,7 +187,7 @@
             transform: translate(-50%, calc(100% + 20px));
         }
 
-        body:not(.mini-player) .bottom-controls.hidden:has(#filenameDisplay.ready:not(:empty)) {
+        .bottom-controls.hidden:has(#filenameDisplay.ready:not(:empty)) {
             transform: translate(-50%, calc(100% + 65px));
         }
 
@@ -209,7 +216,8 @@
         }
 
         #seekSlider {
-            flex-grow: 1;
+            flex: 1 1 0;
+            min-width: 40px;
         }
 
         #timeDisplay {
@@ -217,13 +225,15 @@
             min-width: 100px;
             text-align: center;
             font-family: monospace;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .top-row {
             display: flex;
-            gap: 20px;
+            gap: 8px 20px;
             align-items: center;
-            flex-wrap: nowrap;
+            flex-wrap: wrap;
             justify-content: center;
             white-space: nowrap;
         }
@@ -253,6 +263,8 @@
         .visual-controls {
             display: flex;
             align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
             gap: 12px;
         }
 
@@ -291,11 +303,13 @@
             gap: 0px;
         }
 
+        #crtIntensityGroup,
         #glowIntensityGroup {
             display: none;
             margin-top: 2px;
         }
 
+        #crtSlider,
         #glowSlider {
             width: 65px;
         }
@@ -638,9 +652,15 @@
             color: var(--muted);
         }
 
-        input[type="checkbox"]:disabled + label {
+        input[type="checkbox"]:disabled + label,
+        label.toggle-label input[type="checkbox"]:disabled + span {
             opacity: 0.4;
             color: var(--muted);
+            cursor: not-allowed !important;
+            pointer-events: none;
+        }
+
+        label.toggle-label:has(input[type="checkbox"]:disabled) {
             cursor: not-allowed !important;
             pointer-events: none;
         }
@@ -676,81 +696,10 @@
             width: 32px;
             height: 32px;
             padding: 0;
+            flex-shrink: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-        }
-
-        .pip-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 36px;
-            height: 36px;
-            padding: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--panel-bg);
-            color: var(--accent);
-            border: 1px solid var(--border-dark);
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            z-index: 100;
-            transition: opacity 0.4s ease, visibility 0.4s ease, filter 0.2s, background-color 0.2s, color 0.2s;
-        }
-
-        .pip-btn.available {
-            display: inline-flex;
-        }
-
-        .pip-btn.hidden {
-            opacity: 0;
-            pointer-events: none;
-            visibility: hidden;
-        }
-
-        .pip-btn.active {
-            background-color: var(--accent);
-            color: var(--surface);
-        }
-
-        body.mini-player .controls,
-        body.mini-player #playlistPanel,
-        body.mini-player #playlistHandle,
-        body.mini-player #infoLink,
-        body.mini-player #filenameDisplay,
-        body.mini-player #btnLoop,
-        body.mini-player #btnFit,
-        body.mini-player #btnFullscreen {
-            display: none !important;
-        }
-
-        body.mini-player .pip-btn {
-            top: 10px;
-            right: 10px;
-        }
-
-        body.mini-player .bottom-controls {
-            bottom: 0;
-            width: calc(100% - 20px);
-            max-width: none;
-            padding: 8px 12px;
-            gap: 8px;
-            box-sizing: border-box;
-        }
-
-        body.mini-player #timeDisplay {
-            min-width: 74px;
-            font-size: 12px;
-        }
-
-        body.mini-player .volume-control {
-            margin-left: 2px;
-        }
-
-        body.mini-player #volumeSlider {
-            width: 48px;
         }
 
         /* --- TOP TOOLBAR HARDWARE STYLING (EXPERIMENT) --- */
@@ -781,12 +730,17 @@
         }
 
         #controlBar .top-row {
-            gap: 14px;
+            gap: 8px 14px;
         }
 
         #controlBar .ui-group,
         #controlBar .visual-controls {
-            gap: 10px;
+            gap: 6px 10px;
+        }
+
+        #controlBar #subtitleContainer {
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         #controlBar .ui-group--tight {
@@ -831,10 +785,12 @@
         #controlBar .toggle-label {
             font-size: 12.5px;
             font-weight: 600;
+            padding: 4px 5px;
+            margin: -4px -5px;
             transition: color 0.15s ease, text-shadow 0.15s ease;
         }
 
-        #controlBar input[type="checkbox"]:checked + .toggle-label {
+        #controlBar .toggle-label:has(input[type="checkbox"]:checked) {
             text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 0 8px rgba(var(--accent-rgb), 0.35);
         }
 
@@ -856,11 +812,15 @@
             gap: 0;
         }
 
+        #controlBar #crtIntensityGroup,
         #controlBar #glowIntensityGroup {
-            margin-top: 4px; /* Fine-tune vertical spacing between Glow checkbox and slider (supports negative px) */
+            position: relative;
+            z-index: 1;
+            margin-top: 4px; /* Fine-tune vertical spacing between checkbox and slider (supports negative px) */
             line-height: 0;
         }
 
+        #controlBar #crtSlider,
         #controlBar #glowSlider {
             display: block;
         }
@@ -1065,7 +1025,8 @@
             transition: box-shadow 0.15s ease, border-color 0.15s ease;
         }
 
-        #controlBar input[type="checkbox"]:hover:not(:disabled) {
+        #controlBar input[type="checkbox"]:hover:not(:disabled),
+        #controlBar .toggle-label:hover input[type="checkbox"]:not(:disabled) {
             box-shadow:
                 inset 0 1px 3px rgba(0, 0, 0, var(--inset-shadow-alpha)),
                 0 0 5px rgba(var(--accent-rgb), calc(var(--glow-hover-alpha) * 1.4)),
@@ -1101,7 +1062,106 @@
             box-shadow: none;
         }
 
-        /* --- BOTTOM TOOLBAR & PIP HARDWARE STYLING --- */
+        @media (max-width: 680px) {
+            #controlBar {
+                padding: 7px 12px 8px;
+            }
+
+            #controlBar .top-row {
+                gap: 6px 10px;
+            }
+
+            #controlBar .ui-group,
+            #controlBar .visual-controls {
+                gap: 6px 8px;
+            }
+
+            #controlBar #audioTrackContainer::before,
+            #controlBar #subtitleContainer::before,
+            #controlBar .visual-controls::before,
+            #controlBar .size-sliders-wrap::after {
+                display: none;
+            }
+
+            #controlBar button {
+                height: 25px;
+                padding: 0 9px;
+                font-size: 11.5px;
+            }
+
+            #controlBar .custom-select-wrapper {
+                width: 105px;
+            }
+
+            #controlBar #customAudioSelectWrapper {
+                width: 115px;
+            }
+
+            #controlBar .custom-select {
+                height: 25px;
+                line-height: 23px;
+                padding: 0 20px 0 7px;
+                font-size: 11.5px;
+                background-position: right 4px center, 0 0;
+                background-size: 11px, 100% 100%;
+            }
+
+            #controlBar .stepper {
+                height: 24px;
+            }
+
+            #controlBar label,
+            #controlBar .toggle-label {
+                font-size: 11.5px;
+            }
+
+            #controlBar .size-slider-row label {
+                font-size: 11px;
+            }
+
+            #controlBar .size-slider-row input[type="range"],
+            #controlBar #crtSlider,
+            #controlBar #glowSlider {
+                width: 52px;
+            }
+        }
+
+        @media (max-width: 440px) {
+            #controlBar {
+                padding: 6px 8px 7px;
+            }
+
+            #controlBar .top-row {
+                gap: 5px 6px;
+            }
+
+            #controlBar .ui-group,
+            #controlBar .visual-controls {
+                gap: 5px 6px;
+            }
+
+            #controlBar button {
+                height: 24px;
+                padding: 0 7px;
+                font-size: 11px;
+            }
+
+            #controlBar .custom-select-wrapper {
+                width: 96px;
+            }
+
+            #controlBar #customAudioSelectWrapper {
+                width: 104px;
+            }
+
+            #controlBar .size-slider-row input[type="range"],
+            #controlBar #crtSlider,
+            #controlBar #glowSlider {
+                width: 46px;
+            }
+        }
+
+        /* --- BOTTOM TOOLBAR HARDWARE STYLING --- */
         #bottomControlBar {
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             letter-spacing: 0.015em;
@@ -1122,11 +1182,6 @@
                 inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
                 0 -6px 14px rgba(0, 0, 0, var(--drop-shadow-alpha)),
                 0 -2px 4px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 0.65));
-        }
-
-        body.mini-player #bottomControlBar {
-            padding: 8px 12px;
-            gap: 8px;
         }
 
         #filenameDisplay {
@@ -1226,16 +1281,10 @@
                 0 1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
         }
 
-        body.mini-player #bottomControlBar #timeDisplay {
-            height: 26px;
-            padding: 0 6px;
-            min-width: 74px;
-            font-size: 11.5px;
-        }
-
         #bottomControlBar .volume-control {
             margin-left: 4px;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         #bottomControlBar .volume-control::before {
@@ -1252,15 +1301,6 @@
                 transparent 100%
             );
             box-shadow: 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
-        }
-
-        body.mini-player #bottomControlBar .volume-control {
-            margin-left: 2px;
-            gap: 6px;
-        }
-
-        body.mini-player #bottomControlBar .volume-control::before {
-            display: none;
         }
 
         #bottomControlBar .volume-label {
@@ -1305,10 +1345,6 @@
                 );
         }
 
-        body.mini-player #bottomControlBar #volumeSlider {
-            width: 48px;
-        }
-
         #bottomControlBar input[type="range"]::-webkit-slider-thumb {
             width: 13px;
             height: 13px;
@@ -1340,74 +1376,60 @@
                 0 1px 3px rgba(0, 0, 0, var(--ctrl-shadow-alpha));
         }
 
-        #btnPip {
-            border-radius: 7px;
-            border: 1px solid var(--border-dark);
-            background: linear-gradient(
-                180deg,
-                var(--panel-top) 0%,
-                var(--panel-mid) 52%,
-                var(--panel-bot) 100%
-            );
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
-                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
-                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
-                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 4px 12px rgba(0, 0, 0, var(--drop-shadow-alpha));
-            transition: opacity 0.4s ease, visibility 0.4s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, transform 0.06s ease;
+        @media (max-width: 640px) {
+            #bottomControlBar {
+                padding: 8px 12px;
+                gap: 6px;
+            }
+
+            #bottomControlBar .icon-btn {
+                width: 28px;
+                height: 28px;
+            }
+
+            #bottomControlBar #timeDisplay {
+                height: 26px;
+                min-width: 0;
+                padding: 0 7px;
+                font-size: 11.5px;
+            }
+
+            #bottomControlBar .volume-control {
+                margin-left: 0;
+                gap: 5px;
+            }
+
+            #bottomControlBar .volume-control::before {
+                height: 20px;
+                margin-right: 1px;
+            }
+
+            #bottomControlBar #volumeSlider {
+                width: 52px;
+            }
         }
 
-        #btnPip svg {
-            filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.8));
-        }
+        @media (max-width: 440px) {
+            #bottomControlBar {
+                flex-wrap: wrap;
+                padding: 8px 10px;
+                gap: 6px 5px;
+            }
 
-        #btnPip:hover {
-            filter: none;
-            background: linear-gradient(
-                180deg,
-                var(--panel-hover-top) 0%,
-                var(--panel-hover-mid) 52%,
-                var(--panel-hover-bot) 100%
-            );
-            box-shadow:
-                inset 0 1px 0 rgba(var(--accent-rgb), 0.3),
-                inset 1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
-                inset -1px 0 0 rgba(255, 255, 255, var(--bevel-edge-alpha)),
-                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 8px rgba(var(--accent-rgb), calc(var(--glow-hover-alpha) * 1.2)),
-                0 4px 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.2));
-        }
+            #bottomControlBar #seekSlider {
+                order: -1;
+                flex: 0 0 100%;
+                width: 100%;
+                min-width: 0;
+            }
 
-        #btnPip:active {
-            transform: translateY(1px);
-            background: linear-gradient(180deg, var(--panel-bot) 0%, var(--panel-mid) 100%);
-            box-shadow:
-                inset 0 2px 4px rgba(0, 0, 0, var(--inset-shadow-alpha)),
-                inset 0 -1px 0 rgba(255, 255, 255, var(--bevel-edge-alpha));
-        }
+            #bottomControlBar .volume-control::before {
+                display: none;
+            }
 
-        #btnPip.active {
-            color: var(--surface);
-            background: linear-gradient(180deg, var(--accent-active-top) 0%, var(--accent) 55%, var(--accent-dim) 100%);
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 10px rgba(var(--accent-rgb), 0.48),
-                0 4px 12px rgba(0, 0, 0, var(--drop-shadow-alpha));
-        }
-
-        #btnPip.active svg {
-            filter: none;
-        }
-
-        #btnPip.active:hover {
-            background: linear-gradient(180deg, var(--accent-active-hover-top) 0%, var(--accent-active-hover-mid) 55%, var(--accent-active-hover-bot) 100%);
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.42),
-                inset 0 -1px 0 rgba(0, 0, 0, var(--bevel-dark-alpha)),
-                0 0 12px rgba(var(--accent-rgb), 0.58),
-                0 4px 12px rgba(0, 0, 0, calc(var(--drop-shadow-alpha) * 1.2));
+            #bottomControlBar #volumeSlider {
+                width: 46px;
+            }
         }
 
         /* --- MEDIA, CRT, GLOW & VISUALIZER --- */
@@ -1417,64 +1439,38 @@
             flex-shrink: 0;
         }
 
-        #crtPhosphor {
+        body.cropped-pip-active::before {
+            content: '';
             position: fixed;
-            z-index: 3;
+            inset: 0;
+            background-color: var(--border-dark);
+            z-index: 5;
             pointer-events: none;
-            overflow: hidden;
-            mix-blend-mode: soft-light;
-            opacity: var(--crt-intensity);
-            background:
-                repeating-linear-gradient(
-                    to bottom,
-                    rgba(255, 255, 255, 0.20) 0px,
-                    rgba(255, 255, 255, 0.06) 1.2px,
-                    rgba(0, 0, 0, 0) 2px,
-                    rgba(0, 0, 0, 0.16) 3px,
-                    rgba(255, 255, 255, 0.20) 4px
-                ),
-                repeating-linear-gradient(
-                    to bottom,
-                    rgba(255, 255, 255, 0.025) 0px,
-                    rgba(255, 255, 255, 0.025) 4px,
-                    rgba(0, 0, 0, 0.025) 4px,
-                    rgba(0, 0, 0, 0.025) 8px
-                ),
-                repeating-linear-gradient(
-                    to right,
-                    rgba(255, 130, 130, 0.07) 0px,
-                    rgba(130, 255, 130, 0.07) 1px,
-                    rgba(130, 145, 255, 0.07) 2px,
-                    rgba(255, 130, 130, 0.07) 3px
-                );
+        }
+
+        body.cropped-pip-active.drag-over::before {
+            background-color: #1a1a1a;
+        }
+
+        body.pip-active #customSubContainer {
+            visibility: hidden;
+            pointer-events: none;
         }
 
         #crtOverlay {
             position: fixed;
             z-index: 4;
             pointer-events: none;
-            overflow: hidden;
             opacity: var(--crt-intensity);
-            background:
-                repeating-linear-gradient(
-                    to bottom,
-                    rgba(0, 0, 0, 0) 0px,
-                    rgba(0, 0, 0, 0) 1.75px,
-                    rgba(0, 0, 0, 0.11) 3px,
-                    rgba(0, 0, 0, 0) 4px
-                );
-            box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.16);
+            background-repeat: no-repeat, repeat, repeat;
+            background-size: 100% 100%, 100% 2.7px, 4.05px 5.4px;
+            background-image:
+                radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.09) 100%),
+                repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.08px, rgba(0, 0, 0, 0.05) 1.35px, rgba(0, 0, 0, 0) 1.62px, rgba(0, 0, 0, 0) 2.7px),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='8' viewBox='0 0 6 8'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='6' height='8' fill='%23fff'/%3E%3Crect x='0.22' y='0.28' width='2.56' height='7.44' rx='0.78' ry='1.05' fill='%23bbb'/%3E%3Crect x='3.22' y='-3.72' width='2.56' height='7.44' rx='0.78' ry='1.05' fill='%23bbb'/%3E%3Crect x='3.22' y='4.28' width='2.56' height='7.44' rx='0.78' ry='1.05' fill='%23bbb'/%3E%3Crect x='0.42' y='0.56' width='2.16' height='6.88' rx='0.66' ry='0.9' fill='%23666'/%3E%3Crect x='3.42' y='-3.44' width='2.16' height='6.88' rx='0.66' ry='0.9' fill='%23666'/%3E%3Crect x='3.42' y='4.56' width='2.16' height='6.88' rx='0.66' ry='0.9' fill='%23666'/%3E%3Crect x='0.62' y='0.88' width='1.76' height='6.24' rx='0.54' ry='0.75' fill='%23000'/%3E%3Crect x='3.62' y='-3.12' width='1.76' height='6.24' rx='0.54' ry='0.75' fill='%23000'/%3E%3Crect x='3.62' y='4.88' width='1.76' height='6.24' rx='0.54' ry='0.75' fill='%23000'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='6' height='8' fill='%23000' fill-opacity='0.42' mask='url(%23m)'/%3E%3C/svg%3E");
+            box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.09);
         }
 
-        #crtOverlay::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.02) 0%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.15) 100%);
-            pointer-events: none;
-        }
-
-        #crtPhosphor.hidden,
         #crtOverlay.hidden {
             display: none;
         }
@@ -1812,12 +1808,13 @@
         .playlist-panel {
             position: fixed;
             left: 0;
-            transform: translateX(-265px);
-            top: 15vh;
+            transform: translateX(calc(-100% - 15px));
+            top: var(--playlist-top);
             /* Increase to lower the top edge */
-            bottom: 30vh;
+            bottom: var(--playlist-bottom);
             /* Increase to raise the bottom edge */
-            width: 250px;
+            width: var(--playlist-width);
+            box-sizing: border-box;
             background-color: var(--panel-bg-solid);
             border: 1px solid var(--border-dark);
             border-left: none;
@@ -2022,7 +2019,7 @@
         .playlist-handle {
             position: fixed;
             left: 0;
-            top: 42.5vh;
+            top: calc(50vh + (var(--playlist-top) - var(--playlist-bottom)) / 2);
             transform: translateY(-50%) translateX(calc(-100% - 4px));
             width: 15px;
             height: 60px;
@@ -2040,7 +2037,7 @@
         }
 
         .playlist-panel.open~.playlist-handle {
-            transform: translateY(-50%) translateX(250px);
+            transform: translateY(-50%) translateX(calc(var(--playlist-width) - 1px));
         }
 
         .playlist-handle.show-indicator,
@@ -2050,15 +2047,15 @@
 
         @keyframes panelPeek {
             0% {
-                transform: translateX(-265px);
+                transform: translateX(calc(-100% - 15px));
             }
 
             50% {
-                transform: translateX(-185px);
+                transform: translateX(calc(-100% + 65px));
             }
 
             100% {
-                transform: translateX(-250px);
+                transform: translateX(-100%);
             }
         }
 
@@ -2113,6 +2110,10 @@
         }
 
         #playlistPanel .playlist-header {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 10px 14px;
             font-size: 14px;
             font-weight: 600;
@@ -2213,6 +2214,7 @@
         }
 
         #playlistPanel .playlist-controls {
+            flex-shrink: 0;
             padding: 9px 10px;
             gap: 8px;
             background: linear-gradient(
@@ -2326,6 +2328,97 @@
 
         #playlistHandle:hover svg {
             filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.55));
+        }
+
+        @media (max-width: 640px) {
+            :root {
+                --playlist-width: min(215px, calc(100vw - 24px));
+            }
+
+            #playlistPanel .playlist-header {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+
+            #playlistPanel .playlist-list {
+                padding: 7px;
+                gap: 4px;
+            }
+
+            #playlistPanel .playlist-item {
+                padding: 4px 24px 4px 7px;
+                font-size: 11px;
+            }
+
+            #playlistPanel .playlist-controls {
+                padding: 7px 8px;
+                gap: 6px;
+            }
+
+            #playlistPanel .playlist-controls button {
+                height: 26px;
+                padding: 0 4px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 440px) {
+            :root {
+                --playlist-width: min(190px, calc(100vw - 24px));
+            }
+
+            #playlistPanel .playlist-controls {
+                padding: 6px;
+                gap: 5px;
+            }
+
+            #playlistPanel .playlist-controls button {
+                height: 25px;
+                padding: 0 3px;
+                font-size: 10.5px;
+            }
+        }
+
+        @media (max-height: 560px) {
+            :root {
+                --playlist-top: 8vh;
+                --playlist-bottom: 16vh;
+            }
+
+            #playlistHandle {
+                height: 48px;
+            }
+        }
+
+        @media (max-height: 400px) {
+            :root {
+                --playlist-top: 10px;
+                --playlist-bottom: 10px;
+            }
+
+            #playlistPanel .playlist-header {
+                padding: 6px 10px;
+                min-height: 26px;
+                font-size: 13px;
+            }
+
+            #playlistPanel .playlist-list {
+                padding: 6px;
+                gap: 4px;
+            }
+
+            #playlistPanel .playlist-controls {
+                padding: 6px 8px;
+            }
+
+            #playlistPanel .playlist-controls button {
+                height: 25px;
+            }
+
+            #playlistHandle {
+                height: 42px;
+            }
         }
 
         /* --- POPUPS & MOBILE --- */
@@ -2720,6 +2813,13 @@
             line-height: 1.4;
         }
 
+        #playOverlay .intro-subtext {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 0px;
+            opacity: 0.8;
+        }
+
         #playOverlay .overlay-filename {
             font-size: 12.5px;
             font-weight: 600;
@@ -2924,7 +3024,7 @@
         }
 
         body.accent-preview-active #playlistHandle {
-            transform: translateY(-50%) translateX(250px);
+            transform: translateY(-50%) translateX(calc(var(--playlist-width) - 1px));
             visibility: visible;
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, var(--bevel-light-alpha)),
@@ -3667,16 +3767,6 @@
             <rect x="18" y="12" width="24" height="76" rx="8" fill="url(#raptPlayGrad)" stroke="#000000" stroke-width="3.8" />
             <rect x="58" y="12" width="24" height="76" rx="8" fill="url(#raptPlayGrad)" stroke="#000000" stroke-width="3.8" />
         </symbol>
-        <symbol id="ico-pip-enter" viewBox="0 0 24 24">
-            <rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-            <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" />
-            <path d="M6 8l4 4m0 0V9m0 3H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-        </symbol>
-        <symbol id="ico-pip-exit" viewBox="0 0 24 24">
-            <rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
-            <rect x="12" y="11" width="8" height="6" rx="1" fill="currentColor" />
-            <path d="M10 12L6 8m0 0v3m0-3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-        </symbol>
         <symbol id="ico-screenshot" viewBox="0 0 24 24">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
             <circle cx="12" cy="13" r="4" />
@@ -3756,14 +3846,21 @@
                     </div>
                 </div>
 
-                <div class="ui-group ui-group--tight">
-                    <input type="checkbox" id="crtToggle"> <label for="crtToggle" class="toggle-label">CRT</label>
+                <div class="glow-control-col">
+                    <label for="crtToggle" class="ui-group ui-group--tight toggle-label">
+                        <input type="checkbox" id="crtToggle">
+                        <span>CRT</span>
+                    </label>
+                    <div id="crtIntensityGroup">
+                        <input type="range" id="crtSlider" min="1" max="100" value="55" title="CRT Strength">
+                    </div>
                 </div>
 
                 <div class="glow-control-col">
-                    <div class="ui-group ui-group--tight">
-                        <input type="checkbox" id="ambientToggle"> <label for="ambientToggle" class="toggle-label">Glow</label>
-                    </div>
+                    <label for="ambientToggle" class="ui-group ui-group--tight toggle-label">
+                        <input type="checkbox" id="ambientToggle">
+                        <span>Glow</span>
+                    </label>
                     <div id="glowIntensityGroup">
                         <input type="range" id="glowSlider" min="1" max="100" value="80" title="Glow Intensity">
                     </div>
@@ -3777,13 +3874,9 @@
     <div id="playOverlay" class="play-overlay visible">
         <div id="overlayContent" class="overlay-content">
             <div class="play-text" id="introText">Double-click anywhere or drag and drop an .mp4 file</div>
+            <div class="intro-subtext">Right-click for additional features</div>
         </div>
     </div>
-
-    <button id="btnPip" class="pip-btn hidden" title="Always on Top / Picture-in-Picture (I)">
-        <svg id="iconPipEnter" width="18" height="18" viewBox="0 0 24 24"><use href="#ico-pip-enter" /></svg>
-        <svg id="iconPipExit" width="18" height="18" viewBox="0 0 24 24" style="display: none;"><use href="#ico-pip-exit" /></svg>
-    </button>
 
     <div id="subToast" class="toast hidden">Subtitles loaded</div>
     <div id="audioToast" class="toast hidden">Additional audio tracks detected</div>
@@ -3882,7 +3975,6 @@
     <video width="640" id="videoPlayer" crossorigin="anonymous" muted>
         Your browser does not support the video tag.
     </video>
-    <div id="crtPhosphor" class="hidden"></div>
     <div id="crtOverlay" class="hidden"></div>
     <audio id="audioPlayer" crossorigin="anonymous"></audio>
 
@@ -4048,7 +4140,7 @@
                     <span>N / P</span>
                     <div>Next / Prev Track</div>
                     <span>I</span>
-                    <div>Always on Top / PiP</div>
+                    <div id="controlsWindowModeLabel">Pop-out Player</div>
                 </div>
                 <div class="controls-note">
                     <div><span>Right-Click on Playback Controls:</span> Screenshot, Playback Speed, &amp; Sound Modes</div>
@@ -4066,11 +4158,11 @@
             <span>Take Screenshot</span>
         </button>
         <div id="ctxSpeedGroup" class="context-menu-speed" role="menuitem">
-            <label id="ctxSpeedLabel" for="ctxSpeedSlider" title="Double-click to reset to 1.0x">
+            <label id="ctxSpeedLabel" for="ctxSpeedSlider" title="Double-click to reset to 1.00x">
                 <span>Speed:</span>
-                <span id="ctxSpeedValue">1.0x</span>
+                <span id="ctxSpeedValue">1.00x</span>
             </label>
-            <input type="range" id="ctxSpeedSlider" min="0.1" max="3" step="0.1" value="1">
+            <input type="range" id="ctxSpeedSlider" min="0.1" max="3" step="0.05" value="1">
         </div>
         <button id="ctxBoostVoices" class="context-menu-item" role="menuitemcheckbox" aria-checked="false">
             <span>Sound: Boost Voices</span>
@@ -4080,6 +4172,9 @@
         </button>
         <button id="ctxNightMode" class="context-menu-item" role="menuitemcheckbox" aria-checked="false">
             <span>Sound: Night Mode</span>
+        </button>
+        <button id="ctxWindowMode" class="context-menu-item" role="menuitemcheckbox" aria-checked="false">
+            <span id="ctxWindowModeLabel">Pop-out Player</span>
         </button>
     </div>
 
@@ -4097,7 +4192,7 @@
 
     <script>
         // === 1. CONSTANTS & ENVIRONMENT ===
-        const APP_VERSION = "1.7.2.0"; // Update this with each release
+        const APP_VERSION = "1.8.0.0"; // Update this with each release
         const DISPLAY_VERSION = APP_VERSION.replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
         const URL_PARAMS = new URLSearchParams(window.location.search);
         const IS_WEBVIEW2 = !!(window.chrome && window.chrome.webview);
@@ -4213,11 +4308,9 @@
             seekSlider: document.getElementById('seekSlider'),
             timeDisplay: document.getElementById('timeDisplay'),
             btnFullscreen: document.getElementById('btnFullscreen'),
-            btnPip: document.getElementById('btnPip'),
-            iconPipEnter: document.getElementById('iconPipEnter'),
-            iconPipExit: document.getElementById('iconPipExit'),
             crtToggle: document.getElementById('crtToggle'),
-            crtPhosphor: document.getElementById('crtPhosphor'),
+            crtIntensityGroup: document.getElementById('crtIntensityGroup'),
+            crtSlider: document.getElementById('crtSlider'),
             crtOverlay: document.getElementById('crtOverlay'),
             ambientToggle: document.getElementById('ambientToggle'),
             glowIntensityGroup: document.getElementById('glowIntensityGroup'),
@@ -4248,6 +4341,7 @@
             contentInfo: document.getElementById('contentInfo'),
             infoVersionHeading: document.getElementById('infoVersionHeading'),
             contentControls: document.getElementById('contentControls'),
+            controlsWindowModeLabel: document.getElementById('controlsWindowModeLabel'),
             contextMenu: document.getElementById('contextMenu'),
             ctxScreenshot: document.getElementById('ctxScreenshot'),
             ctxSpeedGroup: document.getElementById('ctxSpeedGroup'),
@@ -4256,7 +4350,9 @@
             ctxSpeedSlider: document.getElementById('ctxSpeedSlider'),
             ctxBoostVoices: document.getElementById('ctxBoostVoices'),
             ctxBoostAll: document.getElementById('ctxBoostAll'),
-            ctxNightMode: document.getElementById('ctxNightMode')
+            ctxNightMode: document.getElementById('ctxNightMode'),
+            ctxWindowMode: document.getElementById('ctxWindowMode'),
+            ctxWindowModeLabel: document.getElementById('ctxWindowModeLabel')
         };
 
         const {
@@ -4276,15 +4372,16 @@
             playlistList, btnPlaylistAdd, playlistAddInput, btnPlaylistClear,
             btnPlaylistSave, btnPlaylistLoad, playlistLoadInput, playlistNativeControls,
             bottomControlBar, btnPrev, btnPlayPause, iconPlay, iconPause, btnNext, btnLoop,
-            seekSlider, timeDisplay, btnFullscreen, btnPip, iconPipEnter, iconPipExit, crtToggle, crtPhosphor, crtOverlay, ambientToggle,
+            seekSlider, timeDisplay, btnFullscreen, crtToggle, crtIntensityGroup, crtSlider, crtOverlay, ambientToggle,
             glowIntensityGroup, glowSlider, ambientCanvas, visualizerCanvas,
             playbackIndicator, indicatorPlay, indicatorPause,
             appFavicon, playGradStop0, playGradStop1, playGradStop2, playGradStop3,
             btnAccentColor, accentSwatchPreview, accentPickerPopover, accentGraphWrap,
             accentGraphCanvas, accentGraphCursor, accentHexLabel, btnAccentReset,
             infoLink, infoPopupOverlay, closePopupBtn, tabInfo, tabControls, contentInfo, infoVersionHeading, contentControls,
+            controlsWindowModeLabel,
             contextMenu, ctxScreenshot, ctxSpeedGroup, ctxSpeedLabel, ctxSpeedValue, ctxSpeedSlider,
-            ctxBoostVoices, ctxBoostAll, ctxNightMode
+            ctxBoostVoices, ctxBoostAll, ctxNightMode, ctxWindowMode, ctxWindowModeLabel
         } = DOM;
 
         document.title = `Rapt Player ${DISPLAY_VERSION}`;
@@ -4347,8 +4444,26 @@
         let wakeLockSentinel = null;
         let isWakeLockDesired = false;
         let isPipActive = false;
-        let prePipFitEnabled = false;
-        let prePipScale = '1.00';
+        let isAlwaysOnTop = false;
+        let pipStream = null;
+        let pipKeepAliveStream = null;
+        let pipVideoFrameCallbackId = null;
+        let pipRafId = null;
+        let pipWorker = null;
+        let pipWorkerUrl = null;
+        let pipFallbackTimer = null;
+        let lastPipDrawTime = 0;
+        let isSyncingPipPlayback = false;
+        let pipPauseRefreshToken = 0;
+
+        const pipCanvas = document.createElement('canvas');
+        const pipCtx = pipCanvas.getContext('2d', { alpha: false });
+        const pipVideoPlayer = document.createElement('video');
+        pipVideoPlayer.muted = true;
+        pipVideoPlayer.playsInline = true;
+        pipVideoPlayer.setAttribute('aria-hidden', 'true');
+        pipVideoPlayer.style.cssText = 'position:fixed;top:-10px;left:-10px;width:1px;height:1px;opacity:0;pointer-events:none;';
+        document.body.appendChild(pipVideoPlayer);
 
         // Subtitles
         let currentSubSelectValue = 'unload';
@@ -4395,6 +4510,7 @@
 
         // UI & Idle
         let hideTimeout;
+        let bottomLeaveHideTimeout;
         let isCursorHidden = false;
         let indicatorTimeout;
         let toastTimeout;
@@ -4445,9 +4561,30 @@
         updateLink.addEventListener('click', () => updatePopup.classList.remove('show'));
         checkForUpdates();
 
+        function getCroppedVideoDimensions() {
+            const w = nativeWidth || 0;
+            const h = nativeHeight || 0;
+            if (w <= 0 || h <= 0) {
+                return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
+            }
+            const top = Math.max(0, Math.min(h - 1, parseFloat(cropTop.value) || 0));
+            const bottom = Math.max(0, Math.min(h - top - 1, parseFloat(cropBottom.value) || 0));
+            const left = Math.max(0, Math.min(w - 1, parseFloat(cropLeft.value) || 0));
+            const right = Math.max(0, Math.min(w - left - 1, parseFloat(cropRight.value) || 0));
+            return {
+                top,
+                bottom,
+                left,
+                right,
+                width: Math.max(1, w - left - right),
+                height: Math.max(1, h - top - bottom)
+            };
+        }
+
         function getDefaultVideoScale() {
             const dpr = window.devicePixelRatio || 1;
-            const targetScale = Math.min((window.innerHeight * 0.70 * dpr) / nativeHeight, currentFitScale);
+            const { height: visibleH } = getCroppedVideoDimensions();
+            const targetScale = Math.min((window.innerHeight * 0.70 * dpr) / (visibleH || nativeHeight), currentFitScale);
             return Math.max(parseFloat(sizeSlider.min), Math.min(parseFloat(sizeSlider.max), targetScale)).toFixed(2);
         }
 
@@ -4518,7 +4655,7 @@
         }
 
         function applyPlaybackRate(rate) {
-            const clamped = Math.max(0.1, Math.min(3, Math.round(parseFloat(rate) * 10) / 10));
+            const clamped = Math.max(0.1, Math.min(3, Math.round(parseFloat(rate) * 20) / 20));
             if (isNaN(clamped)) return;
             currentPlaybackRate = clamped;
             videoPlayer.defaultPlaybackRate = clamped;
@@ -4526,7 +4663,7 @@
             videoPlayer.playbackRate = clamped;
             audioPlayer.playbackRate = clamped;
             if (ctxSpeedSlider) ctxSpeedSlider.value = clamped;
-            if (ctxSpeedValue) ctxSpeedValue.innerText = clamped.toFixed(1) + 'x';
+            if (ctxSpeedValue) ctxSpeedValue.innerText = clamped.toFixed(2) + 'x';
             syncRangeFills();
             updateMediaSessionPosition();
         }
@@ -4562,8 +4699,11 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && isWakeLockDesired) {
-                setWakeLock(true);
+            if (document.visibilityState === 'visible') {
+                if (isWakeLockDesired) setWakeLock(true);
+                if (isCroppedPipActive() && !videoPlayer.paused && pipVideoFrameCallbackId === null && pipRafId === null) {
+                    scheduleNextPipFrame();
+                }
             }
         });
 
@@ -4610,209 +4750,269 @@
             setMediaActionHandler('nexttrack', hasPlaylistNav ? playNext : null);
         }
 
-        function isPipSupported() {
-            return IS_WEBVIEW2 || !!document.pictureInPictureEnabled;
-        }
-
-        function updatePipAvailability() {
-            const canPip = isPipSupported() && videoPlayer.readyState > 0 && !isAudioFile;
-            btnPip.classList.toggle('available', canPip);
-            if (!canPip) btnPip.classList.add('hidden');
+        function updateWindowModeUI() {
+            const active = IS_NATIVE_APP ? isAlwaysOnTop : isPipActive;
+            ctxWindowMode.classList.toggle('active', active);
+            ctxWindowMode.setAttribute('aria-checked', String(active));
         }
 
         function setPipUI(active) {
-            isPipActive = active;
-            btnPip.classList.toggle('active', active);
-            iconPipEnter.style.display = active ? 'none' : 'block';
-            iconPipExit.style.display = active ? 'block' : 'none';
-            btnPip.title = active
-                ? (IS_WEBVIEW2 ? 'Exit Always on Top (I)' : 'Exit Picture-in-Picture (I)')
-                : (IS_WEBVIEW2 ? 'Always on Top Mini-Player (I)' : 'Picture-in-Picture (I)');
+            isPipActive = !!active;
+            document.body.classList.toggle('pip-active', isPipActive);
+            document.body.classList.toggle('cropped-pip-active', isCroppedPipActive());
+            updateWindowModeUI();
             manageAmbientState();
+            manageCrtState();
         }
 
-        let miniWindowAction = null;
-        let miniPointerId = null;
-        let miniDragStartX = 0;
-        let miniDragStartY = 0;
-        let miniMoveRafPending = false;
-        const MINI_RESIZE_EDGE_PX = 8;
-
-        function getMiniResizeEdge(x, y) {
-            const left = x <= MINI_RESIZE_EDGE_PX;
-            const right = x >= window.innerWidth - MINI_RESIZE_EDGE_PX;
-            const top = y <= MINI_RESIZE_EDGE_PX;
-            const bottom = y >= window.innerHeight - MINI_RESIZE_EDGE_PX;
-            if (top && left) return 'nw';
-            if (top && right) return 'ne';
-            if (bottom && left) return 'sw';
-            if (bottom && right) return 'se';
-            if (top) return 'n';
-            if (bottom) return 's';
-            if (left) return 'w';
-            if (right) return 'e';
-            return '';
+        function setAlwaysOnTopUI(active) {
+            isAlwaysOnTop = !!active;
+            updateWindowModeUI();
         }
 
-        function getMiniResizeCursor(edge) {
-            if (edge === 'nw' || edge === 'se') return 'nwse-resize';
-            if (edge === 'ne' || edge === 'sw') return 'nesw-resize';
-            if (edge === 'e' || edge === 'w') return 'ew-resize';
-            if (edge === 'n' || edge === 's') return 'ns-resize';
-            return '';
+        function hasVideoCrop() {
+            const { top, bottom, left, right } = getCroppedVideoDimensions();
+            return top > 0 || bottom > 0 || left > 0 || right > 0;
         }
 
-        function isOverMiniUi(target) {
-            if (!target || typeof target.closest !== 'function') return false;
-            return bottomControlBar.contains(target) ||
-                btnPip.contains(target) ||
-                contextMenu.contains(target) ||
-                customSubContainer.contains(target) ||
-                !!target.closest('button, input');
+        function isCroppedPipActive() {
+            return !IS_NATIVE_APP && document.pictureInPictureElement === pipVideoPlayer;
         }
 
-        function endMiniWindowInteraction() {
-            if (miniWindowAction === 'drag') {
-                postToHost({ type: 'MINI_DRAG_END' });
-            } else if (miniWindowAction === 'resize') {
-                postToHost({ type: 'MINI_RESIZE_END' });
+        function getPipTargetSize() {
+            const { top, left, width, height } = getCroppedVideoDimensions();
+            if (width <= 0 || height <= 0) return null;
+            const scale = Math.min(1, 1920 / Math.max(width, height));
+            return {
+                top,
+                left,
+                width,
+                height,
+                sw: Math.max(1, Math.round(width * scale)),
+                sh: Math.max(1, Math.round(height * scale))
+            };
+        }
+
+        function ensurePipStream() {
+            const size = getPipTargetSize();
+            if (!size) return false;
+            if (pipCanvas.width !== size.sw || pipCanvas.height !== size.sh) {
+                pipCanvas.width = size.sw;
+                pipCanvas.height = size.sh;
             }
-            if (miniPointerId !== null) {
-                try {
-                    if (document.documentElement.hasPointerCapture(miniPointerId)) {
-                        document.documentElement.releasePointerCapture(miniPointerId);
-                    }
-                } catch { }
+            if (!pipStream) {
+                pipStream = pipCanvas.captureStream();
+                pipVideoPlayer.srcObject = pipStream;
             }
-            const wasActive = miniWindowAction === 'drag' || miniWindowAction === 'resize';
-            miniWindowAction = null;
-            miniPointerId = null;
-            miniMoveRafPending = false;
-            document.body.style.cursor = '';
-            if (wasActive) {
-                setTimeout(() => { suppressNextClick = false; }, 0);
+            return true;
+        }
+
+        function drawPipFrame() {
+            if (isAudioFile || videoPlayer.readyState < 2 || !nativeWidth || !nativeHeight) return false;
+            const size = getPipTargetSize();
+            if (!size) return false;
+            if (pipCanvas.width !== size.sw || pipCanvas.height !== size.sh) {
+                pipCanvas.width = size.sw;
+                pipCanvas.height = size.sh;
+            }
+            try {
+                pipCtx.drawImage(videoPlayer, size.left, size.top, size.width, size.height, 0, 0, size.sw, size.sh);
+                lastPipDrawTime = performance.now();
+                return true;
+            } catch {
+                return false;
             }
         }
 
-        if (IS_WEBVIEW2) {
-            document.addEventListener('pointerdown', (e) => {
-                if (!document.body.classList.contains('mini-player') || e.button !== 0) return;
-                if (isOverMiniUi(e.target)) return;
-
-                const edge = getMiniResizeEdge(e.clientX, e.clientY);
-                if (edge) {
-                    e.preventDefault();
-                    miniWindowAction = 'resize';
-                    miniPointerId = e.pointerId;
-                    suppressNextClick = true;
-                    clearTimeout(clickTimer);
-                    clearTimeout(hideTimeout);
-                    try { document.documentElement.setPointerCapture(e.pointerId); } catch { }
-                    document.body.style.cursor = getMiniResizeCursor(edge);
-                    postToHost({ type: 'MINI_RESIZE_START', edge });
-                } else {
-                    miniWindowAction = 'pending-drag';
-                    miniPointerId = e.pointerId;
-                    miniDragStartX = e.clientX;
-                    miniDragStartY = e.clientY;
-                }
-            });
-
-            document.addEventListener('pointermove', (e) => {
-                if (!document.body.classList.contains('mini-player')) return;
-
-                if (miniWindowAction === 'pending-drag' && e.pointerId === miniPointerId) {
-                    if (Math.hypot(e.clientX - miniDragStartX, e.clientY - miniDragStartY) >= 5) {
-                        miniWindowAction = 'drag';
-                        suppressNextClick = true;
-                        clearTimeout(clickTimer);
-                        clearTimeout(hideTimeout);
-                        try { document.documentElement.setPointerCapture(e.pointerId); } catch { }
-                        document.body.style.cursor = 'grabbing';
-                        postToHost({ type: 'MINI_DRAG_START' });
-                    }
-                    return;
-                }
-
-                if ((miniWindowAction === 'drag' || miniWindowAction === 'resize') && e.pointerId === miniPointerId) {
-                    if (!miniMoveRafPending) {
-                        miniMoveRafPending = true;
-                        const msgType = miniWindowAction === 'drag' ? 'MINI_DRAG_MOVE' : 'MINI_RESIZE_MOVE';
-                        requestAnimationFrame(() => {
-                            miniMoveRafPending = false;
-                            if (miniWindowAction === 'drag' || miniWindowAction === 'resize') {
-                                postToHost({ type: msgType });
-                            }
-                        });
-                    }
-                    return;
-                }
-
-                if (!isCursorHidden) {
-                    const edge = isOverMiniUi(e.target) ? '' : getMiniResizeEdge(e.clientX, e.clientY);
-                    document.body.style.cursor = getMiniResizeCursor(edge);
-                }
-            });
-
-            document.addEventListener('pointerup', (e) => {
-                if (e.pointerId === miniPointerId) endMiniWindowInteraction();
-            });
-
-            document.addEventListener('pointercancel', (e) => {
-                if (e.pointerId === miniPointerId) endMiniWindowInteraction();
-            });
+        function startPipKeepAlive() {
+            if (pipKeepAliveStream || typeof videoPlayer.captureStream !== 'function') return;
+            try {
+                pipKeepAliveStream = videoPlayer.captureStream();
+            } catch { }
         }
 
-        function applyNativePipState(active) {
-            if (isPipActive === active) return;
-            setPipUI(active);
-            document.body.classList.toggle('mini-player', active);
+        function stopPipFallbackTimer() {
+            if (pipWorker) {
+                try { pipWorker.postMessage(0); } catch { }
+                pipWorker.terminate();
+                pipWorker = null;
+            }
+            if (pipWorkerUrl) {
+                URL.revokeObjectURL(pipWorkerUrl);
+                pipWorkerUrl = null;
+            }
+            if (pipFallbackTimer !== null) {
+                clearInterval(pipFallbackTimer);
+                pipFallbackTimer = null;
+            }
+        }
 
-            if (active) {
-                closeAccentPicker();
-                cropPopupOverlay.classList.remove('visible');
-                infoPopupOverlay.classList.remove('visible');
-                playlistPanel.classList.remove('open');
-                prePipFitEnabled = isFitToPageEnabled;
-                prePipScale = sizeSlider.value;
-                setFitToPage(true, true, false);
+        function startPipFallbackTimer() {
+            stopPipFallbackTimer();
+            const onTick = () => {
+                if (!isCroppedPipActive() || videoPlayer.paused || videoPlayer.ended) return;
+                const minGap = document.hidden ? 30 : 60;
+                if (performance.now() - lastPipDrawTime >= minGap) {
+                    drawPipFrame();
+                }
+            };
+            try {
+                const blob = new Blob(
+                    ['let id = setInterval(() => postMessage(0), 33); onmessage = () => { clearInterval(id); close(); };'],
+                    { type: 'application/javascript' }
+                );
+                pipWorkerUrl = URL.createObjectURL(blob);
+                pipWorker = new Worker(pipWorkerUrl);
+                pipWorker.onmessage = onTick;
+            } catch {
+                pipFallbackTimer = setInterval(onTick, 33);
+            }
+        }
+
+        function scheduleNextPipFrame() {
+            if (!isCroppedPipActive() || videoPlayer.paused || videoPlayer.ended) return;
+            if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+                pipVideoFrameCallbackId = videoPlayer.requestVideoFrameCallback(() => {
+                    pipVideoFrameCallbackId = null;
+                    if (!isCroppedPipActive() || videoPlayer.paused || videoPlayer.ended) return;
+                    drawPipFrame();
+                    scheduleNextPipFrame();
+                });
             } else {
-                endMiniWindowInteraction();
-                setFitToPage(prePipFitEnabled, false, false);
-                if (!prePipFitEnabled) {
-                    setTimeout(() => {
-                        if (!isPipActive && videoPlayer.readyState > 0 && nativeWidth && nativeHeight) {
-                            const clamped = Math.max(parseFloat(sizeSlider.min), Math.min(parseFloat(sizeSlider.max), parseFloat(prePipScale))).toFixed(2);
-                            sizeSlider.value = clamped;
-                            updateVideoSize(clamped);
-                            syncRangeFills();
+                pipRafId = requestAnimationFrame(() => {
+                    pipRafId = null;
+                    if (!isCroppedPipActive() || videoPlayer.paused || videoPlayer.ended) return;
+                    drawPipFrame();
+                    scheduleNextPipFrame();
+                });
+            }
+        }
+
+        function stopPipRenderLoop() {
+            if (pipVideoFrameCallbackId !== null && typeof videoPlayer.cancelVideoFrameCallback === 'function') {
+                videoPlayer.cancelVideoFrameCallback(pipVideoFrameCallbackId);
+                pipVideoFrameCallbackId = null;
+            }
+            if (pipRafId !== null) {
+                cancelAnimationFrame(pipRafId);
+                pipRafId = null;
+            }
+            stopPipFallbackTimer();
+        }
+
+        function startPipRenderLoop() {
+            stopPipRenderLoop();
+            if (!isCroppedPipActive() || videoPlayer.paused || videoPlayer.ended) return;
+            scheduleNextPipFrame();
+            startPipFallbackTimer();
+        }
+
+        function refreshPipFrame() {
+            if (!isCroppedPipActive()) return;
+            if (!drawPipFrame()) return;
+            if (pipVideoPlayer.paused || pipPauseRefreshToken > 0) {
+                const token = ++pipPauseRefreshToken;
+                isSyncingPipPlayback = true;
+                pipVideoPlayer.play().then(() => {
+                    requestAnimationFrame(() => {
+                        if (token !== pipPauseRefreshToken) return;
+                        pipPauseRefreshToken = 0;
+                        if (isCroppedPipActive() && videoPlayer.paused) {
+                            pipVideoPlayer.pause();
                         }
-                    }, 80);
+                        isSyncingPipPlayback = false;
+                    });
+                }).catch(() => {
+                    if (token === pipPauseRefreshToken) {
+                        pipPauseRefreshToken = 0;
+                        isSyncingPipPlayback = false;
+                    }
+                });
+            }
+        }
+
+        function syncCroppedPipPlayback(isPlaying) {
+            if (!isCroppedPipActive()) return;
+            pipPauseRefreshToken++;
+            if (isPlaying) {
+                drawPipFrame();
+                startPipRenderLoop();
+                if (pipVideoPlayer.paused) {
+                    isSyncingPipPlayback = true;
+                    pipVideoPlayer.play().catch(() => { }).finally(() => {
+                        isSyncingPipPlayback = false;
+                    });
                 }
+            } else {
+                stopPipRenderLoop();
+                drawPipFrame();
+                if (!pipVideoPlayer.paused) {
+                    isSyncingPipPlayback = true;
+                    pipVideoPlayer.pause();
+                    isSyncingPipPlayback = false;
+                }
+            }
+        }
+
+        function stopPipResources() {
+            document.body.classList.remove('cropped-pip-active');
+            stopPipRenderLoop();
+            pipPauseRefreshToken++;
+            isSyncingPipPlayback = true;
+            pipVideoPlayer.pause();
+            pipVideoPlayer.srcObject = null;
+            isSyncingPipPlayback = false;
+            if (pipStream) {
+                pipStream.getTracks().forEach(track => track.stop());
+                pipStream = null;
+            }
+            if (pipKeepAliveStream) {
+                pipKeepAliveStream.getTracks().forEach(track => track.stop());
+                pipKeepAliveStream = null;
+            }
+        }
+
+        async function enterCroppedPip() {
+            if (!ensurePipStream() || !drawPipFrame()) {
+                stopPipResources();
+                return false;
+            }
+            startPipKeepAlive();
+            try {
+                isSyncingPipPlayback = true;
+                try {
+                    await pipVideoPlayer.play();
+                } finally {
+                    isSyncingPipPlayback = false;
+                }
+                await pipVideoPlayer.requestPictureInPicture();
+                if (videoPlayer.paused) {
+                    isSyncingPipPlayback = true;
+                    pipVideoPlayer.pause();
+                    isSyncingPipPlayback = false;
+                } else {
+                    startPipRenderLoop();
+                }
+                return true;
+            } catch (err) {
+                stopPipResources();
+                throw err;
             }
         }
 
         async function exitPipIfActive() {
-            if (!isPipActive) return;
-            if (IS_WEBVIEW2) {
-                postToHost({ type: 'SET_PIP', active: false });
-            } else if (document.pictureInPictureElement) {
+            if (!IS_NATIVE_APP && document.pictureInPictureElement) {
                 await document.exitPictureInPicture().catch(() => { });
             }
         }
 
-        async function togglePip() {
-            if (!isPipSupported() || videoPlayer.readyState === 0 || isAudioFile) return;
-
-            if (IS_WEBVIEW2) {
-                const nextActive = !isPipActive;
-                if (nextActive && document.fullscreenElement) {
-                    await document.exitFullscreen().catch(() => { });
-                }
-                const aspectRatio = (nativeWidth > 0 && nativeHeight > 0) ? (nativeWidth / nativeHeight) : (16 / 9);
-                postToHost({ type: 'SET_PIP', active: nextActive, aspectRatio });
+        async function toggleWindowMode() {
+            if (IS_NATIVE_APP) {
+                postToHost({ type: 'SET_ALWAYS_ON_TOP', active: !isAlwaysOnTop });
                 return;
             }
+
+            if (!document.pictureInPictureEnabled || videoPlayer.readyState === 0 || isAudioFile) return;
 
             try {
                 if (document.pictureInPictureElement) {
@@ -4821,18 +5021,35 @@
                     if (document.fullscreenElement) {
                         await document.exitFullscreen().catch(() => { });
                     }
-                    await videoPlayer.requestPictureInPicture();
+                    if (hasVideoCrop() && videoPlayer.readyState >= 2) {
+                        await enterCroppedPip();
+                    } else {
+                        await videoPlayer.requestPictureInPicture();
+                    }
                 }
             } catch { }
         }
 
-        btnPip.addEventListener('click', (e) => {
-            e.stopPropagation();
-            togglePip();
+        videoPlayer.addEventListener('enterpictureinpicture', () => setPipUI(true));
+        videoPlayer.addEventListener('leavepictureinpicture', () => {
+            if (!document.pictureInPictureElement) setPipUI(false);
         });
 
-        videoPlayer.addEventListener('enterpictureinpicture', () => setPipUI(true));
-        videoPlayer.addEventListener('leavepictureinpicture', () => setPipUI(false));
+        pipVideoPlayer.addEventListener('enterpictureinpicture', () => setPipUI(true));
+        pipVideoPlayer.addEventListener('leavepictureinpicture', () => {
+            stopPipResources();
+            if (!document.pictureInPictureElement) setPipUI(false);
+        });
+        pipVideoPlayer.addEventListener('play', () => {
+            if (!isSyncingPipPlayback && isCroppedPipActive() && videoPlayer.paused) {
+                playBoth();
+            }
+        });
+        pipVideoPlayer.addEventListener('pause', () => {
+            if (!isSyncingPipPlayback && isCroppedPipActive() && !videoPlayer.paused) {
+                pauseBoth();
+            }
+        });
 
         function setCursorHidden(hidden) {
             if (isCursorHidden === hidden) return;
@@ -5341,10 +5558,7 @@
             if (videoPlayer.readyState === 0) return; // Abort if no video is loaded
             if (!nativeWidth || !nativeHeight) return;
 
-            const cropT = parseFloat(cropTop.value) || 0;
-            const cropR = parseFloat(cropRight.value) || 0;
-            const cropB = parseFloat(cropBottom.value) || 0;
-            const cropL = parseFloat(cropLeft.value) || 0;
+            const { top: cropT, right: cropR, bottom: cropB, left: cropL } = getCroppedVideoDimensions();
 
             const t = cropT / nativeHeight * 100;
             const r = cropR / nativeWidth * 100;
@@ -5360,7 +5574,20 @@
                 videoPlayer.style.clipPath = `inset(${t}% ${r}% ${b}% ${l}%)`;
             }
 
-            updateVideoSize(sizeSlider.value);
+            updateSliderMax();
+            if (isFitToPageEnabled) {
+                sizeSlider.value = currentFitScale.toFixed(2);
+                updateVideoSize(currentFitScale);
+            } else {
+                updateVideoSize(sizeSlider.value);
+            }
+            syncRangeFills();
+
+            if (isCroppedPipActive()) {
+                refreshPipFrame();
+            } else if (!IS_NATIVE_APP && hasCrop && document.pictureInPictureElement === videoPlayer) {
+                enterCroppedPip().catch(() => { });
+            }
         }
 
         cropTop.addEventListener('input', (e) => { if (isLinkedTB) cropBottom.value = e.target.value; applyVideoCrop(); });
@@ -5388,9 +5615,12 @@
             if (IS_NATIVE_APP) {
                 if (introText) introText.innerText = 'Double-click anywhere, or drag and drop a media file';
                 if (playlistNativeControls) playlistNativeControls.style.display = 'flex';
+                if (ctxWindowModeLabel) ctxWindowModeLabel.textContent = 'Always on Top';
+                if (controlsWindowModeLabel) controlsWindowModeLabel.textContent = 'Always on Top';
             }
 
             const savedCrt = localStorage.getItem('rapt_crtEnabled');
+            const savedCrtIntensity = localStorage.getItem('rapt_crtIntensity');
             const savedAmbient = localStorage.getItem('rapt_ambientEnabled');
             const savedGlow = localStorage.getItem('rapt_glowIntensity');
             const savedFit = localStorage.getItem('rapt_fitToPage');
@@ -5412,6 +5642,11 @@
 
             crtToggle.checked = savedCrt === 'true';
             isCrtEnabled = crtToggle.checked;
+            crtIntensityGroup.style.display = isCrtEnabled ? 'block' : 'none';
+            if (savedCrtIntensity !== null) {
+                crtSlider.value = savedCrtIntensity;
+            }
+            applyCrtStrength(crtSlider.value);
 
             ambientToggle.checked = savedAmbient === 'true';
             isAmbientEnabled = ambientToggle.checked;
@@ -5656,8 +5891,8 @@
                 setWakeLock(false);
                 isAudioFile = (videoFile.type || '').startsWith('audio/') || AUDIO_EXT_RE.test(videoFile.name);
                 if (isAudioFile) exitPipIfActive();
-                updatePipAvailability();
                 crtToggle.disabled = isAudioFile;
+                crtSlider.disabled = isAudioFile;
                 sizeSlider.disabled = isAudioFile;
                 vidSizeGroup.classList.toggle('disabled-control', isAudioFile);
                 btnCropToggle.disabled = isAudioFile;
@@ -5904,18 +6139,12 @@
         });
 
         function isPointOverPlaylist(x, y) {
-            if (document.body.classList.contains('mini-player')) return false;
             if (!playlistPanel.classList.contains('open')) return false;
             const rect = playlistPanel.getBoundingClientRect();
             return x >= 0 && x <= playlistPanel.offsetWidth && y >= rect.top && y <= rect.bottom;
         }
 
         function handleFileDragPosition(x, y) {
-            if (document.body.classList.contains('mini-player')) {
-                document.body.classList.add('drag-over');
-                return;
-            }
-
             const handleRect = playlistHandle.getBoundingClientRect();
             const isOverHandle = x >= handleRect.left && x <= handleRect.right &&
                 y >= handleRect.top && y <= handleRect.bottom;
@@ -6029,7 +6258,6 @@
 
             const fileName = filenameDisplay.textContent;
             filenameDisplay.classList.add('ready');
-            updatePipAvailability();
             updateMediaSessionMetadata(fileName);
             updateMediaSessionPosition();
             scheduleInfoLinkHide();
@@ -6088,6 +6316,9 @@
 
         videoPlayer.addEventListener('loadedmetadata', () => {
             if (!isAudioFile) handleMediaReady();
+        });
+        videoPlayer.addEventListener('loadeddata', () => {
+            if (!isAudioFile && isCroppedPipActive()) refreshPipFrame();
         });
         audioPlayer.addEventListener('loadedmetadata', () => {
             if (isAudioFile) {
@@ -6458,7 +6689,6 @@
             playOverlay.classList.add('visible');
             ambientCanvas.classList.add('hidden');
             visualizerCanvas.classList.add('hidden');
-            crtPhosphor.classList.add('hidden');
             crtOverlay.classList.add('hidden');
             if (audioTrackContainer) audioTrackContainer.style.display = 'none';
             currentVideoFile = null;
@@ -6469,7 +6699,6 @@
             btnCropToggle.disabled = true;
             setWakeLock(false);
             exitPipIfActive();
-            updatePipAvailability();
             updateMediaSessionMetadata(null);
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
             updateMediaSessionPosition();
@@ -6788,9 +7017,13 @@
             drawAmbientFrame();
         }
 
+        function applyCrtStrength(sliderVal) {
+            const s = Math.max(0.01, Math.min(1, (parseFloat(sliderVal) || 55) / 100));
+            document.documentElement.style.setProperty('--crt-intensity', s);
+        }
+
         function manageCrtState() {
-            const active = isCrtEnabled && !isAudioFile && videoPlayer._hasStartedPlaying && videoPlayer.readyState > 0;
-            crtPhosphor.classList.toggle('hidden', !active);
+            const active = isCrtEnabled && !isAudioFile && !isPipActive && videoPlayer._hasStartedPlaying && videoPlayer.readyState > 0;
             crtOverlay.classList.toggle('hidden', !active);
             if (active) updateVideoSize(sizeSlider.value);
         }
@@ -6798,8 +7031,17 @@
         crtToggle.addEventListener('change', (e) => {
             isCrtEnabled = e.target.checked;
             localStorage.setItem('rapt_crtEnabled', isCrtEnabled);
+            crtIntensityGroup.style.display = isCrtEnabled ? 'block' : 'none';
             manageCrtState();
+            syncRangeFills();
         });
+
+        crtSlider.addEventListener('input', (e) => {
+            localStorage.setItem('rapt_crtIntensity', e.target.value);
+            applyCrtStrength(e.target.value);
+        });
+
+        bindWheelStep(crtSlider, { step: 5 });
 
         ambientToggle.addEventListener('change', (e) => {
             isAmbientEnabled = e.target.checked;
@@ -7166,6 +7408,7 @@
 
             manageAmbientState();
             manageCrtState();
+            syncCroppedPipPlayback(true);
         });
 
         videoPlayer.addEventListener('pause', () => {
@@ -7176,6 +7419,7 @@
             setWakeLock(false);
             if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
             updateMediaSessionPosition();
+            syncCroppedPipPlayback(false);
         });
 
         audioPlayer.addEventListener('play', () => {
@@ -7231,6 +7475,7 @@
             }
             applySubtitleSelection(currentSubSelectValue);
             updateMediaSessionPosition();
+            if (isCroppedPipActive()) refreshPipFrame();
         });
 
         audioPlayer.addEventListener('seeked', () => {
@@ -7276,8 +7521,7 @@
                 path.includes(playlistPanel) || path.includes(playlistHandle) ||
                 path.includes(infoPopupOverlay) || path.includes(infoLink) ||
                 path.includes(cropPopupOverlay) || path.includes(playOverlay) ||
-                path.includes(customSubContainer) || path.includes(btnPip) ||
-                path.includes(contextMenu);
+                path.includes(customSubContainer) || path.includes(contextMenu);
             if (isOverUi) return;
 
             const btnResume = document.getElementById('btnResumePlay');
@@ -7300,8 +7544,7 @@
             if (controlBar.contains(e.target) || bottomControlBar.contains(e.target) ||
                 playlistPanel.contains(e.target) || playlistHandle.contains(e.target) ||
                 cropPopupOverlay.contains(e.target) || infoPopupOverlay.contains(e.target) ||
-                infoLink.contains(e.target) || btnPip.contains(e.target) ||
-                contextMenu.contains(e.target)) return;
+                infoLink.contains(e.target) || contextMenu.contains(e.target)) return;
 
             const btnResume = document.getElementById('btnResumePlay');
             if (btnResume && playOverlay.classList.contains('visible')) return;
@@ -7310,7 +7553,7 @@
 
             if (getActiveMedia().readyState === 0) {
                 if (!postToHost({ type: 'BROWSE_MEDIA', isAdd: false })) videoFileInput.click();
-            } else if (!document.body.classList.contains('mini-player')) {
+            } else {
                 btnFullscreen.click();
             }
         }
@@ -7507,10 +7750,11 @@
             const vwReal = videoPlayer.videoWidth || nativeWidth || 1;
             const vhReal = videoPlayer.videoHeight || nativeHeight || 1;
 
-            const cT = (parseFloat(cropTop.value) || 0) / vhReal;
-            const cB = (parseFloat(cropBottom.value) || 0) / vhReal;
-            const cL = (parseFloat(cropLeft.value) || 0) / vwReal;
-            const cR = (parseFloat(cropRight.value) || 0) / vwReal;
+            const { top: cropT, bottom: cropB, left: cropL, right: cropR } = getCroppedVideoDimensions();
+            const cT = cropT / vhReal;
+            const cB = cropB / vhReal;
+            const cL = cropL / vwReal;
+            const cR = cropR / vwReal;
 
             const shiftX = (fw * (cR - cL)) / 2;
             const shiftY = (fh * (cB - cT)) / 2;
@@ -7567,25 +7811,18 @@
             const crtTop = rect.top + (rect.height * cT);
             const crtW = Math.max(0, rect.width * (1 - cL - cR));
             const crtH = Math.max(0, rect.height * (1 - cT - cB));
-            const leftPx = (Math.floor(crtLeft) - 1) + 'px';
-            const topPx = (Math.floor(crtTop) - 1) + 'px';
-            const widthPx = (Math.ceil(crtW) + 2) + 'px';
-            const heightPx = (Math.ceil(crtH) + 2) + 'px';
-            crtPhosphor.style.left = leftPx;
-            crtPhosphor.style.top = topPx;
-            crtPhosphor.style.width = widthPx;
-            crtPhosphor.style.height = heightPx;
-            crtOverlay.style.left = leftPx;
-            crtOverlay.style.top = topPx;
-            crtOverlay.style.width = widthPx;
-            crtOverlay.style.height = heightPx;
+            crtOverlay.style.left = crtLeft + 'px';
+            crtOverlay.style.top = crtTop + 'px';
+            crtOverlay.style.width = crtW + 'px';
+            crtOverlay.style.height = crtH + 'px';
         }
 
         function updateSliderMax(clampCurrent = true) {
             if (!nativeWidth || !nativeHeight || window.innerWidth <= 0 || window.innerHeight <= 0) return;
             const dpr = window.devicePixelRatio || 1;
-            const scaleX = (window.innerWidth * dpr) / nativeWidth;
-            const scaleY = (window.innerHeight * dpr) / nativeHeight;
+            const { width: visibleW, height: visibleH } = getCroppedVideoDimensions();
+            const scaleX = (window.innerWidth * dpr) / (visibleW || nativeWidth);
+            const scaleY = (window.innerHeight * dpr) / (visibleH || nativeHeight);
             currentFitScale = Math.min(scaleX, scaleY);
 
             const prevScale = parseFloat(sizeSlider.value);
@@ -7665,29 +7902,41 @@
         });
         bindWheelStep(volumeSlider, { step: 5, stopProp: true });
 
-        // Viewport scroll adjusts volume when not hovering top UI, playlist, or crop popup
-        window.addEventListener('wheel', (e) => {
-            if (controlBar.contains(e.target) || playlistPanel.contains(e.target) || cropPopupOverlay.contains(e.target) || btnPip.contains(e.target) || contextMenu.contains(e.target)) return;
-
-            e.preventDefault();
-            e.deltaY < 0 ? volumeSlider.stepUp(5) : volumeSlider.stepDown(5);
+        function handleWheelVolume(deltaY, target = null) {
+            deltaY < 0 ? volumeSlider.stepUp(5) : volumeSlider.stepDown(5);
             volumeSlider.dispatchEvent(new Event('input'));
 
+            clearTimeout(bottomLeaveHideTimeout);
             bottomControlBar.classList.remove('hidden');
-            setCursorHidden(false);
 
             clearTimeout(hideTimeout);
-            if (!bottomControlBar.contains(e.target) && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open') && !accentPickerPopover.classList.contains('open')) {
+            const isOverBottomBar = target && bottomControlBar.contains(target);
+            if (!isOverBottomBar && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open') && !accentPickerPopover.classList.contains('open')) {
                 hideTimeout = setTimeout(() => {
+                    if (cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open') || accentPickerPopover.classList.contains('open')) return;
+                    if (videoPlayer.readyState === 0 && audioPlayer.readyState === 0) return;
+                    controlBar.classList.add('hidden');
                     bottomControlBar.classList.add('hidden');
-                    setCursorHidden(true);
+                    if (!isCursorHidden) {
+                        setCursorHidden(true);
+                        postToHost({ type: 'HIDE_CURSOR' });
+                    }
                 }, CURSOR_HIDE_DELAY_MS);
             }
+        }
+
+        // Viewport scroll adjusts volume when not hovering top UI, playlist, or crop popup
+        window.addEventListener('wheel', (e) => {
+            if (controlBar.contains(e.target) || playlistPanel.contains(e.target) || cropPopupOverlay.contains(e.target) || contextMenu.contains(e.target)) return;
+
+            e.preventDefault();
+            handleWheelVolume(e.deltaY, e.target);
         }, { passive: false });
 
         btnFit.addEventListener('click', () => setFitToPage(!isFitToPageEnabled));
 
         function showBottomControlBarBriefly() {
+            clearTimeout(bottomLeaveHideTimeout);
             bottomControlBar.classList.remove('hidden');
             clearTimeout(hideTimeout);
             if (!bottomControlBar.matches(':hover') && !controlBar.matches(':hover') && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open') && !accentPickerPopover.classList.contains('open')) {
@@ -7696,7 +7945,6 @@
                     if (bottomControlBar.matches(':hover') || cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open') || accentPickerPopover.classList.contains('open')) return;
                     controlBar.classList.add('hidden');
                     bottomControlBar.classList.add('hidden');
-                    btnPip.classList.add('hidden');
                     if (!isCursorHidden) {
                         setCursorHidden(true);
                         postToHost({ type: 'HIDE_CURSOR' });
@@ -7768,7 +8016,7 @@
             } else if (key === 'm') {
                 muteIcon.click();
             } else if (key === 'f') {
-                if (!document.body.classList.contains('mini-player')) btnFullscreen.click();
+                btnFullscreen.click();
             } else if (key === 'c') {
                 if (customSubSelectOptions.children.length > 0) {
                     let nextVal = 'unload';
@@ -7795,7 +8043,7 @@
             } else if (key === 't') {
                 btnFit.click();
             } else if (key === 'i') {
-                togglePip();
+                toggleWindowMode();
             }
         });
 
@@ -7809,39 +8057,32 @@
 
             setCursorHidden(false);
             clearTimeout(hideTimeout);
+            clearTimeout(bottomLeaveHideTimeout);
 
-            if (accentPickerPopover.classList.contains('open') || miniWindowAction === 'drag' || miniWindowAction === 'resize') return;
+            if (accentPickerPopover.classList.contains('open')) return;
 
             const isOverControlBar = e && controlBar.contains(e.target);
             const isOverBottomBar = e && bottomControlBar.contains(e.target);
             const isOverPlaylist = e && (playlistPanel.contains(e.target) || playlistHandle.contains(e.target));
-            const isOverPip = e && btnPip.contains(e.target);
-
-            if (btnPip.classList.contains('available')) {
-                btnPip.classList.remove('hidden');
-            }
 
             if (!e) {
                 controlBar.classList.remove('hidden');
                 bottomControlBar.classList.remove('hidden');
-            } else if (isOverControlBar || (!isOverBottomBar && !isOverPip && e.clientY < window.innerHeight * 0.35)) {
-                controlBar.classList.remove('hidden');
-                bottomControlBar.classList.add('hidden');
-            } else if (isOverBottomBar || (!isOverControlBar && !isOverPip && e.clientY > window.innerHeight * 0.65)) {
-                bottomControlBar.classList.remove('hidden');
-                controlBar.classList.add('hidden');
             } else {
-                controlBar.classList.add('hidden');
-                bottomControlBar.classList.add('hidden');
+                bottomControlBar.classList.remove('hidden');
+                if (isOverControlBar || (!isOverBottomBar && e.clientY < window.innerHeight * 0.35)) {
+                    controlBar.classList.remove('hidden');
+                } else {
+                    controlBar.classList.add('hidden');
+                }
             }
 
-            if (!isOverControlBar && !isOverBottomBar && !isOverPlaylist && !isOverPip && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open')) {
+            if (!isOverControlBar && !isOverBottomBar && !isOverPlaylist && !cropPopupOverlay.classList.contains('visible') && !contextMenu.classList.contains('open')) {
                 hideTimeout = setTimeout(() => {
                     if (videoPlayer.readyState === 0 && audioPlayer.readyState === 0) return;
                     if (cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open')) return;
                     controlBar.classList.add('hidden');
                     bottomControlBar.classList.add('hidden');
-                    btnPip.classList.add('hidden');
                     if (!isCursorHidden) {
                         setCursorHidden(true);
                         postToHost({ type: 'HIDE_CURSOR' });
@@ -8226,8 +8467,11 @@
         document.addEventListener('mouseleave', () => {
             if (isCursorHidden) return;
             controlBar.classList.add('hidden');
-            bottomControlBar.classList.add('hidden');
-            btnPip.classList.add('hidden');
+            clearTimeout(bottomLeaveHideTimeout);
+            bottomLeaveHideTimeout = setTimeout(() => {
+                if (bottomControlBar.matches(':hover') || cropPopupOverlay.classList.contains('visible') || contextMenu.classList.contains('open') || accentPickerPopover.classList.contains('open')) return;
+                bottomControlBar.classList.add('hidden');
+            }, CURSOR_HIDE_DELAY_MS);
         });
 
         resetIdleTimer();
@@ -8238,7 +8482,6 @@
             const isOverVideo = e.target === videoPlayer;
             const isOverOverlay = playOverlay.contains(e.target);
             const isOverPlaylist = playlistPanel.contains(e.target) || playlistHandle.contains(e.target);
-            const isOverPip = btnPip.contains(e.target);
             const isOverContextMenu = contextMenu.contains(e.target);
             const cropPopupBox = cropPopupOverlay.querySelector('.info-popup');
             const isOverCropPopup = cropPopupBox ? cropPopupBox.contains(e.target) : cropPopupOverlay.contains(e.target);
@@ -8250,7 +8493,7 @@
 
             if (cropPopupOverlay.classList.contains('visible') && !isOverCropPopup) {
                 cropPopupOverlay.classList.remove('visible');
-                if (e.button === 0 && !isOverControlBar && !isOverBottomBar && !isOverPlaylist && !isOverPip && !isOverContextMenu && !infoPopupOverlay.contains(e.target) && !infoLink.contains(e.target)) {
+                if (e.button === 0 && !isOverControlBar && !isOverBottomBar && !isOverPlaylist && !isOverContextMenu && !infoPopupOverlay.contains(e.target) && !infoLink.contains(e.target)) {
                     suppressNextClick = true;
                 }
             }
@@ -8259,7 +8502,7 @@
                 playlistPanel.classList.remove('open');
             }
 
-            if (!isOverControlBar && !isOverBottomBar && !isOverVideo && !isOverOverlay && !isOverPlaylist && !isOverPip && !isOverContextMenu && !isOverCropPopup) {
+            if (!isOverControlBar && !isOverBottomBar && !isOverVideo && !isOverOverlay && !isOverPlaylist && !isOverContextMenu && !isOverCropPopup) {
                 controlBar.classList.add('hidden');
                 bottomControlBar.classList.add('hidden');
             }
@@ -8294,8 +8537,14 @@
                         }
                     } else if (msg.type === 'DRAG_LEAVE') {
                         clearFileDragState();
-                    } else if (msg.type === 'PIP_STATE') {
-                        applyNativePipState(!!msg.active);
+                    } else if (msg.type === 'WHEEL_VOLUME') {
+                        if (typeof msg.delta === 'number' && msg.delta !== 0 &&
+                            !cropPopupOverlay.classList.contains('visible') &&
+                            !contextMenu.classList.contains('open')) {
+                            handleWheelVolume(-msg.delta);
+                        }
+                    } else if (msg.type === 'ALWAYS_ON_TOP_STATE') {
+                        setAlwaysOnTopUI(!!msg.active);
                     } else if (msg.type === 'SCREENSHOT_SAVED') {
                         showToast('Screenshot saved');
                     } else if (msg.type === 'AUDIO_TRANSCODING') {
@@ -8412,89 +8661,92 @@
 
         function drawCrtOverlayOnCanvas(ctx, outW, outH, cssW, cssH) {
             const rawCrtIntensity = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crt-intensity'));
-            const crtIntensity = Number.isFinite(rawCrtIntensity) ? Math.max(0, Math.min(1, rawCrtIntensity)) : 1;
+            const crtIntensity = Number.isFinite(rawCrtIntensity) ? Math.max(0, Math.min(1, rawCrtIntensity)) : 0.55;
             if (crtIntensity <= 0) return;
 
             const scaleX = outW / cssW;
             const scaleY = outH / cssH;
             const oversample = 4;
 
-            // #crtPhosphor (soft-light): 3px continuous RGB phosphor tint + 8px field variance + 4px luminous scanlines
-            const phosphorTile = document.createElement('canvas');
-            phosphorTile.width = 3 * oversample;
-            phosphorTile.height = 8 * oversample;
-            const pCtx = phosphorTile.getContext('2d');
-            if (pCtx) {
-                const rgbGrad = pCtx.createLinearGradient(0, 0, phosphorTile.width, 0);
-                rgbGrad.addColorStop(0, 'rgba(255, 130, 130, 0.07)');
-                rgbGrad.addColorStop(1 / 3, 'rgba(130, 255, 130, 0.07)');
-                rgbGrad.addColorStop(2 / 3, 'rgba(130, 145, 255, 0.07)');
-                rgbGrad.addColorStop(1, 'rgba(255, 130, 130, 0.07)');
-                pCtx.fillStyle = rgbGrad;
-                pCtx.fillRect(0, 0, phosphorTile.width, phosphorTile.height);
+            const maskAlpha = 0.42 * crtIntensity;
+            const scanAlpha = 0.05 * crtIntensity;
+            const vigAlpha = 0.09 * crtIntensity;
+            const shadowAlpha = 0.09 * crtIntensity;
 
-                pCtx.fillStyle = 'rgba(255, 255, 255, 0.025)';
-                pCtx.fillRect(0, 0, phosphorTile.width, 4 * oversample);
-                pCtx.fillStyle = 'rgba(0, 0, 0, 0.025)';
-                pCtx.fillRect(0, 4 * oversample, phosphorTile.width, 4 * oversample);
+            const fillRoundedSlot = (c, x, y, w, h, rx, ry) => {
+                c.beginPath();
+                c.moveTo(x + rx, y);
+                c.lineTo(x + w - rx, y);
+                c.quadraticCurveTo(x + w, y, x + w, y + ry);
+                c.lineTo(x + w, y + h - ry);
+                c.quadraticCurveTo(x + w, y + h, x + w - rx, y + h);
+                c.lineTo(x + rx, y + h);
+                c.quadraticCurveTo(x, y + h, x, y + h - ry);
+                c.lineTo(x, y + ry);
+                c.quadraticCurveTo(x, y, x + rx, y);
+                c.closePath();
+                c.fill();
+            };
+
+            // Purely subtractive source-over pattern: 4.05x5.4px feathered staggered slot mask + 2.7px subtle scanlines
+            const crtTile = document.createElement('canvas');
+            crtTile.width = 6 * oversample;
+            crtTile.height = 8 * oversample;
+            const tCtx = crtTile.getContext('2d');
+            if (tCtx) {
+                tCtx.fillStyle = `rgba(0, 0, 0, ${maskAlpha})`;
+                tCtx.fillRect(0, 0, crtTile.width, crtTile.height);
+
+                const slotOrigins = [
+                    [0, 0],
+                    [3, -4],
+                    [3, 4]
+                ];
+
+                tCtx.save();
+                tCtx.globalCompositeOperation = 'destination-out';
+                tCtx.fillStyle = 'rgba(0, 0, 0, 0.267)';
+                slotOrigins.forEach(([ox, oy]) => {
+                    fillRoundedSlot(tCtx, (ox + 0.22) * oversample, (oy + 0.28) * oversample, 2.56 * oversample, 7.44 * oversample, 0.78 * oversample, 1.05 * oversample);
+                });
+                tCtx.fillStyle = 'rgba(0, 0, 0, 0.455)';
+                slotOrigins.forEach(([ox, oy]) => {
+                    fillRoundedSlot(tCtx, (ox + 0.42) * oversample, (oy + 0.56) * oversample, 2.16 * oversample, 6.88 * oversample, 0.66 * oversample, 0.9 * oversample);
+                });
+                tCtx.fillStyle = 'rgba(0, 0, 0, 1)';
+                slotOrigins.forEach(([ox, oy]) => {
+                    fillRoundedSlot(tCtx, (ox + 0.62) * oversample, (oy + 0.88) * oversample, 1.76 * oversample, 6.24 * oversample, 0.54 * oversample, 0.75 * oversample);
+                });
+                tCtx.restore();
 
                 for (let row = 0; row < 2; row++) {
                     const y0 = row * 4 * oversample;
-                    const scanGrad = pCtx.createLinearGradient(0, y0, 0, y0 + 4 * oversample);
-                    scanGrad.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
-                    scanGrad.addColorStop(1.2 / 4, 'rgba(255, 255, 255, 0.06)');
-                    scanGrad.addColorStop(2 / 4, 'rgba(0, 0, 0, 0)');
-                    scanGrad.addColorStop(3 / 4, 'rgba(0, 0, 0, 0.16)');
-                    scanGrad.addColorStop(1, 'rgba(255, 255, 255, 0.20)');
-                    pCtx.fillStyle = scanGrad;
-                    pCtx.fillRect(0, y0, phosphorTile.width, 4 * oversample);
+                    const scanGrad = tCtx.createLinearGradient(0, y0, 0, y0 + 4 * oversample);
+                    scanGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                    scanGrad.addColorStop(0.4, 'rgba(0, 0, 0, 0)');
+                    scanGrad.addColorStop(0.5, `rgba(0, 0, 0, ${scanAlpha})`);
+                    scanGrad.addColorStop(0.6, 'rgba(0, 0, 0, 0)');
+                    scanGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    tCtx.fillStyle = scanGrad;
+                    tCtx.fillRect(0, y0, crtTile.width, 4 * oversample);
                 }
 
-                const phosphorPat = ctx.createPattern(phosphorTile, 'repeat');
-                if (phosphorPat) {
-                    phosphorPat.setTransform(new DOMMatrix().scale(1 / oversample, 1 / oversample));
+                const crtPat = ctx.createPattern(crtTile, 'repeat');
+                if (crtPat) {
+                    crtPat.setTransform(new DOMMatrix().scale(0.675 / oversample, 0.675 / oversample));
                     ctx.save();
-                    ctx.globalAlpha = crtIntensity;
                     ctx.scale(scaleX, scaleY);
-                    ctx.globalCompositeOperation = 'soft-light';
-                    ctx.fillStyle = phosphorPat;
+                    ctx.fillStyle = crtPat;
                     ctx.fillRect(0, 0, cssW, cssH);
                     ctx.restore();
                 }
             }
 
-            // #crtOverlay base horizontal scanline attenuation (source-over)
-            const baseTile = document.createElement('canvas');
-            baseTile.width = 1;
-            baseTile.height = 4 * oversample;
-            const bCtx = baseTile.getContext('2d');
-            if (bCtx) {
-                const baseGrad = bCtx.createLinearGradient(0, 0, 0, baseTile.height);
-                baseGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-                baseGrad.addColorStop(1.75 / 4, 'rgba(0, 0, 0, 0)');
-                baseGrad.addColorStop(3 / 4, 'rgba(0, 0, 0, 0.11)');
-                baseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                bCtx.fillStyle = baseGrad;
-                bCtx.fillRect(0, 0, 1, baseTile.height);
-
-                const basePat = ctx.createPattern(baseTile, 'repeat');
-                if (basePat) {
-                    basePat.setTransform(new DOMMatrix().scale(1, 1 / oversample));
-                    ctx.save();
-                    ctx.globalAlpha = crtIntensity;
-                    ctx.scale(scaleX, scaleY);
-                    ctx.fillStyle = basePat;
-                    ctx.fillRect(0, 0, cssW, cssH);
-                    ctx.restore();
-                }
-            }
-
-            // Inset box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.16)
+            // Inset box-shadow: inset 0 0 36px rgba(0, 0, 0, shadowAlpha)
             const blurPx = 36 * ((scaleX + scaleY) / 2);
             const pad = Math.ceil(blurPx * 2) + 20;
             ctx.save();
-            ctx.globalAlpha = crtIntensity;
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
+            ctx.shadowColor = `rgba(0, 0, 0, ${shadowAlpha})`;
             ctx.shadowBlur = blurPx;
             ctx.shadowOffsetX = 0;
             ctx.shadowOffsetY = 0;
@@ -8505,15 +8757,14 @@
             ctx.fill('evenodd');
             ctx.restore();
 
-            // Elliptical vignette + subtle center glass sheen (#crtOverlay::after)
+            // Elliptical edge-only vignette (zero center lift)
             ctx.save();
-            ctx.globalAlpha = crtIntensity;
             ctx.translate(outW / 2, outH / 2);
             ctx.scale(outW * Math.SQRT1_2, outH * Math.SQRT1_2);
             const vigGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-            vigGrad.addColorStop(0, 'rgba(255, 255, 255, 0.02)');
+            vigGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
             vigGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0)');
-            vigGrad.addColorStop(1, 'rgba(0, 0, 0, 0.15)');
+            vigGrad.addColorStop(1, `rgba(0, 0, 0, ${vigAlpha})`);
             ctx.fillStyle = vigGrad;
             ctx.fillRect(-1, -1, 2, 2);
             ctx.restore();
@@ -8591,8 +8842,7 @@
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' ||
                 controlBar.contains(e.target) || bottomControlBar.contains(e.target) ||
                 playlistPanel.contains(e.target) || playlistHandle.contains(e.target) ||
-                cropPopupOverlay.contains(e.target) || infoPopupOverlay.contains(e.target) ||
-                btnPip.contains(e.target)) {
+                cropPopupOverlay.contains(e.target) || infoPopupOverlay.contains(e.target)) {
                 closeContextMenu();
                 return;
             }
@@ -8602,6 +8852,15 @@
 
             ctxScreenshot.style.display = isAudioFile ? 'none' : '';
             ctxScreenshot.disabled = isAudioFile || videoPlayer.readyState < 2 || !nativeWidth || !nativeHeight;
+
+            if (IS_NATIVE_APP) {
+                ctxWindowMode.style.display = '';
+                ctxWindowMode.disabled = false;
+            } else {
+                ctxWindowMode.style.display = document.pictureInPictureEnabled ? '' : 'none';
+                ctxWindowMode.disabled = isAudioFile || videoPlayer.readyState === 0;
+            }
+            updateWindowModeUI();
 
             contextMenu.classList.add('open');
             const menuW = contextMenu.offsetWidth;
@@ -8647,6 +8906,12 @@
             if (!audioCtx && (videoPlayer.readyState > 0 || audioPlayer.readyState > 0)) initAudio();
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => { });
             setNightMode(!isNightModeEnabled);
+        });
+
+        ctxWindowMode.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!IS_NATIVE_APP) closeContextMenu();
+            toggleWindowMode();
         });
 
         let isDraggingSpeed = false;

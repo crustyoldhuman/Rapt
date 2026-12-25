@@ -21,7 +21,7 @@ if ($buildChoice -eq '1' -or $buildChoice -eq '3') {
     if (Test-Path "bin") { Remove-Item -Path "bin" -Recurse -Force }
 
     # WindowsPackageType=None forces an unpackaged build for the installer within a WinUI 3 single-project
-    dotnet publish $projectPath -c Release -r win-x64 -o $outputDir --self-contained true -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+    dotnet publish $projectPath -c Release -r win-x64 -o $outputDir --self-contained true -p:Platform=x64 -p:PublishProfile= -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
 
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Error: dotnet publish failed with exit code $LASTEXITCODE. Skipping Inno Setup and symbol packaging."

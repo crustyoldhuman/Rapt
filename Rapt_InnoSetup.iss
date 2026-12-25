@@ -1,5 +1,5 @@
-#define AppVer "1.7.2.0"
-#define AppVerShort "1.7.2"
+#define AppVer "1.8.0.0"
+#define AppVerShort "1.8.0"
 
 [Setup]
 AppName=Rapt
@@ -18,6 +18,7 @@ LicenseFile=LICENSE.txt
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesInstallIn64BitMode=x64compatible
+PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 ChangesAssociations=yes
 VersionInfoVersion=1.0.0.0
@@ -117,6 +118,87 @@ begin
   end
   else
     Result := 'ms-settings:defaultapps';
+end;
+
+function TryGetAdminUninstallExe(var UninstallExe: String): Boolean;
+var
+  UninstallString: String;
+  Key: String;
+begin
+  Result := False;
+  UninstallString := '';
+  Key := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Rapt_is1';
+
+  if IsWin64 then
+  begin
+    Result := RegQueryStringValue(HKLM64, Key, 'UninstallString', UninstallString);
+    if not Result then
+      Result := RegQueryStringValue(HKLM32, Key, 'UninstallString', UninstallString);
+  end
+  else
+    Result := RegQueryStringValue(HKLM, Key, 'UninstallString', UninstallString);
+
+  if Result then
+  begin
+    UninstallExe := RemoveQuotes(Trim(UninstallString));
+    Result := (UninstallExe <> '') and FileExists(UninstallExe);
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  UninstallExe: String;
+  DataDir: String;
+  BackupDir: String;
+  HasPlaylist: Boolean;
+  HasAccent: Boolean;
+  ErrorCode: Integer;
+  WaitMs: Integer;
+begin
+  Result := '';
+
+  if not TryGetAdminUninstallExe(UninstallExe) then
+    Exit;
+
+  DataDir := ExpandConstant('{localappdata}\Rapt');
+  BackupDir := ExpandConstant('{tmp}\RaptMigrationBackup');
+  HasPlaylist := FileExists(DataDir + '\playlist.json');
+  HasAccent := FileExists(DataDir + '\accent.json');
+
+  if HasPlaylist or HasAccent then
+  begin
+    ForceDirectories(BackupDir);
+    if HasPlaylist then
+      HasPlaylist := CopyFile(DataDir + '\playlist.json', BackupDir + '\playlist.json', False);
+    if HasAccent then
+      HasAccent := CopyFile(DataDir + '\accent.json', BackupDir + '\accent.json', False);
+  end;
+
+  if not ShellExec('runas', UninstallExe, '/SILENT /NORESTART', '', SW_SHOWNORMAL, ewWaitUntilTerminated, ErrorCode) then
+  begin
+    if ErrorCode = 1223 then
+      Result := 'Administrator permission is required once to remove the previous system-wide installation of Rapt before installing the per-user version.'
+    else
+      Result := 'Failed to remove the previous system-wide installation of Rapt (' + SysErrorMessage(ErrorCode) + '). Please uninstall the previous version from Windows Settings and try again.';
+    Exit;
+  end;
+
+  // Wait briefly for the cloned temp uninstaller to finish removing unins000.exe
+  WaitMs := 0;
+  while FileExists(UninstallExe) and (WaitMs < 5000) do
+  begin
+    Sleep(100);
+    WaitMs := WaitMs + 100;
+  end;
+
+  if HasPlaylist or HasAccent then
+  begin
+    ForceDirectories(DataDir);
+    if HasPlaylist and (not FileExists(DataDir + '\playlist.json')) then
+      CopyFile(BackupDir + '\playlist.json', DataDir + '\playlist.json', False);
+    if HasAccent and (not FileExists(DataDir + '\accent.json')) then
+      CopyFile(BackupDir + '\accent.json', DataDir + '\accent.json', False);
+  end;
 end;
 
 [Tasks]

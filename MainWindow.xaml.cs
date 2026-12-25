@@ -18,7 +18,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.Web.WebView2.Core;
 using Windows.ApplicationModel.DataTransfer;
-using Windows.Graphics;
 using Windows.UI;
 
 namespace Rapt
@@ -70,42 +69,8 @@ namespace Rapt
 		[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
 		public struct POINT { public int X; public int Y; }
 
-		[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
-		private struct MARGINS
-		{
-			public int cxLeftWidth;
-			public int cxRightWidth;
-			public int cyTopHeight;
-			public int cyBottomHeight;
-		}
-
 		[System.Runtime.InteropServices.LibraryImport("dwmapi.dll")]
 		private static partial int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
-
-		[System.Runtime.InteropServices.LibraryImport("dwmapi.dll")]
-		private static partial int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref MARGINS pMarInset);
-
-		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "GetWindowLongW")]
-		private static partial int GetWindowLong32(IntPtr hWnd, int nIndex);
-
-		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-		private static partial IntPtr GetWindowLongPtr64(IntPtr hWnd, int nIndex);
-
-		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "SetWindowLongW")]
-		private static partial int SetWindowLong32(IntPtr hWnd, int nIndex, int dwNewLong);
-
-		[System.Runtime.InteropServices.LibraryImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-		private static partial IntPtr SetWindowLongPtr64(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
-
-		[System.Runtime.InteropServices.LibraryImport("user32.dll")]
-		[return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
-		private static partial bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-
-		private static nint GetWindowLongPtr(IntPtr hWnd, int nIndex)
-			=> IntPtr.Size == 8 ? GetWindowLongPtr64(hWnd, nIndex) : GetWindowLong32(hWnd, nIndex);
-
-		private static nint SetWindowLongPtr(IntPtr hWnd, int nIndex, nint dwNewLong)
-			=> IntPtr.Size == 8 ? SetWindowLongPtr64(hWnd, nIndex, dwNewLong) : SetWindowLong32(hWnd, nIndex, (int)dwNewLong);
 
 		[System.Runtime.InteropServices.LibraryImport("kernel32.dll")]
 		private static partial uint SetThreadExecutionState(uint esFlags);
@@ -116,48 +81,12 @@ namespace Rapt
 		private bool _isWakeLockActive = false;
 
 		private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-		private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
 		private const int DWMWA_BORDER_COLOR = 34;
-		private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
-		private const int DWMWCP_DEFAULT = 0;
-		private const int DWMWCP_DONOTROUND = 1;
-		private const int DWMSBT_NONE = 1;
-		private const int DWMWA_COLOR_NONE = unchecked((int)0xFFFFFFFE);
-
-		private const int GWL_STYLE = -16;
-		private const int GWL_EXSTYLE = -20;
-		private const int WS_BORDER = 0x00800000;
-		private const int WS_DLGFRAME = 0x00400000;
-		private const int WS_CAPTION = 0x00C00000;
-		private const int WS_THICKFRAME = 0x00040000;
-		private const int WS_EX_DLGMODALFRAME = 0x00000001;
-		private const int WS_EX_WINDOWEDGE = 0x00000100;
-		private const int WS_EX_CLIENTEDGE = 0x00000200;
-		private const uint SWP_NOSIZE = 0x0001;
-		private const uint SWP_NOMOVE = 0x0002;
-		private const uint SWP_NOZORDER = 0x0004;
-		private const uint SWP_NOACTIVATE = 0x0010;
-		private const uint SWP_FRAMECHANGED = 0x0020;
 
 		private Color _currentAccentColor = Color.FromArgb(255, 85, 255, 0);
 		private Color _currentBorderColor = Color.FromArgb(255, 17, 34, 17);
 
-		private bool _isMiniPlayer = false;
-		private double _miniAspectRatio = 16.0 / 9.0;
-		private bool _isMiniDragging = false;
-		private POINT _miniDragStartCursor;
-		private PointInt32 _miniDragStartWindowPos;
-		private string? _miniResizeEdge;
-		private POINT _miniResizeStartCursor;
-		private PointInt32 _miniResizeStartPos;
-		private SizeInt32 _miniResizeStartSize;
-		private nint _savedWinStyle;
-		private nint _savedWinExStyle;
-		private bool _hasSavedWinStyles = false;
-		private PointInt32 _savedWindowPos;
-		private SizeInt32 _savedWindowSize;
-		private OverlappedPresenterState _savedPresenterState = OverlappedPresenterState.Restored;
-		private bool _hasSavedWindowBounds = false;
+		private bool _isAlwaysOnTop = false;
 
 		private bool _isNativeCursorHidden = false;
 		private DateTime _cursorHideTime = DateTime.MinValue;
@@ -197,7 +126,7 @@ namespace Rapt
 
 			DragOverlay.PointerMoved += WakeCursor;
 			DragOverlay.PointerPressed += WakeCursor;
-			DragOverlay.PointerWheelChanged += WakeCursor;
+			DragOverlay.PointerWheelChanged += DragOverlay_PointerWheelChanged;
 			AppTitleBar.PointerEntered += WakeCursor;
 			this.Closed += (s, e) =>
 			{
@@ -440,13 +369,6 @@ namespace Rapt
 				coreWv.ContainsFullScreenElementChanged += (s, e) =>
 				{
 					bool isFullScreen = coreWv.ContainsFullScreenElement;
-					if (isFullScreen && _isMiniPlayer)
-					{
-						_isMiniPlayer = false;
-						_isMiniDragging = false;
-						_miniResizeEdge = null;
-						SendBridgeMessage("{\"type\":\"PIP_STATE\",\"active\":false}");
-					}
 
 					this.AppWindow.SetPresenter(
 						isFullScreen
@@ -455,10 +377,9 @@ namespace Rapt
 					);
 					AppTitleBar.Visibility = isFullScreen ? Visibility.Collapsed : Visibility.Visible;
 
-					if (!isFullScreen && _hasSavedWindowBounds && this.AppWindow.Presenter is OverlappedPresenter presenter)
+					if (!isFullScreen && this.AppWindow.Presenter is OverlappedPresenter presenter)
 					{
-						RestoreNormalWindowChrome(presenter);
-						RestoreSavedWindowBounds(presenter);
+						presenter.IsAlwaysOnTop = _isAlwaysOnTop;
 					}
 				};
 
@@ -727,49 +648,10 @@ namespace Rapt
 							return;
 						}
 
-						if (msg != null && msg.Contains("\"type\":\"SET_PIP\""))
+						if (msg != null && msg.Contains("\"type\":\"SET_ALWAYS_ON_TOP\""))
 						{
-							var node = JsonNode.Parse(msg);
-							bool active = (bool?)node?["active"] ?? false;
-							double aspectRatio = (double?)node?["aspectRatio"] ?? (16.0 / 9.0);
-							SetMiniPlayer(active, aspectRatio);
-							return;
-						}
-
-						if (msg != null && msg.Contains("\"type\":\"MINI_DRAG_START\""))
-						{
-							StartMiniDrag();
-							return;
-						}
-
-						if (msg != null && msg.Contains("\"type\":\"MINI_DRAG_MOVE\""))
-						{
-							UpdateMiniDrag();
-							return;
-						}
-
-						if (msg != null && msg.Contains("\"type\":\"MINI_DRAG_END\""))
-						{
-							_isMiniDragging = false;
-							return;
-						}
-
-						if (msg != null && msg.Contains("\"type\":\"MINI_RESIZE_START\""))
-						{
-							string? edge = (string?)JsonNode.Parse(msg)?["edge"];
-							StartMiniResize(edge);
-							return;
-						}
-
-						if (msg != null && msg.Contains("\"type\":\"MINI_RESIZE_MOVE\""))
-						{
-							UpdateMiniResize();
-							return;
-						}
-
-						if (msg != null && msg.Contains("\"type\":\"MINI_RESIZE_END\""))
-						{
-							_miniResizeEdge = null;
+							bool active = (bool?)JsonNode.Parse(msg)?["active"] ?? false;
+							SetAlwaysOnTop(active);
 							return;
 						}
 
@@ -808,7 +690,7 @@ namespace Rapt
 						if (msg != null && msg.Contains("\"type\":\"BRIDGE_READY\""))
 						{
 							SetWakeLock(false);
-							if (_isMiniPlayer) SetMiniPlayer(false);
+							SetAlwaysOnTop(false);
 							_isPageReady = true;
 
 							if (File.Exists(_playlistFile))
@@ -1128,11 +1010,8 @@ namespace Rapt
 			titleBar.ButtonPressedForegroundColor = accentColor;
 			titleBar.ButtonInactiveForegroundColor = Color.FromArgb(128, accentColor.R, accentColor.G, accentColor.B);
 
-			if (!_isMiniPlayer)
-			{
-				int colorRef = (borderColor.B << 16) | (borderColor.G << 8) | borderColor.R;
-				DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref colorRef, 4);
-			}
+			int colorRef = (borderColor.B << 16) | (borderColor.G << 8) | borderColor.R;
+			DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref colorRef, 4);
 		}
 
 		private void LoadSavedAccentColor()
@@ -1185,217 +1064,34 @@ namespace Rapt
 			}
 		}
 
-		private void RestoreNormalWindowChrome(OverlappedPresenter presenter)
+		private void SetAlwaysOnTop(bool active)
 		{
-			presenter.IsAlwaysOnTop = false;
-
-			if (_hasSavedWinStyles)
+			_isAlwaysOnTop = active;
+			if (this.AppWindow.Presenter is OverlappedPresenter presenter)
 			{
-				SetWindowLongPtr(_hwnd, GWL_STYLE, _savedWinStyle);
-				SetWindowLongPtr(_hwnd, GWL_EXSTYLE, _savedWinExStyle);
-				_hasSavedWinStyles = false;
-				SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0,
-					SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-			}
-
-			presenter.SetBorderAndTitleBar(true, true);
-			presenter.IsResizable = true;
-			presenter.IsMinimizable = true;
-			presenter.IsMaximizable = true;
-
-			int defaultCorner = DWMWCP_DEFAULT;
-			DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref defaultCorner, 4);
-
-			this.SystemBackdrop = new MicaBackdrop();
-			int isDarkMode = 1;
-			DwmSetWindowAttribute(_hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref isDarkMode, 4);
-
-			ConfigureCustomTitleBar();
-			AppTitleBar.Visibility = Visibility.Visible;
-		}
-
-		private void RestoreSavedWindowBounds(OverlappedPresenter presenter)
-		{
-			if (!_hasSavedWindowBounds) return;
-			this.AppWindow.MoveAndResize(new RectInt32(_savedWindowPos.X, _savedWindowPos.Y, _savedWindowSize.Width, _savedWindowSize.Height));
-			if (_savedPresenterState == OverlappedPresenterState.Maximized)
-			{
-				presenter.Maximize();
-			}
-			_hasSavedWindowBounds = false;
-		}
-
-		private void SetMiniPlayer(bool active, double aspectRatio = 16.0 / 9.0)
-		{
-			if (_isMiniPlayer == active) return;
-
-			if (this.AppWindow.Presenter is not OverlappedPresenter presenter)
-			{
-				this.AppWindow.SetPresenter(AppWindowPresenterKind.Default);
-				AppTitleBar.Visibility = Visibility.Visible;
-				if (this.AppWindow.Presenter is not OverlappedPresenter fallbackPresenter) return;
-				presenter = fallbackPresenter;
-			}
-
-			if (active)
-			{
-				_savedPresenterState = presenter.State;
-				if (presenter.State != OverlappedPresenterState.Restored)
-				{
-					presenter.Restore();
-				}
-				_savedWindowPos = this.AppWindow.Position;
-				_savedWindowSize = this.AppWindow.Size;
-				_hasSavedWindowBounds = true;
-
-				double scale = PlayerWebView.XamlRoot?.RasterizationScale ?? 1.0;
-				double clampedAspect = Math.Clamp(double.IsFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : (16.0 / 9.0), 0.5, 3.0);
-				_miniAspectRatio = clampedAspect;
-
-				int miniW = (int)Math.Round(480 * scale);
-				int miniH = (int)Math.Round(miniW / clampedAspect);
-				int maxH = (int)Math.Round(520 * scale);
-				if (miniH > maxH)
-				{
-					miniH = maxH;
-					miniW = Math.Max((int)Math.Round(260 * scale), (int)Math.Round(miniH * clampedAspect));
-				}
-
-				var workArea = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-				int margin = (int)Math.Round(20 * scale);
-				int targetX = workArea.X + workArea.Width - miniW - margin;
-				int targetY = workArea.Y + workArea.Height - miniH - margin;
-
-				if (!_hasSavedWinStyles)
-				{
-					_savedWinStyle = GetWindowLongPtr(_hwnd, GWL_STYLE);
-					_savedWinExStyle = GetWindowLongPtr(_hwnd, GWL_EXSTYLE);
-					_hasSavedWinStyles = true;
-				}
-
-				_isMiniPlayer = true;
-				AppTitleBar.Visibility = Visibility.Collapsed;
-				this.AppWindow.TitleBar.ExtendsContentIntoTitleBar = false;
-				this.SystemBackdrop = null;
-
-				presenter.IsMinimizable = false;
-				presenter.IsMaximizable = false;
-				presenter.IsResizable = false;
-				presenter.SetBorderAndTitleBar(false, false);
-				presenter.IsAlwaysOnTop = true;
-
-				nint borderlessStyle = GetWindowLongPtr(_hwnd, GWL_STYLE) & ~(nint)(WS_CAPTION | WS_THICKFRAME | WS_BORDER | WS_DLGFRAME);
-				nint borderlessExStyle = GetWindowLongPtr(_hwnd, GWL_EXSTYLE) & ~(nint)(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE);
-				SetWindowLongPtr(_hwnd, GWL_STYLE, borderlessStyle);
-				SetWindowLongPtr(_hwnd, GWL_EXSTYLE, borderlessExStyle);
-
-				SetWindowPos(_hwnd, IntPtr.Zero, 0, 0, 0, 0,
-					SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-
-				this.AppWindow.MoveAndResize(new RectInt32(targetX, targetY, miniW, miniH));
-
-				int backdropNone = DWMSBT_NONE;
-				DwmSetWindowAttribute(_hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropNone, 4);
-				var zeroMargins = new MARGINS();
-				DwmExtendFrameIntoClientArea(_hwnd, ref zeroMargins);
-				int doNotRound = DWMWCP_DONOTROUND;
-				DwmSetWindowAttribute(_hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref doNotRound, 4);
-				int noBorder = DWMWA_COLOR_NONE;
-				DwmSetWindowAttribute(_hwnd, DWMWA_BORDER_COLOR, ref noBorder, 4);
-			}
-			else
-			{
-				_isMiniPlayer = false;
-				_isMiniDragging = false;
-				_miniResizeEdge = null;
-
-				RestoreNormalWindowChrome(presenter);
-				RestoreSavedWindowBounds(presenter);
+				presenter.IsAlwaysOnTop = active;
 			}
 
 			if (PlayerWebView.CoreWebView2 != null)
 			{
-				SendBridgeMessage($"{{\"type\":\"PIP_STATE\",\"active\":{(_isMiniPlayer ? "true" : "false")}}}");
+				SendBridgeMessage($"{{\"type\":\"ALWAYS_ON_TOP_STATE\",\"active\":{(_isAlwaysOnTop ? "true" : "false")}}}");
 			}
 		}
 
-		private void StartMiniDrag()
+		private void DragOverlay_PointerWheelChanged(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
 		{
-			if (!_isMiniPlayer) return;
-			if (GetCursorPos(out _miniDragStartCursor))
+			if (!_isNativeCursorHidden) return;
+
+			int wheelDelta = e.GetCurrentPoint(DragOverlay).Properties.MouseWheelDelta;
+			if (wheelDelta != 0 && PlayerWebView.CoreWebView2 != null)
 			{
-				_miniDragStartWindowPos = this.AppWindow.Position;
-				_isMiniDragging = true;
+				SendBridgeMessage(new JsonObject
+				{
+					["type"] = "WHEEL_VOLUME",
+					["delta"] = wheelDelta
+				}.ToJsonString());
+				e.Handled = true;
 			}
-		}
-
-		private void UpdateMiniDrag()
-		{
-			if (!_isMiniPlayer || !_isMiniDragging) return;
-			if (!GetCursorPos(out POINT cur)) return;
-			int newX = _miniDragStartWindowPos.X + (cur.X - _miniDragStartCursor.X);
-			int newY = _miniDragStartWindowPos.Y + (cur.Y - _miniDragStartCursor.Y);
-			this.AppWindow.Move(new PointInt32(newX, newY));
-		}
-
-		private void StartMiniResize(string? edge)
-		{
-			if (!_isMiniPlayer || string.IsNullOrEmpty(edge)) return;
-			if (GetCursorPos(out _miniResizeStartCursor))
-			{
-				_miniResizeEdge = edge;
-				_miniResizeStartPos = this.AppWindow.Position;
-				_miniResizeStartSize = this.AppWindow.Size;
-			}
-		}
-
-		private void UpdateMiniResize()
-		{
-			if (!_isMiniPlayer || string.IsNullOrEmpty(_miniResizeEdge)) return;
-			if (!GetCursorPos(out POINT cur)) return;
-
-			double scale = PlayerWebView.XamlRoot?.RasterizationScale ?? 1.0;
-			var workArea = DisplayArea.GetFromWindowId(this.AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-
-			double aspect = _miniAspectRatio;
-			int minW = (int)Math.Round(260 * scale);
-			int minH = (int)Math.Round(150 * scale);
-			int maxW = Math.Max(1, (int)Math.Round(Math.Min(workArea.Width * 0.75, 960 * scale)));
-			int maxH = Math.Max(1, (int)Math.Round(Math.Min(workArea.Height * 0.75, 720 * scale)));
-
-			minW = Math.Max(minW, (int)Math.Round(minH * aspect));
-			maxW = Math.Min(maxW, (int)Math.Round(maxH * aspect));
-			if (minW > maxW) minW = maxW;
-
-			int dx = cur.X - _miniResizeStartCursor.X;
-			int dy = cur.Y - _miniResizeStartCursor.Y;
-
-			int newW;
-			if (_miniResizeEdge == "n" || _miniResizeEdge == "s")
-			{
-				int rawH = _miniResizeEdge == "s"
-					? _miniResizeStartSize.Height + dy
-					: _miniResizeStartSize.Height - dy;
-				newW = (int)Math.Round(rawH * aspect);
-			}
-			else
-			{
-				newW = _miniResizeEdge.Contains('w')
-					? _miniResizeStartSize.Width - dx
-					: _miniResizeStartSize.Width + dx;
-			}
-
-			newW = Math.Clamp(newW, minW, maxW);
-			int newH = Math.Max(1, (int)Math.Round(newW / aspect));
-
-			int newX = _miniResizeEdge.Contains('w')
-				? _miniResizeStartPos.X + (_miniResizeStartSize.Width - newW)
-				: _miniResizeStartPos.X;
-			int newY = _miniResizeEdge.Contains('n')
-				? _miniResizeStartPos.Y + (_miniResizeStartSize.Height - newH)
-				: _miniResizeStartPos.Y;
-
-			this.AppWindow.MoveAndResize(new RectInt32(newX, newY, newW, newH));
 		}
 
 		private void WakeCursor(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
