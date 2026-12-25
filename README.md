@@ -7,7 +7,7 @@
 -->
 Rapt is a native Windows desktop application ***or*** standalone HTML5 video player for PC designed for an immersive dark room playback experience and to apply super resolution upscaling (like NVIDIA RTX Video Super Resolution or AMD RSR) to your local media files with zero configuration, all while remaining entirely local and privacy-respecting.
 
-<p align="center"><img width="800" alt="EmptyPlayerPromo" src="https://github.com/user-attachments/assets/95a2fc35-6fc8-4600-9453-864213a304df" /></p>
+<p align="center"><img width="800" alt="EmptyPlayerPromo" src="https://github.com/user-attachments/assets/891001cb-b054-4c6b-a11e-118365eb1a1f" /></p>
 
 ***Note:*** *Rapt is not intended for mobile devices.*
 
