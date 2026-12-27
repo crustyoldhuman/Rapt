@@ -91,17 +91,26 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 ## How to Use
 
 **Windows App Version (Recommended):**
-1. Download the Windows App from the [Microsoft Store Page](https://apps.microsoft.com/detail/9P074TF9RTJ2), or the Rapt Setup file under Assets for the [Current Release](https://github.com/crustyoldhuman/Rapt/releases)
+<p align="center"><a href="https://apps.microsoft.com/detail/9p074tf9rtj2?referrer=appbadge&mode=full" target="_blank"  rel="noopener noreferrer">
+	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="250"/>
+</a></p>
+
+**Manual Installation via GitHub:**
+1. Download the Rapt Setup file under Assets for the [Current Release](https://github.com/crustyoldhuman/Rapt/releases)
 2. Install the application or run the installer and follow the instructions there, then launch Rapt.
 3. Click "Load Media" in the top toolbar and select a `.mp4` or `.mkv` file to play it in Rapt, or drag and drop media files into the application window. 
 
-**Standalone HTML Version:**
+**Standalone Portable HTML Version:**
 1. Download `Rapt.html` by going to the [Release Page](https://github.com/crustyoldhuman/Rapt/releases).
 2. Open `Rapt.html` in your browser of choice (Firefox/Chrome/Edge recommended for RTX VSR).
 3. Drag and drop any `.mp4`, `.mkv`, or `.webm` file into the browser window.
 4. Drag and drop an `.srt` file to load subtitles (embedded subtitles require the Windows App version).
 
-** ***NOTE*** ** the file "RaptVideoPlayer.html" listed above in the project resources is un-versioned because I will ALWAYS keep that HTML file updated the the most recent version of Rapt Player. Since the player is purely HTML, this will allow you to bookmark this link here: https://crustyoldhuman.github.io/Rapt/RaptVideoPlayer.html to your browser so you can always have easy access anywhere on any computer to a video player that supports Super Sampling.
+**Standalone HTML Live Link:**
+<h3 align="center">
+  <a href="https://crustyoldhuman.github.io/Rapt/RaptVideoPlayer.html"> > > > https://crustyoldhuman.github.io/Rapt/RaptVideoPlayer.html < < < </a>
+</h3>
+The URL above will ALWAYS point to the most recent version of Rapt Media Player. That means you can access Rapt from any computer with a browser and an internet connection for instant, immersive local media playback with full VSR support without any downloads or installation required
 
 ## Shortcuts & Controls
 - **Spacebar** / **K:** **Play** / **Pause**
@@ -131,6 +140,8 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 - Super Resolution via GPU processing inherently requires the playing video to be actively scaled up. In other words if your video is playing at 100% scale, it will not activate your VSR. This is also how YouTube, etc work. Increase the video size above 100% to activate super resolution. 
 
 - I am unsure if this supports upscaling via AMD or not, because I have no access to an AMD GPU. If anyone can tell me if this works or not, that'd be great!
+
+- DVD playback is not supported because I cannot afford the required licensing to distribute software that utilizes those formats. 
 
 ## Technical Stack
 
