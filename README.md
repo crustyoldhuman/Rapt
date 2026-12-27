@@ -1,8 +1,9 @@
 <p align="center"><img width="600" alt="Iconbanner" src="https://github.com/user-attachments/assets/0af0187a-4484-4e44-807d-ab92dcb47972" /></p>
 
-# <p align="center">Rapt - Immersive Media Player with No-Fuss Super Resolution</p>
+# <p align="center">Rapt — Dark-Room Media Player with Zero-Config RTX Super Resolution</p>
 
 Rapt is a native Windows desktop application ***or*** standalone HTML5 video player for PC designed for an immersive dark room playback experience and to apply super resolution upscaling (like NVIDIA RTX Video Super Resolution or AMD RSR) to your local media files with zero configuration, all while remaining entirely local and privacy-respecting.
+
 
 <p align="center"><img width="800" alt="EmptyPlayerPromo" src="https://github.com/user-attachments/assets/891001cb-b054-4c6b-a11e-118365eb1a1f" /></p>
 
@@ -10,23 +11,32 @@ Rapt is a native Windows desktop application ***or*** standalone HTML5 video pla
 
 ## Why This Exists
 
-Rapt Video Player is a streamlined, zero-configuration utility that brings modern, immersive quality-of-life features to your local offline media such as Ambient Glow and the simple, yet classy audio spectrum visualizer. It instantly triggers hardware enhancements like RTX Video Super Resolution (VSR) right out of the box, letting you enjoy upscaled video without digging through obscure settings. The goal is a media player that prioritizes your viewing experience, rather than checking off features that are rarely used.
+Most traditional media players flex on obscure codec compatibility, then make you dig through renderer settings, nightly builds, or external shaders just to get GPU upscaling or modern visuals working. Rapt focuses on the viewing experience instead: open a local file and immediately get hardware Super Resolution, GPU-accelerated ambient edge glow that melts into a pitch-black UI, or a subtle CRT video overlay to set the perfect vibe.
+
+Because the standalone HTML version runs directly in Chrome, Edge, or Firefox via `URL.createObjectURL` from either your downloaded copy or the live URL, you can bring videos on a flash drive to a friend's PC and take advantage of their GPU's Video Super Resolution without mucking around with installations or configuration settings. 
 
 <p align="center"><img width="500" src="https://github.com/user-attachments/assets/10474d95-ccd6-41b4-815e-b7b35907b7e7" /></p>
-
-Even if VLC VSR or MPC-HC / MPC-BE works for you, if you ever want to bring some videos to a friends house on a flash drive to watch on their PC or something you're still stuck bringing a whole portable media player setup or just giving up on Super Resolution (VSR) on their computer. With this workaround, you can easily take advantage of anyone's fancy efficient GPU VSR without any setup fuss at all. The standalone `.html` Rapt player allows you to use any computers Super Resolution capable GPU to upscale a local video, without any setup or download needed.
 
 <h3 align="center">
   <a href="https://crustyoldhuman.github.io/Rapt/RaptVideoPlayer.html">~Try the Rapt Video Player right now in your browser, no download required.~</a>
 </h3>
 <br>
 
-Designed specifically for dark-room viewing, the green-centric color palette is friendly on your eyes. The video players dynamic ambient glow fades from the edge of your video's seamlessly into the pitch-black UI to improve the video experience of older non-widescreen shows or movies. Audio playback has a trick of its own too, play any audio track and a gorgeously animated audio spectrum visualizer dances along to the beat. 
+Designed specifically for dark-room viewing, the green-centric color palette is friendly on your eyes. The already mentioned Ambient Glow perfectly fills in any black space when you're fullscreen. Audio playback has a trick of its own too, play a song and a mesmerizing animated audio spectrum visualizer dances along to the beat. 
 
 It also overhauls how local video text is handled. Instead of rasterized, static text like traditional players, Rapt extracts subtitle tracks and uses modern CSS rendering. This makes your subtitles fully scalable, draggable, with complete on-the-fly timestamp syncing to instantly fix poorly timed subtitles. 
 
 Rapt is a brutalist and clean viewing experience for your local media. Just load up your file, and enjoy. 
 <br><br>
+
+## Is Rapt for me?
+
+- Do you want to play local videos with NVIDIA RTX Video Super Resolution (RTX VSR) without configuring VLC, MPC-HC / MPC-BE renderers, or mpv shaders? - ***YES!***
+- Do you want YouTube-style Ambient Mode / Ambilight glow on your local offline videos, plus real-time edge cropping to kill burned-in black bars? - ***YES!***
+- What about a CRT screen effect overlay? That sounds sick, right? - ***YES!***
+- Do you want a dark-room, distraction-free media player with draggable, resizable subtitles, instant `.srt` sync adjustment, and 250% volume boost? - ***YES!***
+- Do you want a **portable, zero-install browser video player** you can open on any PC with no downloads, accounts, uploads, or tracking? - ***YES!***
+- Do you need a Swiss-army-knife player for exotic codecs, Blu-ray menus, DVD ISO images, or lossless Dolby/DTS bitstreaming? - ***Then, NO!*** (VLC, mpv, or MPC-HC are built for that—Rapt targets standard `.mp4`, `.mkv`, `.webm`, and common audio formats.)
 
 ## Other Bells & Whistles
 
