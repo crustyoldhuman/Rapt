@@ -90,12 +90,12 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 ## How to Use
 
-**Windows App Version (Recommended):**
-<p align="center"><a href="https://apps.microsoft.com/detail/9p074tf9rtj2?referrer=appbadge&mode=full" target="_blank"  rel="noopener noreferrer">
+**Windows App Version (Recommended: Better file support, saved playlists, & OS integration):**
+<p align="left"><a href="https://apps.microsoft.com/detail/9p074tf9rtj2?referrer=appbadge&mode=full" target="_blank"  rel="noopener noreferrer">
 	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="250"/>
 </a></p>
 
-**Manual Installation via GitHub:**
+**Manual Installation via GitHub (Same as Windows Store version, but no automatic updates):**
 1. Download the Rapt Setup file under Assets for the [Current Release](https://github.com/crustyoldhuman/Rapt/releases)
 2. Install the application or run the installer and follow the instructions there, then launch Rapt.
 3. Click "Load Media" in the top toolbar and select a `.mp4` or `.mkv` file to play it in Rapt, or drag and drop media files into the application window. 
