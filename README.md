@@ -12,6 +12,7 @@ Rapt is a native Windows desktop application ***or*** standalone HTML5 video pla
 ## Why This Exists
 
 Most traditional media players flex on obscure codec compatibility, then make you dig through renderer settings, nightly builds, or external shaders just to get GPU upscaling or modern visuals working. Rapt focuses on the viewing experience instead: open a local file and immediately get hardware Super Resolution, GPU-accelerated ambient edge glow that melts into a pitch-black UI, or a subtle CRT video overlay to set the perfect vibe.
+<p align="center"><img width="600" alt="GlowPromo" src="https://github.com/user-attachments/assets/720f611b-d849-471f-97d1-62e534ab8bb3" /></p>
 
 Because the standalone HTML version runs directly in Chrome, Edge, or Firefox via `URL.createObjectURL` from either your downloaded copy or the live URL, you can bring videos on a flash drive to a friend's PC and take advantage of their GPU's Video Super Resolution without mucking around with installations or configuration settings. 
 
@@ -45,27 +46,24 @@ Rapt is a brutalist and clean viewing experience for your local media. Just load
 
 - **Video Scaling:** Because low-res videos look tiny natively, the size slider lets you blow the video up to 5x so you can actually enjoy the hardware upscaling on a large monitor without needing to go full screen.
 
-- **Immersive Ambient Glow:** A performance-friendly, GPU-accelerated "ambilight" effect that maps the edges of your cropped video onto the background using CSS masks and blur filters. Includes intensity slider when active.
-<p align="center"><img width="600" alt="GlowPromo" src="https://github.com/user-attachments/assets/720f611b-d849-471f-97d1-62e534ab8bb3" /></p>
- 
 - **Edge Cropping:** Burned in black edges ruin the ambient glow effect, and upscalers waste resources trying to process encoded black letterbox bars. Rapt lets you crop the edges in real-time to fix both of these problems.
 
-- **CRT Filter:** Crank up the nostalgia by enabling the CRT filter on old videos--looks great on old cartoons
+- **CRT Video Filter:** Crank up the nostalgia by enabling the CRT filter on old videos--looks great on old cartoons
 <p align="center"><img width="600" alt="CRTPromo" src="https://github.com/user-attachments/assets/c8904089-9510-466c-b485-c4c903f10f43" /></p>
   
 - **Playlist Manager:** Load multiple videos and save/load your playlists for continuous playback. Drag-and-drop your media to re-sort your list. Saving/loading is only supported on Windows app. 
 
 - **250% Audio Amplification:** Boosts your volume limit by using the Web Audio API `GainNode`, allowing you to turn up quiet audio tracks up to 2.5x their volume.
 
+- **Responsive Default Audio Visualizer:** See your audio dance and react in a gorgeous, smooth spectrum visualizer whenever audio is played. Bonus: Supports the "Glow" feature for an even more dynamic effect.
+
+<p align="center"><img width="600" alt="VisualizerPromo" src="https://github.com/user-attachments/assets/a82ae521-8325-42e3-9773-909b5c6974cd" /></p>
+
 - **Three sound modes:** Right click on the player to access three new sound modes, Night Mode to keep things hushed, Boost Voices to make things easier to understand, and Boost All for videos encoded too quietly. 
 
 - **Smart Window Fitting:** A dedicated **Fit to Page** toggle that automatically calculates your page height and scales the video to utilize the maximum available screen real estate.
 
 - **Drag & Drop loading, and "Open with..." explorer support:** (Windows app only) Integrated with Windows so you can set it as the default program or open files with it specifically. 
-
-- **Responsive Default Audio Visualizer:** See your audio dance and react in a gorgeous, smooth spectrum visualizer whenever audio is played. Bonus: Supports the "Glow" feature for an even more dynamic effect.
-
-<p align="center"><img width="600" alt="VisualizerPromo" src="https://github.com/user-attachments/assets/a82ae521-8325-42e3-9773-909b5c6974cd" /></p>
 
 - **Advanced Subtitle Engine:**
 
